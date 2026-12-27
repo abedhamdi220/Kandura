@@ -28,6 +28,7 @@ class StripePaymentStrategy implements PaymentStrategyInterface
         $session = Session::create([
             'payment_method_types' => ['card'],
             'line_items' => $this->prepareLineItems($order),
+            'customer_email' => $customer->email ?? null,
             'mode' => 'payment',
             'client_reference_id' => (string) $order->id,
             'success_url' => route('checkout.success') . '?session_id={CHECKOUT_SESSION_ID}',
