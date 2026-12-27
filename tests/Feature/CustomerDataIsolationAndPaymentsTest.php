@@ -35,7 +35,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
-use Laravel\Passport\Passport;
+use Illuminate\Support\Facades\Auth;
 use RuntimeException;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\PermissionRegistrar;
@@ -501,7 +501,7 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
             'orders.cancel_own',
         ]);
 
-        Passport::actingAs($customer, [], 'customer');
+        $this->authenticateCustomerForApi($customer);
 
         // Confirm the customer permissions and own-record path work first.
         $this->getJson("/api/v1/shop/orders/{$ownedOrder->id}")->assertOk();
@@ -535,7 +535,7 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
             'addresses.delete_own',
         ]);
 
-        Passport::actingAs($customer, [], 'customer');
+        $this->authenticateCustomerForApi($customer);
 
         // Confirm the customer permissions and own-record path work first.
         $this->getJson("/api/v1/account/addresses/{$ownedAddress->id}")->assertOk();
@@ -553,6 +553,16 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
         $this->assertNotNull($foreignAddress->fresh());
         $this->assertSame('12A', $foreignAddress->fresh()->house_number);
         $this->assertSame('99B', $ownedAddress->fresh()->house_number);
+    }
+
+    private function authenticateCustomerForApi(Customer $customer): void
+    {
+        Auth::viaRequest('customer-test', static fn () => $customer);
+
+        config([
+            'auth.guards.customer.driver' => 'customer-test',
+            'auth.guards.customer.provider' => 'customers',
+        ]);
     }
 
     private function grantCustomerPermissions(Customer $customer, array $permissionNames): void
