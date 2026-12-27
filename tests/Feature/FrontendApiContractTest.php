@@ -529,7 +529,7 @@ class FrontendApiContractTest extends TestCase
 
     public function test_order_rating_can_be_submitted_without_an_optional_comment(): void
     {
-        $request = app(StoreReviewRequest::class);
+        $request = new StoreReviewRequest();
         $validator = Validator::make([
             'rating' => 5,
             'type' => 'order',
