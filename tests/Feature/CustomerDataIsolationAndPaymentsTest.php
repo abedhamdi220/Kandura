@@ -165,6 +165,45 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
         $this->assertDatabaseCount('orders', 0);
     }
 
+    public function test_editing_an_unpaid_order_updates_its_existing_invoice_total(): void
+    {
+        $customer = $this->makeCustomer('order-invoice-total-sync');
+        $order = $this->makeOrder($customer, PaymentMethod::CASH, 110.00);
+
+        $invoice = Invoice::create([
+            'order_id' => $order->id,
+            'customer_id' => $customer->id,
+            'total_amount' => 110.00,
+            'status' => PaymentStatus::UNPAID,
+            'issued_at' => now(),
+        ]);
+
+        $size = $this->makeSize('INVOICE-SYNC');
+        $design = Design::create([
+            'customer_id' => $customer->id,
+            'size_id' => $size->id,
+            'name' => ['ar' => 'تصميم اختبار', 'en' => 'Invoice Sync Design'],
+            'description' => ['ar' => 'وصف', 'en' => 'Description'],
+            'total_price' => 175.00,
+            'is_active' => true,
+            'is_public' => false,
+        ]);
+
+        $updatedOrder = app(OrderService::class)->updateOrder($order, [
+            'items' => [
+                [
+                    'design_id' => $design->id,
+                    'quantity' => 2,
+                    'options' => [],
+                ],
+            ],
+        ]);
+
+        $this->assertSame(360.0, (float) $updatedOrder->grand_total);
+        $this->assertSame(360.0, (float) $invoice->fresh()->total_amount);
+        $this->assertSame(PaymentStatus::UNPAID->value, $invoice->fresh()->status);
+    }
+
     public function test_order_update_rejects_an_address_owned_by_another_customer(): void
     {
         $customer = $this->makeCustomer('order-update-owner');

@@ -21,7 +21,7 @@ class OrderObserver
             return;
         }
 
-        if ($order->isDirty('grand_total') || $order->isDirty('payment_status')) {
+        if ($order->wasChanged(['grand_total', 'payment_status'])) {
             
             $invoiceData = [
                 'total_amount' => $order->grand_total
