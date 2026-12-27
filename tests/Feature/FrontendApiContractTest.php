@@ -502,7 +502,7 @@ class FrontendApiContractTest extends TestCase
             ->assertJsonPath('data.items_count', 1)
             ->assertJsonPath('data.items.0.id', $item->id)
             ->assertJsonPath('data.items.0.design.id', $design->id)
-            ->assertJsonPath('data.items.0.design.name.en', 'Invoice Design')
+            ->assertJsonPath('data.items.0.design.name', 'Invoice Design')
             ->assertJsonPath('data.items.0.size.id', $size->id)
             ->assertJsonPath('data.items.0.quantity', 2)
             ->assertJsonPath('data.items.0.unit_price', 85)
