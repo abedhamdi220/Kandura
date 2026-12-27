@@ -24,7 +24,9 @@ class CouponService
             return null;
         }
 
-        $coupon = Coupon::where('code', $code)->first();
+        $coupon = Coupon::where('code', $code)
+            ->lockForUpdate()
+            ->first();
 
         if (!$coupon) {
             throw ValidationException::withMessages([
@@ -42,9 +44,13 @@ class CouponService
         return $coupon;
     }
 
-    public function apply(Coupon $coupon, Order $order, Customer $customer)
-    {
-        $discountAmount = $coupon->calculateDiscount($order->designs_total);
+    public function apply(
+        Coupon $coupon,
+        Order $order,
+        Customer $customer,
+        float $discountableAmount
+    ): float {
+        $discountAmount = $coupon->calculateDiscount($discountableAmount);
         $coupon->increment('quantity');
 
         CouponUsage::create([
@@ -57,17 +63,21 @@ class CouponService
         return $discountAmount;
     }
 
-    public function revertUsage(Order $order)
+    public function revertUsage(Order $order): void
     {
-        if ($order->coupon_id) {
-            $coupon = Coupon::find($order->coupon_id);
-            if ($coupon) {
-                if ($coupon->quantity > 0) {
-                    $coupon->decrement('quantity');
-                }
-                CouponUsage::where('order_id', $order->id)->delete();
-            }
+        $usages = CouponUsage::where('order_id', $order->id)->get();
+
+        if ($usages->isEmpty()) {
+            return;
         }
+
+        foreach ($usages as $usage) {
+            Coupon::whereKey($usage->coupon_id)
+                ->where('quantity', '>', 0)
+                ->decrement('quantity');
+        }
+
+        CouponUsage::where('order_id', $order->id)->delete();
     }
 
     public function calculateOnly(Coupon $coupon, float $amount): float

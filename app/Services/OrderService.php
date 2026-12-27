@@ -49,12 +49,12 @@ class OrderService
 
     public function handleOrderCreation(array $data, $customer)
     {
-        $coupon = null;
-        if (!empty($data['coupon_code'])) {
-            $coupon = $this->couponService->validate($data['coupon_code'], $customer);
-        }
+        return DB::transaction(function () use ($data, $customer) {
+            $coupon = null;
 
-        return DB::transaction(function () use ($data, $customer, $coupon) {
+            if (!empty($data['coupon_code'])) {
+                $coupon = $this->couponService->validate($data['coupon_code'], $customer);
+            }
             $addressBelongsToCustomer = \App\Models\Address::query()
                 ->whereKey($data['address_id'])
                 ->where('customer_id', $customer->id)
@@ -88,7 +88,7 @@ class OrderService
                 if ($coupon->min_purchase > 0 && $designsTotal < $coupon->min_purchase) {
                     throw ValidationException::withMessages(['coupon_code' => __('messages.coupon_min_purchase_not_met')]);
                 }
-                $discountAmount = $this->couponService->apply($coupon, $order, $customer);
+                $discountAmount = $this->couponService->apply($coupon, $order, $customer, $designsTotal);
             }
 
             $subTotal = $designsTotal + $shippingCost;
