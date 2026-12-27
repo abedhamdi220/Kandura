@@ -193,7 +193,10 @@ class OrderService
     {
         $totalPrice = 0;
         $designIds = array_column($itemsData, 'design_id');
-        $designs = Design::whereIn('id', $designIds)->get()->keyBy('id');
+        $designs = Design::active()
+            ->whereIn('id', $designIds)
+            ->get()
+            ->keyBy('id');
 
         foreach ($itemsData as $itemData) {
             $design = $designs->get($itemData['design_id']);

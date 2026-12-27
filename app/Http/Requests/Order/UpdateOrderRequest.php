@@ -27,7 +27,10 @@ class UpdateOrderRequest extends FormRequest
             ],
             'note'              => ['nullable', 'string', 'max:1000'],
             'items'             => ['nullable', 'array', 'min:1'],
-            'items.*.design_id' => ['required_with:items', 'exists:designs,id'],
+            'items.*.design_id' => [
+                'required_with:items',
+                Rule::exists('designs', 'id')->where('is_active', true),
+            ],
             'items.*.quantity'  => ['required_with:items', 'integer', 'min:1'],
             'items.*.size_id'   => ['nullable', 'exists:sizes,id'],
             'items.*.options'   => [

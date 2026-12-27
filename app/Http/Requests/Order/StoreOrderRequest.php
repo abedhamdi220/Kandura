@@ -25,7 +25,10 @@ class StoreOrderRequest extends FormRequest
             ],
             'note'              => ['nullable', 'string', 'max:1000'],
             'items'             => ['required', 'array', 'min:1'],
-            'items.*.design_id' => ['required', 'exists:designs,id'],
+            'items.*.design_id' => [
+                'required',
+                Rule::exists('designs', 'id')->where('is_active', true),
+            ],
             'items.*.quantity'  => ['nullable', 'integer', 'min:1'],
             'items.*.size_id'   => ['nullable', 'exists:sizes,id'],
             'items.*.options'   => [
