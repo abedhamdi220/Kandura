@@ -20,6 +20,7 @@ use App\Models\Invoice;
 use App\Models\Size;
 use App\Models\Wallet;
 use App\Models\WalletTransaction;
+use App\Services\WalletService;
 use App\Services\DesignService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -87,6 +88,12 @@ class FrontendApiContractTest extends TestCase
         }
 
         $this->assertSame(17, $wallet->transactions()->count());
+
+        $serviceWallet = app(WalletService::class)->getWalletBalance($customer);
+        $this->assertSame($wallet->id, $serviceWallet->id);
+        $servicePaginator = app(WalletService::class)->getTransactions($customer);
+        $this->assertSame(17, $servicePaginator->total());
+        $this->assertSame(15, $servicePaginator->perPage());
 
         WalletTransaction::create([
             'wallet_id' => $otherWallet->id,
