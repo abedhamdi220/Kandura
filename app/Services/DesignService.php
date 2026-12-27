@@ -12,7 +12,7 @@ class DesignService
 
     public function getDesigns(array $filters, ?Customer $customer = null)
     {
-        $query = Design::with(['size', 'options', 'media', 'customer', 'reviews']);
+        $query = Design::with(['size', 'options', 'media', 'customer.profile', 'reviews']);
 
         if ($customer) {
             $query->where(function ($visibilityQuery) use ($customer) {
@@ -49,7 +49,7 @@ class DesignService
                 store_media($design, $data['images'], 'uploads/designs');
             }
 
-            return $design->load(['options', 'media', 'size', 'customer', 'reviews']);
+            return $design->load(['options', 'media', 'size', 'customer.profile', 'reviews']);
         });
     }
 
@@ -71,7 +71,7 @@ class DesignService
                 update_media($design, $data['images'], 'uploads/designs', true);
             }
 
-            return $design->refresh()->load(['options', 'media', 'size', 'customer', 'reviews']);
+            return $design->refresh()->load(['options', 'media', 'size', 'customer.profile', 'reviews']);
         });
     }
 

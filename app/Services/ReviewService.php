@@ -34,7 +34,9 @@ class ReviewService
                 'comment' => $data['comment'] ?? null,
                 'customer_id' => $customer->id,
             ]);
+            $review->load(['reviewable', 'customer.profile']);
             ReviewCreated::dispatch($review);
+
             return $review;
         });
     }
@@ -44,7 +46,7 @@ class ReviewService
         if (!$customer->can('view', $review)) {
             throw ValidationException::withMessages(['message' => __('messages.You are not authorized to view this review.')]);
         }
-        return $review->load(['reviewable', 'customer']);
+        return $review->load(['reviewable', 'customer.profile']);
     }
 
 
@@ -55,7 +57,7 @@ class ReviewService
         }
         $review->update($data);
 
-        return $review->fresh(['reviewable', 'customer']);
+        return $review->fresh(['reviewable', 'customer.profile']);
     }
 
     public function deleteReview($customer, $review)

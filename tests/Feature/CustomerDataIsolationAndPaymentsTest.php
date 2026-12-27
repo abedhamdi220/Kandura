@@ -16,11 +16,13 @@ use App\Models\Order;
 use App\Models\Review;
 use App\Models\Design;
 use App\Models\DesignOption;
+use App\Models\Profile;
 use App\Models\Wallet;
 use App\Models\WalletTransaction;
 use App\Policies\DesignPolicy;
 use App\Policies\ReviewPolicy;
 use App\Http\Resources\DesignOptionResource;
+use App\Http\Resources\CustomerPublicResource;
 use App\Services\AddressService;
 use App\Services\CouponService;
 use App\Services\OrderService;
@@ -120,6 +122,25 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
 
         $this->assertTrue($policy->view($owner, $inactiveDesign));
         $this->assertFalse($policy->view($otherCustomer, $inactiveDesign));
+    }
+
+    public function test_public_customer_resource_does_not_expose_private_profile_fields(): void
+    {
+        $customer = new Customer();
+        $customer->id = 25;
+        $customer->phone = 'private-phone';
+
+        $profile = new Profile([
+            'name' => ['en' => 'Public Seller'],
+        ]);
+
+        $customer->setRelation('profile', $profile);
+
+        $data = (new CustomerPublicResource($customer))->toArray(request());
+
+        $this->assertSame(25, $data['id']);
+        $this->assertSame('Public Seller', $data['name']);
+        $this->assertArrayNotHasKey('phone', $data);
     }
 
     public function test_design_option_resource_uses_model_price_without_assuming_pivot_columns(): void

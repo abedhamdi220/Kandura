@@ -53,7 +53,7 @@ class DesignController extends Controller
     {
         $this->authorize('view', $design);
 
-        $design->load(['size', 'options', 'customer', 'media']);
+        $design->load(['size', 'options', 'customer.profile', 'media']);
         return api_success(new DesignResource($design));
     }
 

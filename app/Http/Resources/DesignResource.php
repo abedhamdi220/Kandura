@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use App\Http\Resources\MediaResource;
+use App\Http\Resources\CustomerPublicResource;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class DesignResource extends JsonResource
@@ -22,12 +23,7 @@ class DesignResource extends JsonResource
             'size' => $this->whenLoaded('size', function () {
                 return $this->size->type;
             }),
-            'customer' => $this->whenLoaded('customer', function () {
-                return [
-                    'id' => $this->customer->id,
-                    'name' => $this->customer->name,
-                ];
-            }),
+            'customer' => new CustomerPublicResource($this->whenLoaded('customer')),
             'options' => DesignOptionResource::collection($this->whenLoaded('options')),
             'media'   => MediaResource::collection($this->whenLoaded('media')),
             'reviews'=> ReviewResource::collection($this->whenLoaded('reviews')),
