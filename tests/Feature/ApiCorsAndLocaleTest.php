@@ -121,7 +121,7 @@ class ApiCorsAndLocaleTest extends TestCase
 
         try {
             config([
-                'app.locale' => 'ar',
+                'app.locale' => 'en',
                 'app.supported_locales' => ['ar', 'en'],
             ]);
 
@@ -139,7 +139,7 @@ class ApiCorsAndLocaleTest extends TestCase
                 static fn () => response(app('translator')->getLocale())
             );
 
-            $this->assertSame('ar', $response->getContent());
+            $this->assertSame('en', $response->getContent());
         } finally {
             App::setLocale($originalLocale);
         }
