@@ -1,12 +1,12 @@
 <?php
 
-use App\Http\Middleware\AuthUser;
-use App\Http\Middleware\GuestUser;
-use App\Http\Middleware\SetLocale;
-use Illuminate\Foundation\Application;
-use App\Exceptions\ApiHandlerException;
-use Illuminate\Foundation\Configuration\Exceptions;
-use Illuminate\Foundation\Configuration\Middleware;
+use App\\Http\\Middleware\\AuthUser;
+use App\\Http\\Middleware\\GuestUser;
+use App\\Http\\Middleware\\SetLocale;
+use Illuminate\\Foundation\\Application;
+use App\\Exceptions\\ApiHandlerException;
+use Illuminate\\Foundation\\Configuration\\Exceptions;
+use Illuminate\\Foundation\\Configuration\\Middleware;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -21,15 +21,18 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             SetLocale::class,
         ]);
+        $middleware->api(append: [
+            SetLocale::class,
+        ]);
         $middleware->validateCsrfTokens(except: [
-        'stripe/webhook', 
-    ]);
+            'stripe/webhook',
+        ]);
         $middleware->alias([
             'admin' => AuthUser::class,
             'guest' => GuestUser::class,
-            'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
-            'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
-            'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
+            'role' => \\Spatie\\Permission\\Middleware\\RoleMiddleware::class,
+            'permission' => \\Spatie\\Permission\\Middleware\\PermissionMiddleware::class,
+            'role_or_permission' => \\Spatie\\Permission\\Middleware\\RoleOrPermissionMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
