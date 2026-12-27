@@ -136,20 +136,8 @@ class WalletService
                 throw new RuntimeException('The order is not eligible for wallet payment.');
             }
 
-            $amount = (float) $lockedOrder->grand_total;
-
-            if (round((float) $wallet->balance, 2) < round($amount, 2)) {
-                throw new RuntimeException(sprintf(
-                    'Wallet balance check failed for wallet %d/customer %d: available %.2f, required %.2f.',
-                    $wallet->id,
-                    $customer->id,
-                    (float) $wallet->balance,
-                    $amount
-                ));
-            }
-
             $wallet->withdraw(
-                $amount,
+                (float) $lockedOrder->grand_total,
                 WalletTransactionType::PAYMENT,
                 ['description' => "Payment for Order #{$lockedOrder->id}"],
                 $lockedOrder->id,

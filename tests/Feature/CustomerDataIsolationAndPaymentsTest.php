@@ -197,10 +197,7 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
     public function test_wallet_payment_is_atomic_and_idempotent(): void
     {
         $customer = $this->makeCustomer('wallet-owner');
-        $wallet = Wallet::create([
-            'customer_id' => $customer->id,
-            'balance' => 200,
-        ]);
+        $wallet = $this->makeWallet($customer, 200);
         $order = $this->makeOrder($customer, PaymentMethod::WALLET, 110.00);
 
         $this->assertSame(200.0, (float) $wallet->fresh()->balance);
@@ -245,10 +242,7 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
     public function test_insufficient_wallet_funds_do_not_mark_the_order_paid_or_create_a_transaction(): void
     {
         $customer = $this->makeCustomer('wallet-insufficient');
-        $wallet = Wallet::create([
-            'customer_id' => $customer->id,
-            'balance' => 50,
-        ]);
+        $wallet = $this->makeWallet($customer, 50);
         $order = $this->makeOrder($customer, PaymentMethod::WALLET, 110.00);
 
         try {
@@ -340,6 +334,18 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
         $this->assertNull(Route::getRoutes()->getByName('admin.designs.create'));
         $this->assertNull(Route::getRoutes()->getByName('admin.coupons.show'));
         $this->assertNull(Route::getRoutes()->getByName('admin.admins.show'));
+    }
+
+    private function makeWallet(Customer $customer, float $balance): Wallet
+    {
+        $wallet = Wallet::firstOrCreate(
+            ['customer_id' => $customer->id],
+            ['balance' => $balance]
+        );
+
+        $wallet->update(['balance' => $balance]);
+
+        return $wallet;
     }
 
     private function makeCustomer(string $suffix): Customer
