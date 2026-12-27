@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 use App\Enums\WalletTransactionType;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use RuntimeException;
+use InvalidArgumentException;
 
 class WalletService
 {
@@ -63,8 +64,25 @@ class WalletService
         return $wallet;
     }
 
+    private function normalizePositiveAmount(float $amount): float
+    {
+        if (!is_finite($amount)) {
+            throw new InvalidArgumentException('Wallet amounts must be finite positive values.');
+        }
+
+        $amount = round($amount, 2);
+
+        if ($amount <= 0) {
+            throw new InvalidArgumentException('Wallet amounts must be greater than zero.');
+        }
+
+        return $amount;
+    }
+
     public function deposit(Customer $customer, float $amount, string $description = null, $referenceType = null, $referenceId = null, $method = 'system')
     {
+        $amount = $this->normalizePositiveAmount($amount);
+
         return DB::transaction(function () use ($customer, $amount, $description, $referenceType, $referenceId, $method) {
 
             $wallet = $this->getLockedWallet($customer);
@@ -82,6 +100,8 @@ class WalletService
 
     public function withdraw(Customer $customer, float $amount, string $description = null, $referenceType = null, $referenceId = null, $method = 'system')
     {
+        $amount = $this->normalizePositiveAmount($amount);
+
         return DB::transaction(function () use ($customer, $amount, $description, $referenceType, $referenceId, $method) {
 
             $wallet = $this->getLockedWallet($customer);

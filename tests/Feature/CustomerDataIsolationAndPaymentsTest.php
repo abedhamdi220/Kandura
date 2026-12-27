@@ -365,6 +365,31 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
         );
     }
 
+    public function test_wallet_rejects_non_positive_and_sub_cent_amounts_without_mutation(): void
+    {
+        $customer = $this->makeCustomer('wallet-invalid-amounts');
+        $wallet = $this->makeWallet($customer, 100);
+        $service = app(\\App\\Services\\WalletService::class);
+
+        foreach ([0, -1, 0.004] as $invalidAmount) {
+            try {
+                $service->deposit($customer, (float) $invalidAmount);
+                $this->fail('Wallet deposit accepted a non-positive currency amount.');
+            } catch (\\InvalidArgumentException) {
+                $this->assertSame(100.0, (float) $wallet->fresh()->balance);
+            }
+
+            try {
+                $service->withdraw($customer, (float) $invalidAmount);
+                $this->fail('Wallet withdrawal accepted a non-positive currency amount.');
+            } catch (\\InvalidArgumentException) {
+                $this->assertSame(100.0, (float) $wallet->fresh()->balance);
+            }
+        }
+
+        $this->assertSame(0, WalletTransaction::where('wallet_id', $wallet->id)->count());
+    }
+
     public function test_wallet_payment_is_atomic_and_idempotent(): void
     {
         $customer = $this->makeCustomer('wallet-owner');

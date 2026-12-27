@@ -7,6 +7,7 @@ use App\Enums\WalletTransactionType;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
 use Exception;
+use InvalidArgumentException;
 
 class Wallet extends Model
 {
@@ -38,8 +39,24 @@ class Wallet extends Model
     }
 
 
+    private function normalizePositiveAmount(float $amount): float
+    {
+        if (!is_finite($amount)) {
+            throw new InvalidArgumentException('Wallet amounts must be finite positive values.');
+        }
+
+        $amount = round($amount, 2);
+
+        if ($amount <= 0) {
+            throw new InvalidArgumentException('Wallet amounts must be greater than zero.');
+        }
+
+        return $amount;
+    }
+
     public function deposit(float $amount, array $meta = [], $referenceId = null, $method = 'system'): void
     {
+        $amount = $this->normalizePositiveAmount($amount);
         $currentBalance = $this->balance;
         $newBalance = round($currentBalance + $amount, 2);
 
@@ -59,7 +76,9 @@ class Wallet extends Model
 
     public function withdraw(float $amount, WalletTransactionType $type, array $meta = [], $referenceId = null, $method = 'system'): self
     {
-        if (round($this->balance, 2) < round($amount, 2)) {
+        $amount = $this->normalizePositiveAmount($amount);
+
+        if (round($this->balance, 2) < $amount) {
             throw new Exception(__('messages.insufficient_balance'));
         }
 
