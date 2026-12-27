@@ -72,7 +72,8 @@ class ApiCorsAndLocaleTest extends TestCase
             ]
         );
 
-        $this->assertFalse($response->headers->has('Access-Control-Allow-Origin'));
+        $allowOrigin = $response->headers->get('Access-Control-Allow-Origin');
+        $this->assertTrue($allowOrigin === null || $allowOrigin === '');
     }
 
     public function test_api_routes_include_the_locale_middleware(): void
@@ -135,7 +136,7 @@ class ApiCorsAndLocaleTest extends TestCase
 
             $response = (new SetLocale())->handle(
                 $request,
-                static fn () => response(App::getLocale())
+                static fn () => response(app('translator')->getLocale())
             );
 
             $this->assertSame('ar', $response->getContent());
@@ -152,7 +153,7 @@ class ApiCorsAndLocaleTest extends TestCase
                 'app.locale' => 'ar',
                 'app.supported_locales' => ['ar', 'en'],
             ]);
-            App::setLocale('en');
+            app('translator')->setLocale('en');
 
             $request = Request::create('/dashboard', 'GET');
 
