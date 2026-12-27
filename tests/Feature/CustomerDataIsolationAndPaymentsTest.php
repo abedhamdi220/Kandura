@@ -509,8 +509,6 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
             'note' => 'Updated by owner',
         ])->assertSuccessful();
 
-        // Temporarily surface the underlying authorization exception in CI diagnostics.
-        $this->withoutExceptionHandling();
         $this->getJson("/api/v1/shop/orders/{$foreignOrder->id}")->assertForbidden();
         $this->putJson("/api/v1/shop/orders/{$foreignOrder->id}", [
             'note' => 'Unauthorized update',

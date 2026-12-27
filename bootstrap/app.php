@@ -7,6 +7,8 @@ use Illuminate\Foundation\Application;
 use App\Exceptions\ApiHandlerException;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
+use Illuminate\Auth\Access\AuthorizationException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -33,5 +35,14 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
+        // Authorization failures must remain 403 responses for JSON/API requests.
+        $exceptions->render(function (AuthorizationException $e, Request $request) {
+            if ($request->is('api/*') || $request->expectsJson()) {
+                return api_error('Forbidden', 403);
+            }
+
+            return null;
+        });
+
         $exceptions->render(new ApiHandlerException);
     })->create();
