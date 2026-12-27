@@ -73,7 +73,7 @@ class ApiCorsAndLocaleTest extends TestCase
         );
 
         $allowOrigin = $response->headers->get('Access-Control-Allow-Origin');
-        $this->assertTrue($allowOrigin === null || $allowOrigin === '');
+        $this->assertTrue($allowOrigin === null || $allowOrigin === '', 'Unexpected Access-Control-Allow-Origin: ' . var_export($allowOrigin, true));
     }
 
     public function test_api_routes_include_the_locale_middleware(): void
