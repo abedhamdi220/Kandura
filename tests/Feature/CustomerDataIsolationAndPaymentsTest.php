@@ -284,6 +284,32 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
         $this->assertSame(0, CouponUsage::where('order_id', $order->id)->count());
     }
 
+    public function test_percentage_coupon_discount_is_rounded_to_currency_precision(): void
+    {
+        $customer = $this->makeCustomer('coupon-rounding-owner');
+        $coupon = Coupon::create([
+            'code' => 'ROUND-' . Str::upper(Str::random(8)),
+            'type' => CouponType::PERCENTAGE,
+            'value' => 12.35,
+            'is_enabled' => true,
+            'quantity' => 0,
+            'limit' => 5,
+            'max_usage_per_user' => 1,
+            'min_purchase' => 0,
+        ]);
+        $order = $this->makeOrder($customer);
+
+        $discount = app(CouponService::class)->apply($coupon, $order, $customer, 99.99);
+
+        $this->assertSame(12.35, $discount);
+        $this->assertDatabaseHas('coupon_usages', [
+            'coupon_id' => $coupon->id,
+            'customer_id' => $customer->id,
+            'order_id' => $order->id,
+            'discount_amount' => 12.35,
+        ]);
+    }
+
     public function test_order_total_includes_active_design_option_price_adjustments_per_quantity(): void
     {
         $buyer = $this->makeCustomer('order-pricing-buyer');

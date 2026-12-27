@@ -91,8 +91,9 @@ class OrderService
                 $discountAmount = $this->couponService->apply($coupon, $order, $customer, $designsTotal);
             }
 
-            $subTotal = $designsTotal + $shippingCost;
-            $grandTotal = max(0, $subTotal - $discountAmount);
+            $subTotal = round($designsTotal + $shippingCost, 2);
+            $discountAmount = round($discountAmount, 2);
+            $grandTotal = round(max(0, $subTotal - $discountAmount), 2);
 
             $order->update([
                 'designs_total'   => $designsTotal,
@@ -168,9 +169,12 @@ class OrderService
                 }
             }
 
-            $order->designs_total   = $designsTotal;
-            $order->discount_amount = $discountAmount;
-            $order->grand_total     = max(0, ($designsTotal + $order->shipping_cost) - $discountAmount);
+            $order->designs_total   = round($designsTotal, 2);
+            $order->discount_amount = round($discountAmount, 2);
+            $order->grand_total     = round(max(
+                0,
+                ($order->designs_total + (float) $order->shipping_cost) - $order->discount_amount
+            ), 2);
 
             if ($order->grand_total > $oldGrandTotal && $order->payment_status === PaymentStatus::PAID) {
                 $order->payment_status = PaymentStatus::UNPAID;
