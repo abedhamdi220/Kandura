@@ -202,10 +202,12 @@ class OrderService
 
                 if (
                     $lockedOrder->payment_method === PaymentMethod::CARD
+                    && $lockedOrder->payment_status === PaymentStatus::UNPAID
                     && filled($lockedOrder->session_id)
+                    && !in_array($status, [OrderStatus::PENDING, OrderStatus::CONFIRMED], true)
                 ) {
                     throw ValidationException::withMessages([
-                        'status' => [__('This order has a Stripe Checkout session. Resolve the payment session before cancelling it.')],
+                        'status' => [__('This order has a Stripe Checkout session. Keep it pending or confirmed until the payment is resolved.')],
                     ]);
                 }
             }

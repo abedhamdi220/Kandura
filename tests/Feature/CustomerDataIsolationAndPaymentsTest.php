@@ -326,6 +326,13 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
             $this->assertArrayHasKey('status', $exception->errors());
         }
 
+        try {
+            app(OrderService::class)->updateStatus($order, OrderStatus::PROCESSING);
+            $this->fail('An unpaid Stripe order with a Checkout session was moved to processing.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('status', $exception->errors());
+        }
+
         $this->assertSame(OrderStatus::PENDING, $order->fresh()->status);
         $this->assertSame('cs_test_open_checkout_session', $order->fresh()->session_id);
     }
