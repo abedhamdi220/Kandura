@@ -365,10 +365,31 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
         );
         $this->assertSame(PaymentStatus::UNPAID, $order->fresh()->payment_status);
 
+        $paidSession = (object) [
+            'id' => $sessionId,
+            'metadata' => $session->metadata,
+            'mode' => 'payment',
+            'payment_status' => 'paid',
+            'currency' => config('shop.currency', 'aed'),
+            'amount_total' => 11000,
+            'payment_intent' => 'pi_test_expired_' . Str::random(12),
+        ];
+
+        try {
+            $service->confirmPaidSession($paidSession);
+            $this->fail('An expired Stripe session was accepted as a paid session.');
+        } catch (RuntimeException $exception) {
+            $this->assertSame(PaymentStatus::UNPAID, $order->fresh()->payment_status);
+        }
+
         $cancelled = app(OrderService::class)->updateStatus($order, OrderStatus::CANCELLED);
 
         $this->assertSame(OrderStatus::CANCELLED, $cancelled->status);
         $this->assertNotNull($cancelled->stripe_session_expired_at);
+
+        app(OrderService::class)->deleteOrder($cancelled);
+
+        $this->assertSoftDeleted('orders', ['id' => $order->id]);
     }
 
     public function test_paid_order_cannot_be_deleted_or_cancelled_and_coupon_usage_is_preserved(): void
