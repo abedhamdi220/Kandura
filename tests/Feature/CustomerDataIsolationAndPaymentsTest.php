@@ -994,10 +994,10 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
             }
         };
 
-        $service = \\Mockery::mock(InvoiceService::class)->makePartial();
+        $service = \Mockery::mock(InvoiceService::class)->makePartial();
         $service->shouldReceive('generatePdf')
             ->once()
-            ->with(\\Mockery::on(fn ($candidate) => $candidate->is($order)))
+            ->with(\Mockery::on(fn ($candidate) => $candidate->is($order)))
             ->andReturn($pdf);
         $this->app->instance(InvoiceService::class, $service);
 
@@ -1031,14 +1031,14 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
             }
         };
 
-        $service = \\Mockery::mock(InvoiceService::class)->makePartial();
+        $service = \Mockery::mock(InvoiceService::class)->makePartial();
         $service->shouldReceive('generatePdf')
             ->once()
-            ->with(\\Mockery::on(fn ($candidate) => $candidate->is($order)))
+            ->with(\Mockery::on(fn ($candidate) => $candidate->is($order)))
             ->andReturn($pdf);
         $this->app->instance(InvoiceService::class, $service);
 
-        $url = \\Illuminate\\Support\\Facades\\URL::temporarySignedRoute(
+        $url = \Illuminate\Support\Facades\URL::temporarySignedRoute(
             'invoice.download.api.public',
             now()->addMinutes(5),
             ['order' => $order->id]
