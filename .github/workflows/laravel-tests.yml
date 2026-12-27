@@ -183,6 +183,11 @@ jobs:
         working-directory: frontend
         run: npm ci --legacy-peer-deps
 
+      - name: Apply semver-compatible dependency security updates
+        working-directory: frontend
+        continue-on-error: true
+        run: npm audit fix --legacy-peer-deps
+
       - name: Audit frontend dependency advisories
         working-directory: frontend
         continue-on-error: true
