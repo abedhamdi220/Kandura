@@ -22,8 +22,8 @@ class AuthController extends Controller
         try {
             $customer = $this->Service->register($attr);
             return api_success(new ProfileResource($customer), 'User registered successfully', 201);
-        } catch (\Exception $e) {
-            return api_error($e->getMessage(), 400);
+        } catch (\Throwable $e) {
+            return api_exception_response($e);
         }
     }
     public function login(LoginRequest $request)
@@ -34,8 +34,8 @@ class AuthController extends Controller
             return api_success(new ProfileResource($customer), 'User logged in successfully');
         } catch (ValidationException $ve) {
             return api_validation_error($ve->errors(), 'Invalid credentials');
-        } catch (\Exception $e) {
-            return api_error($e->getMessage(), 400);
+        } catch (\Throwable $e) {
+            return api_exception_response($e);
         }
     }
     public function logout()
@@ -47,8 +47,8 @@ class AuthController extends Controller
                 return api_success(null, 'User logged out successfully');
             }
             return api_error('No active session found', 400);
-        } catch (\Exception $e) {
-            return api_error($e->getMessage(), 400);
+        } catch (\Throwable $e) {
+            return api_exception_response($e);
         }
     }
 }

@@ -21,16 +21,21 @@ class NotificationController extends Controller
 
         $search = $validated['search'] ?? null;
         $filter = $validated['filter'] ?? 'all';
-        $perPage = $validated['per_page'] ?? 10;
+        $perPage = $validated['per_page'] ?? 15;
+        $customer = $request->user();
 
         $notifications = $this->service->list(
-            $request->user(),
+            $customer,
             $perPage,
             $search,
             $filter
         );
 
-        return api_paginate(NotificationResource::collection($notifications));
+        $response = api_paginate(NotificationResource::collection($notifications));
+        $payload = $response->getData(true);
+        $payload['unread_count'] = $customer->unreadNotifications()->count();
+
+        return response()->json($payload, $response->getStatusCode());
     }
 
     public function read(string $id): JsonResponse

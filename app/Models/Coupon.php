@@ -60,11 +60,16 @@ class Coupon extends Model
     }
     public function calculateDiscount(float $totalAmount): float
     {
+        $totalAmount = round(max(0, $totalAmount), 2);
+
         if ($this->type === CouponType::PERCENTAGE || $this->type->value === 'percentage') {
             $discount = ($totalAmount * $this->value) / 100;
-            return $discount;
+        } else {
+            $discount = min($this->value, $totalAmount);
         }
-        return min($this->value, $totalAmount);
+
+        // Persisted order totals and coupon usage amounts use DECIMAL(10, 2).
+        return round(min(max(0, $discount), $totalAmount), 2);
     }
     public function isValidFor($customer)
     {

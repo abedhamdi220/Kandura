@@ -69,7 +69,7 @@
                   
                     <div class="col-md-6 mb-4">
                         <label for="image">{{ __('menu.Image') }}</label>
-                        <input type="file" class="form-control @error('image') is-invalid @enderror" id="image" name="image" accept="image/*" onchange="previewImage(event)">
+                        <input type="file" class="form-control @error('image') is-invalid @enderror" id="image" name="image" accept="image/jpeg,image/png,image/jpg,image/gif" onchange="previewImage(event)">
                         @error('image')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror

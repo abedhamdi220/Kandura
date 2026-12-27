@@ -12,8 +12,7 @@ class WalletPaymentStrategy implements PaymentStrategyInterface
     public function __construct(protected WalletService $walletService) {}
     public function pay(Order $order, Customer $customer): array
     {
-        $this->walletService->payOrder($customer, $order->grand_total, $order->id);
-        $order->update(['payment_status' => 'paid', 'status' => 'processing']);
+        $this->walletService->payOrder($customer, $order);
         return [
             'payment_status' => 'paid',
             'action_required' => false,

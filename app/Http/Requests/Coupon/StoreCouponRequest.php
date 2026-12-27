@@ -18,6 +18,7 @@ class StoreCouponRequest extends FormRequest
          return [
             'code' => ['required', 'string', 'max:64', 'unique:coupons,code'],
             'type' => ['required', new Enum(CouponType::class)],
+            'min_purchase' => ['nullable', 'numeric', 'min:0'],
             'value' => [
                 'required',
                 'numeric',
@@ -37,8 +38,14 @@ class StoreCouponRequest extends FormRequest
 
     protected function prepareForValidation()
     {
-        $this->merge([
-            'is_enabled' => $this->has('is_enabled') ? 1 : 0,
-        ]);
+        $values = [
+            'is_enabled' => $this->boolean('is_enabled'),
+        ];
+
+        if ($this->exists('min_purchase') && $this->input('min_purchase') === null) {
+            $values['min_purchase'] = 0;
+        }
+
+        $this->merge($values);
     }
 }

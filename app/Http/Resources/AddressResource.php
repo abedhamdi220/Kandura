@@ -11,6 +11,7 @@ class AddressResource extends JsonResource
     {
          return [
             'id' => $this->id,
+            'house_number' => $this->house_number,
             'street' => $this->street,
             'details' => $this->details,
             'is_default' => (bool) $this->is_default,

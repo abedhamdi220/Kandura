@@ -67,9 +67,13 @@ class DesignOptionService
         $inputCollection = collect($optionsInput);
 
         if (!is_array($inputCollection->first())) {
-            return DesignOption::whereIn('id', $inputCollection)->pluck('id')->toArray();
+            return DesignOption::where('is_active', true)
+                ->whereIn('id', $inputCollection)
+                ->pluck('id')
+                ->toArray();
         }
-        return DesignOption::whereIn('id', $inputCollection->pluck('id'))
+        return DesignOption::where('is_active', true)
+            ->whereIn('id', $inputCollection->pluck('id'))
             ->pluck('id')
             ->toArray();
     }

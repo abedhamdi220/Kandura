@@ -11,7 +11,7 @@ class InvoiceResource extends JsonResource
     public function toArray(Request $request): array
     {
         $order = $this->order;
-        $downloadUrl = URL::signedRoute('invoice.download.public', [
+        $downloadUrl = URL::temporarySignedRoute('invoice.download.api.public', now()->addHour(), [
             'order' => $order->id
         ]);
 
@@ -24,11 +24,16 @@ class InvoiceResource extends JsonResource
             'issued_date' => $this->issued_at->format('Y-m-d h:i A'),
 
             'order_ref' => $order->order_number,
-            'items_count' => $order->items->count(),
+            'items_count' => $order->relationLoaded('items')
+                ? $order->items->count()
+                : $order->items()->count(),
 
             'pdf_url' => $downloadUrl,
 
-            'items' => ItemResource::collection($this->whenLoaded('items')),
+            'items' => $this->when(
+                $order->relationLoaded('items'),
+                ItemResource::collection($order->items)
+            ),
         ];
     }
 }

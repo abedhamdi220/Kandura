@@ -7,6 +7,8 @@ use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Services\Payment\PaymentFactory;
 use App\Events\OrderCreated;
+use App\Events\OrderStatusUpdated;
+use App\Models\Address;
 use App\Models\Coupon;
 use App\Models\Design;
 use App\Models\Item;
@@ -21,25 +23,51 @@ class OrderService
         protected CouponService $couponService
     ) {}
 
-    public function list(array $filters = [], $customerId = null)
+    public function list(array $filters = [])
     {
-        $perPage = $filters['per_page'] ?? $filters['perPage'] ?? 10;
+        return $this->buildListQuery($filters)
+            ->sort($filters['sort_by'] ?? null, $filters['sort_dir'] ?? 'desc')
+            ->paginate($filters['per_page'] ?? $filters['perPage'] ?? 10);
+    }
 
-        $query = Order::with(['items.design', 'items.size', 'items.selectedOptions', 'customer.profile', 'reviews']);
+    public function listForCustomer(array $filters, int $customerId)
+    {
+        return $this->buildListQuery($filters)
+            ->where('customer_id', $customerId)
+            ->sort($filters['sort_by'] ?? null, $filters['sort_dir'] ?? 'desc')
+            ->paginate($filters['per_page'] ?? $filters['perPage'] ?? 10);
+    }
 
-        return $query->filter($filters)
-            ->latest()
-            ->paginate($perPage);
+    private function buildListQuery(array $filters)
+    {
+        return Order::with([
+            'items.design',
+            'items.size',
+            'items.selectedOptions',
+            'customer.profile',
+            'reviews',
+        ])->filter($filters);
     }
 
     public function handleOrderCreation(array $data, $customer)
     {
-        $coupon = null;
-        if (!empty($data['coupon_code'])) {
-            $coupon = $this->couponService->validate($data['coupon_code'], $customer);
-        }
+        return DB::transaction(function () use ($data, $customer) {
+            $coupon = null;
 
-        return DB::transaction(function () use ($data, $customer, $coupon) {
+            if (!empty($data['coupon_code'])) {
+                $coupon = $this->couponService->validate($data['coupon_code'], $customer);
+            }
+            $addressBelongsToCustomer = \App\Models\Address::query()
+                ->whereKey($data['address_id'])
+                ->where('customer_id', $customer->id)
+                ->exists();
+
+            if (!$addressBelongsToCustomer) {
+                throw ValidationException::withMessages([
+                    'address_id' => ['The selected address is invalid.'],
+                ]);
+            }
+
             $shippingCost = config('shop.shipping_cost', 20.00);
 
             $order = Order::create([
@@ -62,11 +90,12 @@ class OrderService
                 if ($coupon->min_purchase > 0 && $designsTotal < $coupon->min_purchase) {
                     throw ValidationException::withMessages(['coupon_code' => __('messages.coupon_min_purchase_not_met')]);
                 }
-                $discountAmount = $this->couponService->apply($coupon, $order, $customer);
+                $discountAmount = $this->couponService->apply($coupon, $order, $customer, $designsTotal);
             }
 
-            $subTotal = $designsTotal + $shippingCost;
-            $grandTotal = max(0, $subTotal - $discountAmount);
+            $subTotal = round($designsTotal + $shippingCost, 2);
+            $discountAmount = round($discountAmount, 2);
+            $grandTotal = round(max(0, $subTotal - $discountAmount), 2);
 
             $order->update([
                 'designs_total'   => $designsTotal,
@@ -81,6 +110,11 @@ class OrderService
             $paymentStrategy = $this->paymentFactory->make($paymentMethodEnum);
             $paymentResult = $paymentStrategy->pay($order, $customer);
 
+            // A payment strategy (wallet) may update the persisted order using
+            // a separately locked model. Dispatch the event with the committed
+            // transaction state, not the stale pre-payment instance.
+            $order = $order->fresh();
+
             event(new OrderCreated($order));
 
             return [
@@ -93,91 +127,281 @@ class OrderService
     public function updateOrder(Order $order, array $data): Order
     {
         return DB::transaction(function () use ($order, $data) {
-            $oldGrandTotal = $order->grand_total;
+            // The route-bound model may be stale if Stripe or an admin changed
+            // the order after authorization. Lock and re-check its current state.
+            $lockedOrder = Order::query()
+                ->lockForUpdate()
+                ->findOrFail($order->id);
 
-            $order->fill([
-                'address_id' => $data['address_id'] ?? $order->address_id,
-                'note'       => $data['note'] ?? $order->note,
+            if (
+                $lockedOrder->status !== OrderStatus::PENDING
+                || $lockedOrder->payment_method !== PaymentMethod::CASH
+                || $lockedOrder->payment_status !== PaymentStatus::UNPAID
+            ) {
+                throw ValidationException::withMessages([
+                    'order' => [__('Only pending, unpaid cash orders can be updated.')],
+                ]);
+            }
+
+            if (!empty($data['address_id'])) {
+                $addressBelongsToCustomer = Address::query()
+                    ->whereKey($data['address_id'])
+                    ->where('customer_id', $lockedOrder->customer_id)
+                    ->exists();
+
+                if (!$addressBelongsToCustomer) {
+                    throw ValidationException::withMessages([
+                        'address_id' => ['The selected address is invalid.'],
+                    ]);
+                }
+            }
+
+            $lockedOrder->fill([
+                'address_id' => $data['address_id'] ?? $lockedOrder->address_id,
+                'note'       => $data['note'] ?? $lockedOrder->note,
             ]);
 
-            $designsTotal = $order->designs_total;
+            $designsTotal = $lockedOrder->designs_total;
 
             if (isset($data['items'])) {
-
-                $isCash = $order->payment_method === PaymentMethod::CASH;
-                $isUnpaid = $order->payment_status === PaymentStatus::UNPAID;
-
-                if (!$isCash && !$isUnpaid) {
-                    throw new \Exception(__('messages.Cannot update order items for paid orders.'));
-                }
-                $order->items()->delete();
-                $designsTotal = $this->processOrderItems($order, $data['items']);
+                $lockedOrder->items()->delete();
+                $designsTotal = $this->processOrderItems($lockedOrder, $data['items']);
             }
 
             $discountAmount = 0;
-            if ($order->coupon_id) {
-                $coupon = Coupon::find($order->coupon_id);
+            if ($lockedOrder->coupon_id) {
+                $coupon = Coupon::find($lockedOrder->coupon_id);
                 if ($coupon) {
                     $discountAmount = $this->couponService->calculateOnly($coupon, $designsTotal);
+                    $this->couponService->updateUsageDiscount($lockedOrder, $discountAmount);
                 }
             }
 
-            $order->designs_total   = $designsTotal;
-            $order->discount_amount = $discountAmount;
-            $order->grand_total     = max(0, ($designsTotal + $order->shipping_cost) - $discountAmount);
+            $lockedOrder->designs_total   = round($designsTotal, 2);
+            $lockedOrder->discount_amount = round($discountAmount, 2);
+            $lockedOrder->grand_total     = round(max(
+                0,
+                ($lockedOrder->designs_total + (float) $lockedOrder->shipping_cost) - $lockedOrder->discount_amount
+            ), 2);
 
-            if ($order->grand_total > $oldGrandTotal && $order->payment_status === PaymentStatus::PAID) {
-                $order->payment_status = PaymentStatus::UNPAID;
+            // This path is restricted to unpaid orders; the guard above prevents
+            // a stale request from lowering a paid order's status or total.
+            $lockedOrder->save();
+
+            return $lockedOrder->load('items.selectedOptions', 'items.design', 'items.size', 'reviews');
+        }, 3);
+    }
+
+    public function updateStatus(Order $order, OrderStatus $status, array $data = []): Order
+    {
+        $result = DB::transaction(function () use ($order, $status, $data) {
+            $lockedOrder = Order::query()
+                ->lockForUpdate()
+                ->findOrFail($order->id);
+
+            if (
+                $status === OrderStatus::CANCELLED
+                && $lockedOrder->payment_status === PaymentStatus::PAID
+            ) {
+                throw ValidationException::withMessages([
+                    'status' => [__('A paid order cannot be cancelled here. Retain its order and payment history.')],
+                ]);
             }
 
-            $order->save();
+            if (
+                $lockedOrder->status === OrderStatus::CONFIRMED
+                && $status === OrderStatus::PENDING
+            ) {
+                throw ValidationException::withMessages([
+                    'status' => [__('A confirmed order cannot be moved back to pending.')],
+                ]);
+            }
 
-            return $order->load('items.selectedOptions', 'items.design', 'items.size', 'reviews');
-        });
+            if (
+                $lockedOrder->status === OrderStatus::PROCESSING
+                && !in_array($status, [OrderStatus::PROCESSING, OrderStatus::COMPLETED], true)
+            ) {
+                throw ValidationException::withMessages([
+                    'status' => [__('An order in processing cannot be moved backwards or cancelled.')],
+                ]);
+            }
+
+            if (
+                $lockedOrder->status === OrderStatus::COMPLETED
+                && $status !== OrderStatus::COMPLETED
+            ) {
+                throw ValidationException::withMessages([
+                    'status' => [__('A completed order is final and cannot be changed to an earlier status.')],
+                ]);
+            }
+
+            if (
+                $lockedOrder->payment_method === PaymentMethod::CARD
+                && $lockedOrder->payment_status === PaymentStatus::UNPAID
+                && in_array($status, [OrderStatus::PROCESSING, OrderStatus::COMPLETED], true)
+            ) {
+                throw ValidationException::withMessages([
+                    'status' => [__('An unpaid card order cannot be moved to processing or completed.')],
+                ]);
+            }
+
+            if (
+                $lockedOrder->payment_method === PaymentMethod::CARD
+                && $lockedOrder->payment_status === PaymentStatus::UNPAID
+                && filled($lockedOrder->session_id)
+                && $lockedOrder->stripe_session_expired_at === null
+                && !in_array($status, [OrderStatus::PENDING, OrderStatus::CONFIRMED], true)
+            ) {
+                throw ValidationException::withMessages([
+                    'status' => [__('This order has a Stripe Checkout session. Keep it pending or confirmed until the payment is resolved.')],
+                ]);
+            }
+
+            $statusChanged = $lockedOrder->status !== $status;
+            $lockedOrder->status = $status;
+
+            if (array_key_exists('note', $data)) {
+                $lockedOrder->note = $data['note'];
+            }
+
+            $lockedOrder->save();
+
+            return [
+                'order' => $lockedOrder->fresh(),
+                'status_changed' => $statusChanged,
+            ];
+        }, 3);
+
+        // Dispatch only after the status transaction commits, and only for a
+        // real transition. Re-saving a completed order must not resend invoices.
+        if ($result['status_changed']) {
+            OrderStatusUpdated::dispatch($result['order']);
+        }
+
+        return $result['order'];
     }
 
-    public function deleteOrder(Order $order)
+    public function deleteOrder(Order $order): void
     {
         DB::transaction(function () use ($order) {
-            $this->couponService->revertUsage($order);
-            $order->delete();
-        });
+            // Serialize deletion with Stripe webhook confirmation, which locks
+            // the same order row before marking a payment as paid.
+            $lockedOrder = Order::query()
+                ->lockForUpdate()
+                ->findOrFail($order->id);
+
+            if ($lockedOrder->payment_status === PaymentStatus::PAID) {
+                throw ValidationException::withMessages([
+                    'order' => [__('A paid order cannot be deleted. Retain its order and payment history.')],
+                ]);
+            }
+
+            if (
+                $lockedOrder->payment_method === PaymentMethod::CARD
+                && filled($lockedOrder->session_id)
+                && $lockedOrder->stripe_session_expired_at === null
+            ) {
+                throw ValidationException::withMessages([
+                    'order' => [__('This order has a Stripe Checkout session. Resolve the payment session before deleting it.')],
+                ]);
+            }
+
+            if (!in_array($lockedOrder->status, [
+                OrderStatus::PENDING,
+                OrderStatus::CANCELLED,
+            ], true)) {
+                throw ValidationException::withMessages([
+                    'order' => [__('Only pending or cancelled orders can be deleted. Retain confirmed and fulfilled order history.')],
+                ]);
+            }
+
+            $this->couponService->revertUsage($lockedOrder);
+            $lockedOrder->delete();
+        }, 3);
     }
 
-    private function processOrderItems(Order $order, array $itemsData)
+    private function processOrderItems(Order $order, array $itemsData): float
     {
-        $totalPrice = 0;
-        $designIds = array_column($itemsData, 'design_id');
-        $designs = Design::whereIn('id', $designIds)->get()->keyBy('id');
+        $totalPrice = 0.0;
+        $designIds = array_unique(array_column($itemsData, 'design_id'));
+
+        $designs = Design::active()
+            ->whereIn('id', $designIds)
+            ->where(function ($visibilityQuery) use ($order) {
+                $visibilityQuery
+                    ->where('is_public', true)
+                    ->orWhere('customer_id', $order->customer_id);
+            })
+            ->get()
+            ->keyBy('id');
 
         foreach ($itemsData as $itemData) {
             $design = $designs->get($itemData['design_id']);
 
             if (!$design) {
-                throw new \Exception(__("messages.Design with ID {$itemData['design_id']} not found."));
+                throw ValidationException::withMessages([
+                    'items' => [__('The selected design is not available.')],
+                ]);
             }
 
-            $unitPrice = $design->total_price;
-            $quantity = $itemData['quantity'] ?? 1;
-            $lineSubtotal = $unitPrice * $quantity;
+            $requestedOptionIds = array_values(array_unique($itemData['options'] ?? []));
+            $optionsQuery = $design->options()
+                ->where('design_options.is_active', true);
+
+            if (array_key_exists('options', $itemData)) {
+                $requestedOptionIds = array_values(array_unique($itemData['options'] ?? []));
+
+                if ($requestedOptionIds === []) {
+                    $selectedOptions = new \Illuminate\Database\Eloquent\Collection();
+                } else {
+                    $selectedOptions = $optionsQuery
+                        ->whereIn('design_options.id', $requestedOptionIds)
+                        ->get();
+
+                    if ($selectedOptions->count() !== count($requestedOptionIds)) {
+                        throw ValidationException::withMessages([
+                            'items' => [__('The selected options are not available for this design.')],
+                        ]);
+                    }
+                }
+            } else {
+                // Backward compatibility: old clients that omit "options"
+                // continue to receive the previous default of all active options.
+                $selectedOptions = $optionsQuery->get();
+            }
+
+            $optionAdjustment = (float) $selectedOptions->sum('price_adjustment');
+            $unitPrice = round((float) $design->total_price + $optionAdjustment, 2);
+
+            if ($unitPrice < 0) {
+                throw ValidationException::withMessages([
+                    'items' => [__('The calculated item price cannot be negative.')],
+                ]);
+            }
+
+            $quantity = (int) ($itemData['quantity'] ?? 1);
+
+            if ($quantity < 1) {
+                throw ValidationException::withMessages([
+                    'items' => [__('Each item quantity must be at least one.')],
+                ]);
+            }
+
+            $lineSubtotal = round($unitPrice * $quantity, 2);
 
             $item = Item::create([
                 'order_id'   => $order->id,
                 'design_id'  => $design->id,
-                'size_id'    => $itemData['size_id'] ?? $design->size_id ?? null,
+                'size_id'    => $itemData['size_id'] ?? $design->size_id,
                 'quantity'   => $quantity,
                 'unit_price' => $unitPrice,
                 'subtotal'   => $lineSubtotal,
             ]);
 
-            if (isset($itemData['options']) && !empty($itemData['options'])) {
-                $item->selectedOptions()->attach($itemData['options']);
-            } else {
-                $defaultOptions = $design->options->pluck('id');
-                $item->selectedOptions()->attach($defaultOptions);
-            }
+            $item->selectedOptions()->sync($selectedOptions->modelKeys());
             $totalPrice += $lineSubtotal;
         }
-        return $totalPrice;
+
+        return round($totalPrice, 2);
     }
 }

@@ -8,7 +8,7 @@ class CouponUsage extends Model
 {
     protected $table = 'coupon_usages';
 
-    protected $fillable = ['customer_id', 'coupon_id', 'order_id'];
+    protected $fillable = ['customer_id', 'coupon_id', 'order_id', 'discount_amount'];
 
     public function customer()
     {

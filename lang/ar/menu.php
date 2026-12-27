@@ -290,6 +290,7 @@ return [
     'coupon_code' => 'رمز الكوبون',
     'discount_type' => 'نوع الخصم',
     'discount_value' => 'قيمة الخصم',
+    'minimum_purchase' => 'الحد الأدنى للشراء (درهم)',
     'usage_limit' => 'حد الاستخدام',
     'limit_used' => 'الحد / المستخدم',
     'fixed_amount' => 'مبلغ ثابت (درهم)',

@@ -1,102 +1,98 @@
-import React, { createContext, useState, useEffect } from 'react';
-import api from '../api';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { authService } from '../services/api';
+import { getAuthToken, clearAuthToken } from '../api/apiClient';
 
-export const AuthContext = createContext(null);
+const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
-const [user, setUser] = useState(null);
-const [isAuthenticated, setIsAuthenticated] = useState(false);
-const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState(null);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
-// التحقق من حالة المستخدم عند تحميل التطبيق
-useEffect(() => {
-const initAuth = async () => {
-const token = localStorage.getItem('token');
-if (token) {
-try {
-// استخدام ProfileController لجلب بيانات المستخدم الحالي
-const response = await api.get('/customer/profile');
-// Laravel Resources عادة تغلف البيانات داخل 'data'
-setUser(response.data.data);
-setIsAuthenticated(true);
-} catch (error) {
-console.error('فشل التحقق من الجلسة:', error);
-localStorage.removeItem('token');
-setIsAuthenticated(false);
-setUser(null);
-}
-}
-setLoading(false);
+  const fetchUserProfile = useCallback(async () => {
+    try {
+      const response = await authService.getProfile();
+      const userData = response.data || response;
+      setUser(userData);
+      setIsAuthenticated(true);
+    } catch (error) {
+      clearAuthToken();
+      setIsAuthenticated(false);
+      setUser(null);
+    }
+  }, []);
+
+  useEffect(() => {
+    const initAuth = async () => {
+      const token = getAuthToken();
+      if (token && token !== 'undefined') {
+        await fetchUserProfile();
+      } else {
+        clearAuthToken();
+      }
+      // 🚀 إبقاء الشاشة السينمائية لثانية إضافية لإمتاع العين
+      setTimeout(() => setIsLoading(false), 1200);
+    };
+
+    initAuth();
+
+    const handleUnauthorized = () => { setIsAuthenticated(false); setUser(null); };
+    const handleStorageChange = (e) => { if (e.key === 'auth_token' && !e.newValue) handleUnauthorized(); };
+
+    window.addEventListener('auth:unauthorized', handleUnauthorized);
+    window.addEventListener('storage', handleStorageChange);
+
+    return () => {
+      window.removeEventListener('auth:unauthorized', handleUnauthorized);
+      window.removeEventListener('storage', handleStorageChange);
+    };
+  }, [fetchUserProfile]);
+
+  const login = async (creds, rememberMe = true) => {
+    const response = await authService.login(creds);
+    const token = response.data?.token || response.token;
+    if (token) {
+      rememberMe ? localStorage.setItem('auth_token', token) : sessionStorage.setItem('auth_token', token);
+      await fetchUserProfile();
+    }
+    return response;
+  };
+
+  const register = async (payload) => {
+    const response = await authService.register(payload);
+    const token = response.data?.token || response.token;
+    if (token) { localStorage.setItem('auth_token', token); await fetchUserProfile(); }
+    return response;
+  };
+
+  const logout = async () => {
+    try { await authService.logout(); } catch (err) {}
+    finally { clearAuthToken(); setUser(null); setIsAuthenticated(false); }
+  };
+
+  return (
+    <AuthContext.Provider value={{ user, isAuthenticated, isLoading, login, register, logout, fetchUserProfile }}>
+      {!isLoading ? children : (
+        /* 🚀 The Cinematic Splash Screen */
+        <div className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#F5F0E8] font-sans overflow-hidden">
+          <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-[0.03] mix-blend-overlay"></div>
+
+          {/* Glowing Monogram */}
+          <div className="w-28 h-28 rounded-full bg-gradient-to-br from-kandura-gold to-kandura-goldDark flex items-center justify-center text-white font-serif font-bold text-5xl shadow-2xl loader-monogram mb-14 relative z-10">
+            K
+          </div>
+
+          {/* The Golden Thread */}
+          <div className="w-64 h-[2px] rounded-full loader-thread overflow-hidden shadow-inner relative z-10"></div>
+
+          {/* Elegant Typography */}
+          <span className="text-[11px] font-bold text-kandura-brownDark tracking-[0.5em] uppercase mt-10 opacity-70 relative z-10">
+            Kandura Atelier
+          </span>
+        </div>
+      )}
+    </AuthContext.Provider>
+  );
 };
 
-initAuth();
-
-
-}, []);
-
-// دالة تسجيل الدخول (تتوافق مع LoginRequest)
-const login = async (credentials) => {
-try {
-const response = await api.post('/auth/login', credentials);
-const { token, user: userData } = response.data.data;
-
-  localStorage.setItem('token', token);
-  setUser(userData);
-  setIsAuthenticated(true);
-  return { success: true, data: userData };
-} catch (error) {
-  throw error; // سيتم التقاطه في الواجهة (عبر الـ Interceptor)
-}
-
-
-};
-
-// دالة التسجيل (تتوافق مع RegisterRequest)
-const register = async (userData) => {
-try {
-const response = await api.post('/auth/register', userData);
-const { token, user: newUserData } = response.data.data;
-
-  localStorage.setItem('token', token);
-  setUser(newUserData);
-  setIsAuthenticated(true);
-  return { success: true, data: newUserData };
-} catch (error) {
-  throw error;
-}
-
-
-};
-
-// دالة تسجيل الخروج
-const logout = async () => {
-try {
-await api.post('/auth/logout');
-} catch (error) {
-console.error('حدث خطأ أثناء تسجيل الخروج من الخادم', error);
-} finally {
-localStorage.removeItem('token');
-setUser(null);
-setIsAuthenticated(false);
-}
-};
-
-// دالة مساعدة لتحديث حالة المستخدم محلياً (ستستخدم في مرحلة الـ Profile)
-const updateUserState = (updatedData) => {
-setUser(updatedData);
-};
-
-return (
-<AuthContext.Provider value={{
-user,
-isAuthenticated,
-loading,
-login,
-register,
-logout,
-updateUserState
-}}>
-{!loading && children}
-</AuthContext.Provider>
-);
-};
+export const useAuth = () => useContext(AuthContext);

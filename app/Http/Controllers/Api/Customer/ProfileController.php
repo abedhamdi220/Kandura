@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Api\Customer;
 
 use App\Services\ProfileService;
-use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ProfileResource;
 use App\Http\Requests\Profile\UpdateCustomerProfileRequest;
@@ -30,9 +29,8 @@ class ProfileController extends Controller
         try {
             $updatedCustomer = $this->service->updateProfile($attrs);
             return api_success(new ProfileResource($updatedCustomer), __('messages.profile_updated'));
-        } catch (\Exception $e) {
-            Log::error($e);
-            return api_error($e->getMessage(), 400);
+        } catch (\Throwable $e) {
+            return api_exception_response($e);
         }
     }
 }

@@ -21,7 +21,7 @@ class ReviewPolicy
      */
     public function view(Customer $customer, Review $review): bool
     {
-        return true;
+        return $customer->id === $review->customer_id;
     }
 
     /**

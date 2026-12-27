@@ -19,10 +19,11 @@ class RegisterRequest extends FormRequest
             'name'          => ['required', 'array'],
             'phone'         => ['required', 'string', 'max:25', 'unique:customers'],
             'password'      => ['required', 'string', 'min:8', 'confirmed'],
+            // The registration service already supports customers without an uploaded avatar.
             'profile_image' => [
-                'required',
+                'nullable',
                 'image',
-                'mimes:jpeg,png,jpg,gif,svg,webp',
+                'mimes:jpeg,png,jpg,gif,webp',
                 'max:2048'
             ],
         ];

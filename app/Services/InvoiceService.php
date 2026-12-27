@@ -23,7 +23,12 @@ class InvoiceService
 
     public function findInvoice($id, $customerId = null)
     {
-        $query = Invoice::with(['order.items.design', 'customer.profile']);
+        $query = Invoice::with([
+            'order.items.design',
+            'order.items.size',
+            'order.items.selectedOptions',
+            'customer.profile',
+        ]);
 
         if ($customerId) {
             $query->where('customer_id', $customerId);

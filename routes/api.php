@@ -2,6 +2,9 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Auth\AuthController;
+use App\Http\Controllers\Api\GeneralController;
+use App\Http\Controllers\Api\Customer\CouponController;
+use App\Http\Controllers\Api\Customer\DesignOptionController;
 use App\Http\Controllers\Api\Customer\OrderController;
 use App\Http\Controllers\Api\Customer\DesignController;
 use App\Http\Controllers\Api\Customer\ReviewController;
@@ -20,9 +23,15 @@ Route::prefix('v1')->group(function () {
         Route::post('login',    [AuthController::class, 'login']);
     });
 
+    // Public lookup and showcase endpoints
+    Route::get('general/cities', [GeneralController::class, 'cities']);
+    Route::get('general/checkout-config', [GeneralController::class, 'checkoutConfig']);
+    Route::get('general/sizes', [GeneralController::class, 'sizes']);
+    Route::get('shop/showcase-designs', [DesignController::class, 'showcase']);
+
     // Public Downloads
-    Route::get('public/invoices/{order}/download', [InvoiceController::class, 'download'])
-        ->name('invoice.download.public')
+    Route::get('public/invoices/{order}/download', [InvoiceController::class, 'downloadPublic'])
+        ->name('invoice.download.api.public')
         ->middleware(['signed', 'throttle:api']);
 });
 
@@ -47,13 +56,10 @@ Route::prefix('v1')->middleware(['auth:customer', 'throttle:api'])->group(functi
 
         // Addresses
         Route::apiResource('addresses', AddressController::class)
-            ->middleware([
-                'index'   => 'permission:addresses.view_own',
-                'show'    => 'permission:addresses.view_own',
-                'store'   => 'permission:addresses.create',
-                'update'  => 'permission:addresses.update_own',
-                'destroy' => 'permission:addresses.delete_own',
-            ]);
+            ->middlewareFor(['index', 'show'], 'permission:addresses.view_own')
+            ->middlewareFor('store', 'permission:addresses.create')
+            ->middlewareFor('update', 'permission:addresses.update_own')
+            ->middlewareFor('destroy', 'permission:addresses.delete_own');
 
         // Invoices
         Route::get('invoices/{id}/download', [InvoiceController::class, 'download'])
@@ -61,10 +67,7 @@ Route::prefix('v1')->middleware(['auth:customer', 'throttle:api'])->group(functi
 
         Route::apiResource('invoices', InvoiceController::class)
             ->only(['index', 'show'])
-            ->middleware([
-                'index' => 'permission:invoices.view_own',
-                'show'  => 'permission:invoices.view_own',
-            ]);
+            ->middlewareFor(['index', 'show'], 'permission:invoices.view_own');
 
         // Notifications
         Route::prefix('notifications')->controller(NotificationController::class)->group(function () {
@@ -92,36 +95,39 @@ Route::prefix('v1')->middleware(['auth:customer', 'throttle:api'])->group(functi
     // Shop
     Route::prefix('shop')->group(function () {
 
+        // Public design option catalogue for the authenticated builder
+        Route::get('design-options', [DesignOptionController::class, 'index'])
+            ->middleware('permission:designs.view');
+
+        // Coupon validation (the service locks the coupon inside a transaction)
+        Route::post('coupons/validate', [CouponController::class, 'validate'])
+            ->middleware('throttle:10,1');
+
         // Designs
+        Route::post('designs/{design}/clone', [DesignController::class, 'clonePublic'])
+            ->middleware('permission:designs.create');
         Route::apiResource('designs', DesignController::class)
-            ->middleware([
-                'index'   => 'permission:designs.view',
-                'show'    => 'permission:designs.view',
-                'store'   => 'permission:designs.create',
-                'update'  => 'permission:designs.update_own',
-                'destroy' => 'permission:designs.delete_own',
-            ]);
+            ->middlewareFor(['index', 'show'], 'permission:designs.view')
+            ->middlewareFor('store', 'permission:designs.create')
+            ->middlewareFor('update', 'permission:designs.update_own')
+            ->middlewareFor('destroy', 'permission:designs.delete_own');
 
         // Orders
         Route::apiResource('orders', OrderController::class)
             ->only(['index', 'show', 'store', 'update', 'destroy'])
-            ->middleware([
-                'index'   => 'permission:orders.view_own',
-                'show'    => 'permission:orders.track_own',
-                'store'   => 'permission:orders.create',
-                'update'  => 'permission:orders.reorder_own',
-                'destroy' => 'permission:orders.cancel_own',
-            ]);
+            ->middlewareFor('index', 'permission:orders.view_own')
+            ->middlewareFor('show', 'permission:orders.track_own')
+            ->middlewareFor('store', 'permission:orders.create')
+            ->middlewareFor('update', 'permission:orders.reorder_own')
+            ->middlewareFor('destroy', 'permission:orders.cancel_own');
 
         // Reviews
         Route::apiResource('reviews', ReviewController::class)
             ->only(['show', 'store', 'update', 'destroy'])
-            ->middleware([
-                'show'    => 'permission:reviews.view_own',
-                'store'   => 'permission:reviews.create_own',
-                'update'  => 'permission:reviews.update_own',
-                'destroy' => 'permission:reviews.delete_own',
-            ]);
+            ->middlewareFor('show', 'permission:reviews.view_own')
+            ->middlewareFor('store', 'permission:reviews.create_own')
+            ->middlewareFor('update', 'permission:reviews.update_own')
+            ->middlewareFor('destroy', 'permission:reviews.delete_own');
     });
 
     // FCM Token

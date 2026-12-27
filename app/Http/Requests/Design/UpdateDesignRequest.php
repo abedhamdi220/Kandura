@@ -3,45 +3,68 @@
 namespace App\Http\Requests\Design;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateDesignRequest extends FormRequest
 {
     public function authorize(): bool
     {
         $design = $this->route('design');
+
         return $this->user()->can('update', $design);
     }
 
-    protected function prepareForValidation()
+    protected function prepareForValidation(): void
     {
-        if ($this->input('images') === 'null' || $this->input('images') === 'undefined') {
-            $this->merge(['images' => null]);
+        foreach (['images', 'options', 'measurements'] as $field) {
+            if ($this->input($field) === 'null' || $this->input($field) === 'undefined') {
+                $this->merge([$field => null]);
+            }
         }
-        if ($this->input('options') === 'null' || $this->input('options') === 'undefined') {
-            $this->merge(['options' => null]);
+
+        $options = $this->input('options');
+        if (is_array($options)) {
+            $this->merge([
+                'options' => array_map(
+                    static fn ($option) => is_array($option) ? ($option['id'] ?? null) : $option,
+                    $options
+                ),
+            ]);
+        }
+
+        if ($this->has('is_public')) {
+            $this->merge(['is_public' => $this->boolean('is_public')]);
         }
     }
 
     public function rules(): array
     {
-        $supported_locales = config("app.supported_locales");
+        $supportedLocales = config('app.supported_locales', ['ar', 'en']);
 
         $rules = [
-            'name' => ['array', 'sometimes'],
-            'description' => ['sometimes', 'array', 'nullable'],
-            'size_id' => ['sometimes', 'integer', 'exists:sizes,id'],
-            'total_price' => ['sometimes', 'numeric', 'min:0'],
-            'options'            => ['sometimes', 'nullable', 'array'],
-            'options.*.id'       => ['required_with:options', 'integer', 'exists:design_options,id'],
-            'images'   => ['sometimes', 'nullable', 'array'],
-            'images.*' => ['image', 'mimes:jpeg,png,jpg,gif', 'max:5000'],
+            'name' => ['sometimes', 'array'],
+            'description' => ['sometimes', 'nullable', 'array'],
+            'size_id' => ['sometimes', 'nullable', 'integer', 'exists:sizes,id'],
+            'measurements' => ['sometimes', 'nullable', 'array:length,chest,shoulder,sleeve,neck'],
+            'measurements.length' => ['required_with:measurements', 'numeric', 'min:1', 'max:500'],
+            'measurements.chest' => ['required_with:measurements', 'numeric', 'min:1', 'max:500'],
+            'measurements.shoulder' => ['required_with:measurements', 'numeric', 'min:1', 'max:500'],
+            'measurements.sleeve' => ['required_with:measurements', 'numeric', 'min:1', 'max:500'],
+            'measurements.neck' => ['required_with:measurements', 'numeric', 'min:1', 'max:500'],
+            'is_active' => ['sometimes', 'boolean'],
+            'is_public' => ['sometimes', 'boolean'],
+            'options' => ['sometimes', 'nullable', 'array'],
+            'options.*' => [
+                'integer',
+                Rule::exists('design_options', 'id')->where('is_active', true),
+            ],
+            'images' => ['sometimes', 'nullable', 'array'],
+            'images.*' => ['image', 'mimes:jpeg,png,jpg,gif,webp', 'max:5000'],
         ];
 
-        if (is_array($supported_locales)) {
-            foreach ($supported_locales as $locale) {
-                $rules['name.' . $locale]        = ['sometimes', 'string', 'max:255'];
-                $rules['description.' . $locale] = ['sometimes', 'nullable', 'string', 'max:1000'];
-            }
+        foreach ($supportedLocales as $locale) {
+            $rules['name.' . $locale] = ['sometimes', 'string', 'max:255'];
+            $rules['description.' . $locale] = ['sometimes', 'nullable', 'string', 'max:1000'];
         }
 
         return $rules;

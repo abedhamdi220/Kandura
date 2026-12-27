@@ -51,7 +51,8 @@ class OrderPolicy
 
         return $customer->id === $order->customer_id
             && $order->status === OrderStatus::PENDING
-            && $order->payment_status === PaymentStatus::UNPAID;
+            && $order->payment_status === PaymentStatus::UNPAID
+            && $order->payment_method === PaymentMethod::CASH;
     }
 
     public function restore(Customer $customer, Order $order): bool

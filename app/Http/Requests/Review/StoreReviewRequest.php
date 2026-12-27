@@ -24,7 +24,8 @@ class StoreReviewRequest extends FormRequest
             'order_number' => ['required_if:type,order', 'string'],
         ];
         foreach ($supported_locales as $locale) {
-            $rules['comment.' . $locale] = ['required', 'string', 'max:1000'];
+            // Ratings may be submitted without a written comment.
+            $rules['comment.' . $locale] = ['sometimes', 'nullable', 'string', 'max:1000'];
         }
 
         return $rules;

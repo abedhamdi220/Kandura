@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Customer;
 use App\Events\DesignCreated;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Design\FilterDesignRequest;
+use App\Http\Requests\Design\ClonePublicDesignRequest;
 use App\Http\Requests\Design\StoreDesignRequest;
 use App\Http\Requests\Design\UpdateDesignRequest;
 use App\Http\Resources\DesignResource;
@@ -25,8 +26,8 @@ class DesignController extends Controller
             $user = Auth::guard('customer')->user();
             $designs = $this->service->getDesigns($filters, $user);
             return api_paginate(DesignResource::collection($designs));
-        } catch (\Exception $e) {
-            return api_error($e->getMessage(), 400);
+        } catch (\Throwable $e) {
+            return api_exception_response($e);
         }
     }
 
@@ -43,15 +44,23 @@ class DesignController extends Controller
 
             event(new DesignCreated($design));
 
-            return api_success(data: new DesignResource($design));
-        } catch (\Exception $e) {
-            return api_error($e->getMessage(), 400);
+            return api_success(data: new DesignResource($design), code: 201);
+        } catch (\Throwable $e) {
+            return api_exception_response($e);
         }
     }
 
     public function show(Design $design)
     {
-        $design->load(['size', 'options', 'customer', 'media']);
+        $this->authorize('view', $design);
+
+        $design->load([
+            'size',
+            'options' => fn ($query) => $query->where('design_options.is_active', true)->with('media'),
+            'customer.profile',
+            'media',
+            'reviews',
+        ]);
         return api_success(new DesignResource($design));
     }
 
@@ -73,9 +82,47 @@ class DesignController extends Controller
         try {
             $updateDesign = $this->service->updateDesign($val, $design);
             return api_success(new DesignResource($updateDesign));
-        } catch (\Exception $e) {
-            return api_error($e->getMessage(), 400);
+        } catch (\Throwable $e) {
+            return api_exception_response($e);
         }
+    }
+
+
+    public function showcase(FilterDesignRequest $request)
+    {
+        $designs = $this->service->getShowcaseDesigns($request->validated());
+
+        return api_paginate(DesignResource::collection($designs));
+    }
+
+    public function clonePublic(ClonePublicDesignRequest $request, Design $design)
+    {
+        abort_unless($design->is_active && $design->is_public, 404);
+        $this->authorize('view', $design);
+
+        $validated = $request->validated();
+        $locales = config('app.supported_locales', ['ar', 'en']);
+        $options = $design->options()
+            ->where('design_options.is_active', true)
+            ->pluck('design_options.id')
+            ->all();
+
+        $clone = $this->service->createDesign([
+            'name' => array_fill_keys($locales, $validated['name']),
+            'description' => $design->getTranslations('description') ?: null,
+            'size_id' => $validated['size_id'],
+            'measurements' => null,
+            'is_public' => false,
+            'options' => $options,
+        ], Auth::guard('customer')->id(), (float) $design->total_price);
+
+        event(new DesignCreated($clone));
+
+        return api_success(
+            new DesignResource($clone),
+            __('messages.design_created'),
+            201
+        );
     }
 
     public function destroy(Design $design)
@@ -84,8 +131,8 @@ class DesignController extends Controller
         try {
             $this->service->deleteDesign($design);
             return api_success(null, __('messages.design_deleted'));
-        } catch (\Exception $e) {
-            return api_error($e->getMessage(), 400);
+        } catch (\Throwable $e) {
+            return api_exception_response($e);
         }
     }
 }

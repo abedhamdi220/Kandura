@@ -13,15 +13,22 @@ class FilterAddressRequest extends FormRequest
 
     public function rules(): array
     {
-        return [
-           'search'      => ['nullable', 'string'],
-           'city_id'     => ['nullable', 'exists:cities,id'],
+        $rules = [
+            'search'      => ['nullable', 'string'],
+            'city_id'     => ['nullable', 'exists:cities,id'],
             'customer_id' => ['nullable', 'exists:customers,id'],
-            'street' => ['nullable', 'string', 'max:255'],
-            'sort_by' => ['nullable', 'string', 'in:id,created_at,city_id,is_default'],
-            'sort_dir' => ['nullable', 'string', 'in:asc,desc'],
-            'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
-            'page' => ['nullable', 'integer', 'min:1'],
+            'street'      => ['nullable', 'string', 'max:255'],
+            'sort_by'     => ['nullable', 'string', 'in:id,created_at,city_id,is_default'],
+            'sort_dir'    => ['nullable', 'string', 'in:asc,desc'],
+            'per_page'    => ['nullable', 'integer', 'min:1', 'max:100'],
+            'page'        => ['nullable', 'integer', 'min:1'],
         ];
+
+        // Customer lists are scoped by the authenticated customer in the service.
+        if (auth('customer')->check()) {
+            unset($rules['customer_id']);
+        }
+
+        return $rules;
     }
 }

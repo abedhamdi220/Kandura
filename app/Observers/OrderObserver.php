@@ -4,6 +4,7 @@ namespace App\Observers;
 
 use App\Enums\PaymentStatus;
 use App\Models\Order;
+use Illuminate\Support\Str;
 
 
 class OrderObserver
@@ -11,7 +12,7 @@ class OrderObserver
    
     public function creating(Order $order): void
     {
-       $order->order_number ='KAN-'.now()->timestamp.'-'.random_int(1000,9999); 
+       $order->order_number = 'KAN-' . now()->timestamp . '-' . Str::upper(Str::random(12)); 
     }
 
 
@@ -21,7 +22,7 @@ class OrderObserver
             return;
         }
 
-        if ($order->isDirty('grand_total') || $order->isDirty('payment_status')) {
+        if ($order->wasChanged(['grand_total', 'payment_status'])) {
             
             $invoiceData = [
                 'total_amount' => $order->grand_total

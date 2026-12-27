@@ -18,6 +18,7 @@ class DesignController extends Controller
 
         $designs = $this->designService->getDesigns(
             filters: $filters,
+            includeInactive: true,
         );
 
         $sizes = Size::all();

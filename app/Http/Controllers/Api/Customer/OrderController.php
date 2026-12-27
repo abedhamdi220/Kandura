@@ -21,12 +21,13 @@ class OrderController extends Controller
     public function index(FilterOrderRequest $request)
     {
         $filters = $request->validated();
-        $filters['customer_id'] = Auth::guard('customer')->id();
+        $customerId = Auth::guard('customer')->id();
+
         try {
-            $orders = $this->orderService->list($filters);
+            $orders = $this->orderService->listForCustomer($filters, $customerId);
             return api_paginate(OrderResource::collection($orders), __('messages.orders_retrieved'));
-        } catch (\Exception $e) {
-            return api_error($e->getMessage());
+        } catch (\Throwable $e) {
+            return api_exception_response($e);
         }
     }
 
@@ -46,8 +47,8 @@ class OrderController extends Controller
 
             return api_success($response, __('messages.order_created'), 201);
 
-        } catch (\Exception $e) {
-            return api_error($e->getMessage());
+        } catch (\Throwable $e) {
+            return api_exception_response($e);
         }
     }
 
@@ -57,8 +58,8 @@ class OrderController extends Controller
         try {
             $order->load(['items.design', 'items.size', 'items.selectedOptions']);
             return api_success(new OrderResource($order), __('messages.order_retrieved'));
-        } catch (\Exception $e) {
-            return api_error($e->getMessage());
+        } catch (\Throwable $e) {
+            return api_exception_response($e);
         }
     }
 
@@ -69,9 +70,9 @@ class OrderController extends Controller
 
         try {
             $updatedOrder = $this->orderService->updateOrder($order, $request->validated());
-            return api_success(new OrderResource($updatedOrder), __('messages.order_updated'), 201);
-        } catch (\Exception $e) {
-            return api_error($e->getMessage());
+            return api_success(new OrderResource($updatedOrder), __('messages.order_updated'));
+        } catch (\Throwable $e) {
+            return api_exception_response($e);
         }
     }
 
@@ -81,8 +82,8 @@ class OrderController extends Controller
         try {
             $this->orderService->deleteOrder($order);
             return api_success(null, __('messages.order_deleted'));
-        } catch (\Exception $e) {
-            return api_error($e->getMessage());
+        } catch (\Throwable $e) {
+            return api_exception_response($e);
         }
     }
 }
