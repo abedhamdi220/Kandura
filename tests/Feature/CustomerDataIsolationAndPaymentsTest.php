@@ -201,6 +201,11 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
         $order = $this->makeOrder($customer, PaymentMethod::WALLET, 110.00);
 
         $this->assertSame(200.0, (float) $wallet->fresh()->balance);
+        $this->assertSame(1, Wallet::where('customer_id', $customer->id)->count());
+        $this->assertSame(
+            $wallet->id,
+            Wallet::where('customer_id', $customer->id)->value('id')
+        );
         $this->assertSame(110.0, (float) $order->fresh()->grand_total);
 
         $strategy = app(WalletPaymentStrategy::class);
