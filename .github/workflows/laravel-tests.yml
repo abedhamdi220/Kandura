@@ -212,8 +212,8 @@ jobs:
             exit 0
           fi
 
-          if git diff --cached --name-status | awk '$1 != "D" {print $2}' | grep -E '(^|/)\.env($|\.)' | grep -vE '(^|/)\.env\.example
-            echo "Refusing to commit environment files."
+          if find frontend -type f -name '.env*' ! -name '.env.example' -print -quit | grep -q .; then
+            echo "Unexpected environment file remains; refusing to commit."
             exit 1
           fi
 
