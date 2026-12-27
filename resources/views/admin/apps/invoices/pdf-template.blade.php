@@ -119,6 +119,7 @@
                     @if($order->discount_amount > 0)
                     {{ __('invoice.discount') }}: -{{ number_format($order->discount_amount, 2) }}<br>
                     @endif
+                    {{ __('invoice.tax') }}: {{ number_format($order->tax, 2) }}<br>
                     <h3 style="margin: 5px 0;">{{ __('invoice.grand_total') }}: {{ number_format($order->grand_total, 2) }}</h3>
                 </td>
             </tr>
