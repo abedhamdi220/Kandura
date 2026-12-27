@@ -23,7 +23,7 @@ class RegisterRequest extends FormRequest
             'profile_image' => [
                 'nullable',
                 'image',
-                'mimes:jpeg,png,jpg,gif,svg,webp',
+                'mimes:jpeg,png,jpg,gif,webp',
                 'max:2048'
             ],
         ];
