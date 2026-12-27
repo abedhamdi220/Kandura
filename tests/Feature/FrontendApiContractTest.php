@@ -66,14 +66,11 @@ class FrontendApiContractTest extends TestCase
         $this->grantPermissions($customer, ['wallet.view_transactions']);
         Passport::actingAs($customer, [], 'customer');
 
-        $wallet = Wallet::create([
-            'customer_id' => $customer->id,
-            'balance' => 50,
-        ]);
-        $otherWallet = Wallet::create([
-            'customer_id' => $otherCustomer->id,
-            'balance' => 25,
-        ]);
+        $walletService = app(WalletService::class);
+        $wallet = $walletService->getWalletBalance($customer);
+        $wallet->update(['balance' => 50]);
+        $otherWallet = $walletService->getWalletBalance($otherCustomer);
+        $otherWallet->update(['balance' => 25]);
 
         for ($index = 1; $index <= 17; $index++) {
             WalletTransaction::create([
