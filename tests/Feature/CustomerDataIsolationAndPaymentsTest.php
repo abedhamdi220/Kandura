@@ -36,6 +36,8 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
 class CustomerDataIsolationAndPaymentsTest extends TestCase
@@ -481,6 +483,88 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
         $this->assertNull(Route::getRoutes()->getByName('admin.designs.create'));
         $this->assertNull(Route::getRoutes()->getByName('admin.coupons.show'));
         $this->assertNull(Route::getRoutes()->getByName('admin.admins.show'));
+    }
+
+
+    public function test_customer_cannot_access_another_customers_order_through_api_routes(): void
+    {
+        $owner = $this->makeCustomer('order-api-owner');
+        $customer = $this->makeCustomer('order-api-customer');
+
+        $ownedOrder = $this->makeOrder($customer);
+        $foreignOrder = $this->makeOrder($owner);
+
+        $this->grantCustomerPermissions($customer, [
+            'orders.track_own',
+            'orders.reorder_own',
+            'orders.cancel_own',
+        ]);
+
+        $this->actingAs($customer, 'customer');
+
+        // Confirm the customer permissions and own-record path work first.
+        $this->getJson("/api/v1/shop/orders/{$ownedOrder->id}")->assertOk();
+        $this->putJson("/api/v1/shop/orders/{$ownedOrder->id}", [
+            'note' => 'Updated by owner',
+        ])->assertSuccessful();
+
+        // Matching route permissions must not bypass record ownership.
+        $this->getJson("/api/v1/shop/orders/{$foreignOrder->id}")->assertForbidden();
+        $this->putJson("/api/v1/shop/orders/{$foreignOrder->id}", [
+            'note' => 'Unauthorized update',
+        ])->assertForbidden();
+        $this->deleteJson("/api/v1/shop/orders/{$foreignOrder->id}")->assertForbidden();
+
+        $this->assertNotNull($foreignOrder->fresh());
+        $this->assertNull($foreignOrder->fresh()->note);
+        $this->assertSame('Updated by owner', $ownedOrder->fresh()->note);
+    }
+
+    public function test_customer_cannot_access_another_customers_address_through_api_routes(): void
+    {
+        $owner = $this->makeCustomer('address-api-owner');
+        $customer = $this->makeCustomer('address-api-customer');
+
+        $ownedAddress = $this->makeAddress($customer);
+        $foreignAddress = $this->makeAddress($owner);
+
+        $this->grantCustomerPermissions($customer, [
+            'addresses.view_own',
+            'addresses.update_own',
+            'addresses.delete_own',
+        ]);
+
+        $this->actingAs($customer, 'customer');
+
+        // Confirm the customer permissions and own-record path work first.
+        $this->getJson("/api/v1/account/addresses/{$ownedAddress->id}")->assertOk();
+        $this->putJson("/api/v1/account/addresses/{$ownedAddress->id}", [
+            'house_number' => '99B',
+        ])->assertSuccessful();
+
+        // The same permissions cannot be used against another customer's address.
+        $this->getJson("/api/v1/account/addresses/{$foreignAddress->id}")->assertForbidden();
+        $this->putJson("/api/v1/account/addresses/{$foreignAddress->id}", [
+            'house_number' => 'ATTACK',
+        ])->assertForbidden();
+        $this->deleteJson("/api/v1/account/addresses/{$foreignAddress->id}")->assertForbidden();
+
+        $this->assertNotNull($foreignAddress->fresh());
+        $this->assertSame('12A', $foreignAddress->fresh()->house_number);
+        $this->assertSame('99B', $ownedAddress->fresh()->house_number);
+    }
+
+    private function grantCustomerPermissions(Customer $customer, array $permissionNames): void
+    {
+        $registrar = app(PermissionRegistrar::class);
+        $registrar->forgetCachedPermissions();
+
+        foreach ($permissionNames as $permissionName) {
+            $permission = Permission::findOrCreate($permissionName, 'customer');
+            $customer->givePermissionTo($permission);
+        }
+
+        $registrar->forgetCachedPermissions();
     }
 
     private function makeWallet(Customer $customer, float $balance): Wallet
