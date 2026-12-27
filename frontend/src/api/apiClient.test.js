@@ -37,6 +37,15 @@ describe('API authentication token handling', () => {
     expect(getAuthToken()).toBe('session-token');
   });
 
+  it('migrates legacy conflicting credentials by preferring the active session token', () => {
+    localStorage.setItem('auth_token', 'legacy-stale-token');
+    sessionStorage.setItem('auth_token', 'active-session-token');
+
+    expect(getAuthToken()).toBe('active-session-token');
+    expect(localStorage.getItem('auth_token')).toBeNull();
+    expect(sessionStorage.getItem('auth_token')).toBe('active-session-token');
+  });
+
   it('removes a previous session token when switching to persistent login', () => {
     setAuthToken('session-token', false);
     setAuthToken('remembered-token', true);
