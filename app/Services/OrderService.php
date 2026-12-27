@@ -7,6 +7,7 @@ use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Services\Payment\PaymentFactory;
 use App\Events\OrderCreated;
+use App\Models\Address;
 use App\Models\Coupon;
 use App\Models\Design;
 use App\Models\Item;
@@ -137,7 +138,7 @@ class OrderService
             }
 
             if (!empty($data['address_id'])) {
-                $addressBelongsToCustomer = \\App\\Models\\Address::query()
+                $addressBelongsToCustomer = Address::query()
                     ->whereKey($data['address_id'])
                     ->where('customer_id', $lockedOrder->customer_id)
                     ->exists();
@@ -148,8 +149,6 @@ class OrderService
                     ]);
                 }
             }
-
-            $oldGrandTotal = (float) $lockedOrder->grand_total;
 
             $lockedOrder->fill([
                 'address_id' => $data['address_id'] ?? $lockedOrder->address_id,
