@@ -16,6 +16,7 @@ use App\Models\Design;
 use App\Models\DesignOption;
 use App\Models\Invoice;
 use App\Models\Size;
+use App\Services\DesignService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -249,6 +250,47 @@ class FrontendApiContractTest extends TestCase
             'is_public' => true,
         ]);
         Event::assertDispatched(DesignCreated::class);
+    }
+
+    public function test_customer_design_queries_hide_inactive_options_but_admin_queries_keep_them(): void
+    {
+        $customer = $this->makeCustomer('design-options-visibility');
+        $design = $this->makeDesign($customer, true, false);
+
+        $activeOption = DesignOption::create([
+            'type' => DesignOptionType::BUTTON,
+            'name' => ['ar' => 'زر نشط', 'en' => 'Active Button'],
+            'price_adjustment' => 5,
+            'is_active' => true,
+        ]);
+        $inactiveOption = DesignOption::create([
+            'type' => DesignOptionType::BUTTON,
+            'name' => ['ar' => 'زر متوقف', 'en' => 'Inactive Button'],
+            'price_adjustment' => 8,
+            'is_active' => false,
+        ]);
+        $design->options()->attach([$activeOption->id, $inactiveOption->id]);
+
+        $service = app(DesignService::class);
+
+        $customerDesign = $service->getDesigns([], $customer)
+            ->getCollection()
+            ->firstWhere('id', $design->id);
+
+        $adminDesign = $service->getDesigns([], null, true)
+            ->getCollection()
+            ->firstWhere('id', $design->id);
+
+        $this->assertNotNull($customerDesign);
+        $this->assertNotNull($adminDesign);
+        $this->assertSame(
+            [$activeOption->id],
+            $customerDesign->options->modelKeys()
+        );
+        $this->assertEqualsCanonicalizing(
+            [$activeOption->id, $inactiveOption->id],
+            $adminDesign->options->modelKeys()
+        );
     }
 
     public function test_customer_design_list_contains_only_the_authenticated_customers_designs(): void

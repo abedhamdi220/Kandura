@@ -16,14 +16,21 @@ class DesignService
      */
     public function getDesigns(array $filters, ?Customer $customer = null, bool $includeInactive = false)
     {
-        $query = Design::with([
-            'size',
-            'options' => fn ($query) => $query->where('design_options.is_active', true)->with('media'),
-            'media',
-            'customer.profile',
-            'reviews',
-        ])
+        $query = Design::query()
+            ->with(['size', 'media', 'customer.profile', 'reviews'])
             ->withAvg('reviews', 'rating');
+
+        if ($customer) {
+            // Customer-facing resources expose only options that can still be
+            // selected at checkout. Admin queries retain all attached options.
+            $query->with([
+                'options' => fn ($optionsQuery) => $optionsQuery
+                    ->where('design_options.is_active', true)
+                    ->with('media'),
+            ]);
+        } else {
+            $query->with('options.media');
+        }
 
         if ($customer) {
             $query->where('customer_id', $customer->id);
