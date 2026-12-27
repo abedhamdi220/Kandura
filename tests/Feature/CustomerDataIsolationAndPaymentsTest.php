@@ -203,6 +203,9 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
         ]);
         $order = $this->makeOrder($customer, PaymentMethod::WALLET, 110.00);
 
+        $this->assertSame(200.0, (float) $wallet->fresh()->balance);
+        $this->assertSame(110.0, (float) $order->fresh()->grand_total);
+
         $strategy = app(WalletPaymentStrategy::class);
         $firstResult = $strategy->pay($order, $customer);
 
