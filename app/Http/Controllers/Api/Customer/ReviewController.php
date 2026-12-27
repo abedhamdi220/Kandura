@@ -21,8 +21,8 @@ class ReviewController extends Controller
             $review = $this->reviewService->createReview(Auth::guard('customer')->user(), $request->validated());
 
             return api_success(new ReviewResource($review), __('messages.review_created'));
-        } catch (\Exception $e) {
-            return api_error($e->getMessage(), 400);
+        } catch (\Throwable $e) {
+            return api_exception_response($e);
         }
     }
     public function show(Review $review)
@@ -30,8 +30,8 @@ class ReviewController extends Controller
         try {
             $review = $this->reviewService->getReview(Auth::guard('customer')->user(),$review);
             return api_success(new ReviewResource($review));
-        } catch (\Exception $e) {
-            return api_error(__('messages.review_not_found'), 404);
+        } catch (\Throwable $e) {
+            return api_exception_response($e);
         }
     }
     public function update(UpdateReviewRequest $request,Review $review)
@@ -39,8 +39,8 @@ class ReviewController extends Controller
         try {
             $review = $this->reviewService->updateReview(Auth::guard('customer')->user(),$review,$request->validated(),);
             return api_success(new ReviewResource($review), __('messages.review_updated'));
-        } catch (\Exception $e) {
-            return api_error($e->getMessage(), 400);
+        } catch (\Throwable $e) {
+            return api_exception_response($e);
         }
     }
     public function destroy(Review $review)
@@ -48,8 +48,8 @@ class ReviewController extends Controller
         try {
             $review = $this->reviewService->deleteReview(Auth::guard('customer')->user(),$review);
             return api_success(null, __('messages.review_deleted'));
-        } catch (\Exception $e) {
-            return api_error($e->getMessage(), 400);
+        } catch (\Throwable $e) {
+            return api_exception_response($e);
         }
     }
 }

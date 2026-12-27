@@ -6,7 +6,7 @@ use App\Enums\WalletTransactionStatus;
 use App\Enums\WalletTransactionType;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
-use Exception;
+use App\Exceptions\InsufficientWalletBalanceException;
 use InvalidArgumentException;
 
 class Wallet extends Model
@@ -79,7 +79,7 @@ class Wallet extends Model
         $amount = $this->normalizePositiveAmount($amount);
 
         if (round($this->balance, 2) < $amount) {
-            throw new Exception(__('messages.insufficient_balance'));
+            throw new InsufficientWalletBalanceException(__('messages.insufficient_balance'));
         }
 
         $currentBalance = $this->balance;

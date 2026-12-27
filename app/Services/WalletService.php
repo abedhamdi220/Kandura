@@ -11,7 +11,7 @@ use App\Enums\PaymentStatus;
 use Illuminate\Support\Facades\DB;
 use App\Enums\WalletTransactionType;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use RuntimeException;
+use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
 
 class WalletService
@@ -126,11 +126,11 @@ class WalletService
                 ->findOrFail($order->id);
 
             if ((int) $lockedOrder->customer_id !== (int) $customer->id) {
-                throw new RuntimeException('The order does not belong to this customer.');
+                throw ValidationException::withMessages(['order' => ['The order does not belong to this customer.']]);
             }
 
             if ($lockedOrder->payment_method !== PaymentMethod::WALLET) {
-                throw new RuntimeException('The order is not configured for wallet payment.');
+                throw ValidationException::withMessages(['payment_method' => ['The order is not configured for wallet payment.']]);
             }
 
             $existingPayment = $wallet->transactions()
@@ -153,7 +153,7 @@ class WalletService
                 ], true)
                 || $existingPayment
             ) {
-                throw new RuntimeException('The order is not eligible for wallet payment.');
+                throw ValidationException::withMessages(['order' => ['The order is not eligible for wallet payment.']]);
             }
 
             $wallet->withdraw(

@@ -33,8 +33,8 @@ class DeviceTokenController extends Controller
 
             $user->addDeviceToken($request->device_token);
             return api_success();
-        } catch (\Exception $e) {
-            return api_error($e->getMessage(), 400);
+        } catch (\Throwable $e) {
+            return api_exception_response($e);
         }
     }
 

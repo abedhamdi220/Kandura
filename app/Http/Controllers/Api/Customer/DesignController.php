@@ -25,8 +25,8 @@ class DesignController extends Controller
             $user = Auth::guard('customer')->user();
             $designs = $this->service->getDesigns($filters, $user);
             return api_paginate(DesignResource::collection($designs));
-        } catch (\Exception $e) {
-            return api_error($e->getMessage(), 400);
+        } catch (\Throwable $e) {
+            return api_exception_response($e);
         }
     }
 
@@ -44,8 +44,8 @@ class DesignController extends Controller
             event(new DesignCreated($design));
 
             return api_success(data: new DesignResource($design));
-        } catch (\Exception $e) {
-            return api_error($e->getMessage(), 400);
+        } catch (\Throwable $e) {
+            return api_exception_response($e);
         }
     }
 
@@ -75,8 +75,8 @@ class DesignController extends Controller
         try {
             $updateDesign = $this->service->updateDesign($val, $design);
             return api_success(new DesignResource($updateDesign));
-        } catch (\Exception $e) {
-            return api_error($e->getMessage(), 400);
+        } catch (\Throwable $e) {
+            return api_exception_response($e);
         }
     }
 
@@ -86,8 +86,8 @@ class DesignController extends Controller
         try {
             $this->service->deleteDesign($design);
             return api_success(null, __('messages.design_deleted'));
-        } catch (\Exception $e) {
-            return api_error($e->getMessage(), 400);
+        } catch (\Throwable $e) {
+            return api_exception_response($e);
         }
     }
 }

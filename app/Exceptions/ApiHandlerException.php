@@ -50,7 +50,7 @@ class ApiHandlerException extends Exception
                 return api_error('Too many requests', 429);
             }
             if ($e instanceof QueryException) {
-                return api_error('Database error', 500, $e->getMessage());
+                return api_error(__('messages.error_msg'), 500);
             }
             if ($e instanceof ValidationException) {
                 return api_validation_error($e->errors(), "failed validation", 422);
