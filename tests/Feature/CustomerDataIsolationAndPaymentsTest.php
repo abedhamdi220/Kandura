@@ -469,6 +469,58 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
         $this->assertSame(0, CouponUsage::where('order_id', $order->id)->count());
     }
 
+    public function test_confirmed_or_fulfillment_orders_cannot_be_deleted_or_release_coupon_usage(): void
+    {
+        $customer = $this->makeCustomer('protected-unpaid-order-owner');
+        $coupon = Coupon::create([
+            'code' => 'KEEP-' . Str::upper(Str::random(8)),
+            'type' => CouponType::FIXED,
+            'value' => 10,
+            'is_enabled' => true,
+            'quantity' => 0,
+            'limit' => 10,
+            'max_usage_per_user' => 0,
+            'min_purchase' => 0,
+        ]);
+
+        $protectedStatuses = [
+            OrderStatus::CONFIRMED,
+            OrderStatus::PROCESSING,
+            OrderStatus::COMPLETED,
+        ];
+        $orders = [];
+
+        foreach ($protectedStatuses as $status) {
+            $order = $this->makeOrder($customer, PaymentMethod::CASH);
+            $order->update(['status' => $status]);
+            app(CouponService::class)->apply($coupon, $order, $customer, 100);
+
+            try {
+                app(OrderService::class)->deleteOrder($order);
+                $this->fail("A {$status->value} unpaid order was deleted.");
+            } catch (ValidationException $exception) {
+                $this->assertArrayHasKey('order', $exception->errors());
+            }
+
+            $orders[] = $order;
+        }
+
+        foreach ($orders as $order) {
+            $this->assertDatabaseHas('orders', [
+                'id' => $order->id,
+                'status' => $order->status->value,
+                'payment_status' => PaymentStatus::UNPAID->value,
+            ]);
+            $this->assertDatabaseHas('coupon_usages', [
+                'order_id' => $order->id,
+                'coupon_id' => $coupon->id,
+            ]);
+        }
+
+        $this->assertSame(3, $coupon->fresh()->quantity);
+        $this->assertSame(3, CouponUsage::where('coupon_id', $coupon->id)->count());
+    }
+
     public function test_order_requests_reject_malformed_options_as_validation_errors(): void
     {
         $payload = [

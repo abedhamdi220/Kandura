@@ -261,6 +261,15 @@ class OrderService
                 ]);
             }
 
+            if (!in_array($lockedOrder->status, [
+                OrderStatus::PENDING,
+                OrderStatus::CANCELLED,
+            ], true)) {
+                throw ValidationException::withMessages([
+                    'order' => [__('Only pending or cancelled orders can be deleted. Retain confirmed and fulfilled order history.')],
+                ]);
+            }
+
             $this->couponService->revertUsage($lockedOrder);
             $lockedOrder->delete();
         }, 3);
