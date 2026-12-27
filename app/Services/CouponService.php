@@ -7,6 +7,7 @@ use App\Models\CouponUsage;
 use App\Models\Customer;
 use App\Models\Order;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\DB;
 
 class CouponService
 {
@@ -66,19 +67,40 @@ class CouponService
 
     public function revertUsage(Order $order): void
     {
-        $usages = CouponUsage::where('order_id', $order->id)->get();
+        DB::transaction(function () use ($order) {
+            // Lock coupon rows first and in a stable order. This serializes
+            // concurrent reversals for the same coupon before usage rows move.
+            $couponIds = CouponUsage::query()
+                ->where('order_id', $order->id)
+                ->distinct()
+                ->orderBy('coupon_id')
+                ->pluck('coupon_id');
 
-        if ($usages->isEmpty()) {
-            return;
-        }
+            if ($couponIds->isEmpty()) {
+                return;
+            }
 
-        foreach ($usages as $usage) {
-            Coupon::whereKey($usage->coupon_id)
-                ->where('quantity', '>', 0)
-                ->decrement('quantity');
-        }
+            Coupon::query()
+                ->whereIn('id', $couponIds)
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get();
 
-        CouponUsage::where('order_id', $order->id)->delete();
+            // Re-read usages as a locking read after acquiring coupon locks.
+            // A competing request may already have removed them.
+            $usages = CouponUsage::query()
+                ->where('order_id', $order->id)
+                ->lockForUpdate()
+                ->get();
+
+            foreach ($usages as $usage) {
+                Coupon::whereKey($usage->coupon_id)
+                    ->where('quantity', '>', 0)
+                    ->decrement('quantity');
+            }
+
+            CouponUsage::whereIn('id', $usages->modelKeys())->delete();
+        }, 3);
     }
 
     public function calculateOnly(Coupon $coupon, float $amount): float
