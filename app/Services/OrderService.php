@@ -7,6 +7,7 @@ use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Services\Payment\PaymentFactory;
 use App\Events\OrderCreated;
+use App\Events\OrderStatusUpdated;
 use App\Models\Address;
 use App\Models\Coupon;
 use App\Models\Design;
@@ -193,7 +194,7 @@ class OrderService
 
     public function updateStatus(Order $order, OrderStatus $status, array $data = []): Order
     {
-        return DB::transaction(function () use ($order, $status, $data) {
+        $result = DB::transaction(function () use ($order, $status, $data) {
             $lockedOrder = Order::query()
                 ->lockForUpdate()
                 ->findOrFail($order->id);
@@ -256,6 +257,7 @@ class OrderService
                 ]);
             }
 
+            $statusChanged = $lockedOrder->status !== $status;
             $lockedOrder->status = $status;
 
             if (array_key_exists('note', $data)) {
@@ -264,8 +266,19 @@ class OrderService
 
             $lockedOrder->save();
 
-            return $lockedOrder->fresh();
+            return [
+                'order' => $lockedOrder->fresh(),
+                'status_changed' => $statusChanged,
+            ];
         }, 3);
+
+        // Dispatch only after the status transaction commits, and only for a
+        // real transition. Re-saving a completed order must not resend invoices.
+        if ($result['status_changed']) {
+            OrderStatusUpdated::dispatch($result['order']);
+        }
+
+        return $result['order'];
     }
 
     public function deleteOrder(Order $order): void

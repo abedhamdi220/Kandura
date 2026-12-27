@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Web\Admin;
 use App\Models\Order;
 use App\Enums\OrderStatus;
 use App\Services\OrderService;
-use App\Events\OrderStatusUpdated;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Order\FilterOrderRequest;
 use App\Http\Requests\Order\UpdateOrderStatusRequest;
@@ -65,7 +64,6 @@ class OrderController extends Controller
             $request->safe()->only(['note'])
         );
 
-        OrderStatusUpdated::dispatch($order);
 
         return redirect()->route('admin.orders.show', $order->id)->with('success', 'Status updated successfully');
     }

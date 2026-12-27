@@ -444,6 +444,35 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
         ]);
     }
 
+    public function test_order_status_event_dispatches_only_when_status_actually_changes(): void
+    {
+        Event::fake([OrderStatusUpdated::class]);
+
+        $customer = $this->makeCustomer('order-status-event-owner');
+        $order = $this->makeOrder($customer, PaymentMethod::CASH);
+        $service = app(OrderService::class);
+
+        $confirmed = $service->updateStatus($order, OrderStatus::CONFIRMED);
+        $this->assertSame(OrderStatus::CONFIRMED, $confirmed->status);
+        Event::assertDispatchedTimes(OrderStatusUpdated::class, 1);
+
+        $sameConfirmed = $service->updateStatus($confirmed, OrderStatus::CONFIRMED, [
+            'note' => 'Admin updated note only',
+        ]);
+        $this->assertSame('Admin updated note only', $sameConfirmed->note);
+        Event::assertDispatchedTimes(OrderStatusUpdated::class, 1);
+
+        $completed = $service->updateStatus($sameConfirmed, OrderStatus::COMPLETED);
+        $this->assertSame(OrderStatus::COMPLETED, $completed->status);
+        Event::assertDispatchedTimes(OrderStatusUpdated::class, 2);
+
+        $sameCompleted = $service->updateStatus($completed, OrderStatus::COMPLETED, [
+            'note' => 'Final note adjustment',
+        ]);
+        $this->assertSame('Final note adjustment', $sameCompleted->note);
+        Event::assertDispatchedTimes(OrderStatusUpdated::class, 2);
+    }
+
     public function test_order_service_rejects_cancelling_a_card_order_with_a_checkout_session(): void
     {
         $customer = $this->makeCustomer('stripe-cancel-owner');
