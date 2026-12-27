@@ -42,6 +42,7 @@ class StripePaymentStrategy implements PaymentStrategyInterface
 
         $order->update([
             'session_id' => $session->id,
+            'stripe_session_expired_at' => null,
             'payment_status' => PaymentStatus::UNPAID,
         ]);
 
