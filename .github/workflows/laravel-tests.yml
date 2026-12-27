@@ -212,7 +212,37 @@ jobs:
             exit 0
           fi
 
-          if git diff --cached --name-only | grep -E '(^|/)\.env($|\.)' | grep -vE '(^|/)\.env\.example$'; then
+          if git diff --cached --name-status | awk '$1 != "D" {print $2}' | grep -E '(^|/)\.env($|\.)' | grep -vE '(^|/)\.env\.example
+            echo "Refusing to commit environment files."
+            exit 1
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff --cached --stat
+          git commit -m "replace customer frontend with verified V2 archive"
+          git push origin "HEAD:refs/heads/fix/security-data-isolation-payments"
+
+  laravel-assets-build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install Laravel asset dependencies
+        run: npm ci
+
+      - name: Build Laravel assets
+        run: npm run build
+; then
             echo "Refusing to commit environment files."
             exit 1
           fi
