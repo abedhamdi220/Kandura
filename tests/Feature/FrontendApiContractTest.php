@@ -57,7 +57,7 @@ class FrontendApiContractTest extends TestCase
     {
         $this->getJson('/api/v1/general/checkout-config')
             ->assertOk()
-            ->assertJsonPath('data.shipping_cost', (float) config('shop.shipping_cost'))
+            ->assertJsonPath('data.shipping_cost', (int) config('shop.shipping_cost'))
             ->assertJsonPath('data.currency', strtoupper((string) config('shop.currency', 'AED')));
     }
 
