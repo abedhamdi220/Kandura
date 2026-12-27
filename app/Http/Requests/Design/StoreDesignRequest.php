@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Design;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreDesignRequest extends FormRequest
 {
@@ -31,7 +32,11 @@ class StoreDesignRequest extends FormRequest
             'size_id'           => ['required', 'integer', 'exists:sizes,id'],
             'total_price'       => ['required', 'numeric', 'min:0'],
             'options'           => ['nullable', 'array'],
-            'options.*.id'      => ['required_with:options', 'integer', 'exists:design_options,id'],
+            'options.*.id'      => [
+                'required_with:options',
+                'integer',
+                Rule::exists('design_options', 'id')->where('is_active', true),
+            ],
             'images'            => ['nullable', 'array'],
             'images.*'          => ['image', 'mimes:jpeg,png,jpg,gif', 'max:5000'],
         ];

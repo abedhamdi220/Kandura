@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Design;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateDesignRequest extends FormRequest
 {
@@ -32,7 +33,11 @@ class UpdateDesignRequest extends FormRequest
             'size_id' => ['sometimes', 'integer', 'exists:sizes,id'],
             'total_price' => ['sometimes', 'numeric', 'min:0'],
             'options'            => ['sometimes', 'nullable', 'array'],
-            'options.*.id'       => ['required_with:options', 'integer', 'exists:design_options,id'],
+            'options.*.id'       => [
+                'required_with:options',
+                'integer',
+                Rule::exists('design_options', 'id')->where('is_active', true),
+            ],
             'images'   => ['sometimes', 'nullable', 'array'],
             'images.*' => ['image', 'mimes:jpeg,png,jpg,gif', 'max:5000'],
         ];
