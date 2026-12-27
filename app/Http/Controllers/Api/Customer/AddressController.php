@@ -36,6 +36,8 @@ class AddressController extends Controller
 
     public function update(UpdateAddressRequest $request, Address $address)
     {
+        $this->authorize('update', $address);
+
         $data = $request->validated();
         $updated_data = $this->service->updateAddress($data, $address);
 
