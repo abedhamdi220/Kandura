@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\City;
+use App\Models\Size;
 use Illuminate\Http\JsonResponse;
 
 class GeneralController extends Controller
@@ -22,5 +23,19 @@ class GeneralController extends Controller
             ]);
 
         return api_success($cities);
+    }
+
+    public function sizes(): JsonResponse
+    {
+        $sizes = Size::query()
+            ->orderBy('id')
+            ->get()
+            ->map(fn (Size $size) => [
+                'id' => $size->id,
+                'code' => $size->code,
+                'name' => $size->getTranslations('name'),
+            ]);
+
+        return api_success($sizes);
     }
 }

@@ -53,6 +53,22 @@ class FrontendApiContractTest extends TestCase
             ->assertJsonPath('data.0.country_id', $countryId);
     }
 
+    public function test_public_size_endpoint_returns_database_size_identifiers(): void
+    {
+        $size = Size::create([
+            'name' => ['ar' => 'متوسط', 'en' => 'Medium'],
+            'code' => 'SIZE-' . Str::upper(Str::random(6)),
+        ]);
+
+        $this->getJson('/api/v1/general/sizes')
+            ->assertOk()
+            ->assertJsonFragment([
+                'id' => $size->id,
+                'code' => $size->code,
+                'name' => ['ar' => 'متوسط', 'en' => 'Medium'],
+            ]);
+    }
+
     public function test_design_options_endpoint_returns_active_options_with_frontend_image_field(): void
     {
         $customer = $this->makeCustomer('design-options');
