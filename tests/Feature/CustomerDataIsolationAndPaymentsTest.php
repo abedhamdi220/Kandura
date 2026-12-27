@@ -35,6 +35,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Laravel\Passport\Passport;
 use RuntimeException;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\PermissionRegistrar;
@@ -500,7 +501,7 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
             'orders.cancel_own',
         ]);
 
-        $this->actingAs($customer, 'customer');
+        Passport::actingAs($customer, [], 'customer');
 
         // Confirm the customer permissions and own-record path work first.
         $this->getJson("/api/v1/shop/orders/{$ownedOrder->id}")->assertOk();
@@ -534,7 +535,7 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
             'addresses.delete_own',
         ]);
 
-        $this->actingAs($customer, 'customer');
+        Passport::actingAs($customer, [], 'customer');
 
         // Confirm the customer permissions and own-record path work first.
         $this->getJson("/api/v1/account/addresses/{$ownedAddress->id}")->assertOk();
