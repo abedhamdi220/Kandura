@@ -197,17 +197,17 @@ jobs:
             for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
               const fullPath = path.join(directory, entry.name);
               if (entry.isDirectory()) visit(fullPath);
-              else if (/\\.(js|jsx|ts|tsx)$/.test(entry.name)) sourceFiles.push(fullPath);
+              else if (/\.(js|jsx|ts|tsx)$/.test(entry.name)) sourceFiles.push(fullPath);
             }
           };
           visit(sourceRoot);
 
           const dependencyNames = ["zod", "@hookform/resolvers"];
           const patterns = [
-            /from\\s*["']zod(?:\\/[^"']*)?["']/,
-            /require\\(\\s*["']zod(?:\\/[^"']*)?["']\\s*\\)/,
-            /from\\s*["']@hookform\\/resolvers(?:\\/[^"']*)?["']/,
-            /require\\(\\s*["']@hookform\\/resolvers(?:\\/[^"']*)?["']\\s*\\)/,
+            /from\s*["']zod(?:\/[^"']*)?["']/,
+            /require\(\s*["']zod(?:\/[^"']*)?["']\s*\)/,
+            /from\s*["']@hookform\/resolvers(?:\/[^"']*)?["']/,
+            /require\(\s*["']@hookform\/resolvers(?:\/[^"']*)?["']\s*\)/,
           ];
 
           for (const file of sourceFiles) {
@@ -228,12 +228,11 @@ jobs:
             }
           }
           if (changed) {
-            fs.writeFileSync(packagePath, JSON.stringify(pkg, null, 2) + "\\n");
+            fs.writeFileSync(packagePath, JSON.stringify(pkg, null, 2) + "\n");
           } else {
             console.log("Unused schema dependencies already removed.");
           }
           NODE
-
       - name: Update the Vite dependency lockfile
         working-directory: frontend
         run: npm install --package-lock-only --legacy-peer-deps --ignore-scripts
