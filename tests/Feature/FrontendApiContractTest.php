@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Enums\CouponType;
 use App\Enums\DesignOptionType;
 use App\Enums\PaymentMethod;
+use App\Enums\WalletTransactionStatus;
+use App\Enums\WalletTransactionType;
 use App\Events\DesignCreated;
 use App\Http\Resources\InvoiceResource;
 use App\Models\Address;
@@ -16,6 +18,8 @@ use App\Models\Design;
 use App\Models\DesignOption;
 use App\Models\Invoice;
 use App\Models\Size;
+use App\Models\Wallet;
+use App\Models\WalletTransaction;
 use App\Services\DesignService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -52,6 +56,60 @@ class FrontendApiContractTest extends TestCase
             ->assertJsonPath('data.0.id', $cityId)
             ->assertJsonPath('data.0.name.en', 'Dubai')
             ->assertJsonPath('data.0.country_id', $countryId);
+    }
+
+    public function test_wallet_transactions_endpoint_returns_paginated_customer_owned_entries(): void
+    {
+        $customer = $this->makeCustomer('wallet-transactions-owner');
+        $otherCustomer = $this->makeCustomer('wallet-transactions-other');
+        $this->grantPermissions($customer, ['wallet.view_transactions']);
+        Passport::actingAs($customer, [], 'customer');
+
+        $wallet = Wallet::create([
+            'customer_id' => $customer->id,
+            'balance' => 50,
+        ]);
+        $otherWallet = Wallet::create([
+            'customer_id' => $otherCustomer->id,
+            'balance' => 25,
+        ]);
+
+        for ($index = 1; $index <= 17; $index++) {
+            WalletTransaction::create([
+                'wallet_id' => $wallet->id,
+                'type' => WalletTransactionType::DEPOSIT,
+                'amount' => 1,
+                'method' => PaymentMethod::WALLET,
+                'status' => WalletTransactionStatus::CONFIRMED,
+                'reference_id' => 'OWN-' . $index,
+                'meta' => ['description' => 'Customer transaction ' . $index],
+            ]);
+        }
+
+        WalletTransaction::create([
+            'wallet_id' => $otherWallet->id,
+            'type' => WalletTransactionType::DEPOSIT,
+            'amount' => 999,
+            'method' => PaymentMethod::WALLET,
+            'status' => WalletTransactionStatus::CONFIRMED,
+            'reference_id' => 'FOREIGN-PRIVATE-TRANSACTION',
+            'meta' => ['description' => 'Must not be exposed'],
+        ]);
+
+        $this->getJson('/api/v1/account/wallet/transactions')
+            ->assertOk()
+            ->assertJsonPath('meta.per_page', 15)
+            ->assertJsonPath('meta.total', 17)
+            ->assertJsonCount(15, 'data')
+            ->assertJsonMissing(['reference_id' => 'FOREIGN-PRIVATE-TRANSACTION']);
+
+        $this->getJson('/api/v1/account/wallet/transactions?per_page=5&page=2')
+            ->assertOk()
+            ->assertJsonPath('meta.per_page', 5)
+            ->assertJsonPath('meta.total', 17)
+            ->assertJsonPath('meta.current_page', 2)
+            ->assertJsonCount(5, 'data')
+            ->assertJsonMissing(['reference_id' => 'FOREIGN-PRIVATE-TRANSACTION']);
     }
 
     public function test_notifications_endpoint_returns_total_unread_count_and_fifteen_item_default_page(): void
