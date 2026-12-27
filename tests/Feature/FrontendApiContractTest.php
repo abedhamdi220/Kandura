@@ -136,6 +136,22 @@ class FrontendApiContractTest extends TestCase
         Event::assertDispatched(DesignCreated::class);
     }
 
+    public function test_customer_design_list_contains_only_the_authenticated_customers_designs(): void
+    {
+        $owner = $this->makeCustomer('my-designs-owner');
+        $otherCustomer = $this->makeCustomer('other-designs-owner');
+        $ownPrivateDesign = $this->makeDesign($owner, true, false);
+        $otherPublicDesign = $this->makeDesign($otherCustomer, true, true);
+
+        $this->grantPermissions($owner, ['designs.view']);
+        Passport::actingAs($owner, [], 'customer');
+
+        $response = $this->getJson('/api/v1/shop/designs')->assertOk();
+
+        $response->assertJsonFragment(['id' => $ownPrivateDesign->id]);
+        $response->assertJsonMissing(['id' => $otherPublicDesign->id]);
+    }
+
     public function test_custom_measurements_design_can_be_created_without_a_standard_size(): void
     {
         Event::fake([DesignCreated::class]);

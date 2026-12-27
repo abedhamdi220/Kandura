@@ -16,9 +16,9 @@ class GeneralController extends Controller
             ->get()
             ->map(fn (City $city) => [
                 'id' => $city->id,
-                'name' => $city->name,
+                'name' => $city->getTranslations('name'),
                 'country_id' => $city->country_id,
-                'country' => $city->country?->name,
+                'country' => $city->country?->getTranslations('name'),
             ]);
 
         return api_success($cities);

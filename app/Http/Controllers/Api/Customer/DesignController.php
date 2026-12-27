@@ -44,7 +44,7 @@ class DesignController extends Controller
 
             event(new DesignCreated($design));
 
-            return api_success(data: new DesignResource($design));
+            return api_success(data: new DesignResource($design), code: 201);
         } catch (\Throwable $e) {
             return api_exception_response($e);
         }

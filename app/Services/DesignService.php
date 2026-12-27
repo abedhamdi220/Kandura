@@ -11,7 +11,7 @@ class DesignService
     public function __construct(protected DesignOptionService $service) {}
 
     /**
-     * Return public active designs and the authenticated customer's own designs.
+     * Return only the authenticated customer's designs. Public community designs use a separate endpoint.
      * Private designs belonging to other customers are never included.
      */
     public function getDesigns(array $filters, ?Customer $customer = null, bool $includeInactive = false)
@@ -20,13 +20,7 @@ class DesignService
             ->withAvg('reviews', 'rating');
 
         if ($customer) {
-            $query->where(function ($visibilityQuery) use ($customer) {
-                $visibilityQuery
-                    ->where(function ($publicQuery) {
-                        $publicQuery->where('is_active', true)->where('is_public', true);
-                    })
-                    ->orWhere('customer_id', $customer->id);
-            });
+            $query->where('customer_id', $customer->id);
         } elseif (!$includeInactive) {
             $query->publiclyVisible();
         }
