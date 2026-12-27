@@ -43,6 +43,7 @@ use App\Services\Payment\StripePaymentConfirmationService;
 use App\Services\Payment\Strategies\WalletPaymentStrategy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Validator;
@@ -116,6 +117,30 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
         $this->assertTrue($policy->review($owner, $order, $order->order_number));
         $this->assertFalse($policy->review($otherCustomer, $order, $order->order_number));
         $this->assertFalse($policy->review($owner, $order, 'WRONG-ORDER-NUMBER'));
+    }
+
+    public function test_order_numbers_remain_unique_for_orders_created_in_the_same_second(): void
+    {
+        $customer = $this->makeCustomer('same-second-order-numbers');
+        Carbon::setTestNow(now());
+
+        try {
+            $orders = collect(range(1, 150))
+                ->map(fn () => $this->makeOrder($customer));
+
+            $orderNumbers = $orders->pluck('order_number');
+
+            $this->assertCount(150, $orderNumbers->unique());
+
+            foreach ($orderNumbers as $orderNumber) {
+                $this->assertMatchesRegularExpression(
+                    '/^KAN-\\d+-[A-Z0-9]{12}$/',
+                    $orderNumber
+                );
+            }
+        } finally {
+            Carbon::setTestNow();
+        }
     }
 
     public function test_customer_cannot_delete_a_pending_unpaid_card_order(): void

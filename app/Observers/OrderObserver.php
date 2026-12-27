@@ -4,6 +4,7 @@ namespace App\Observers;
 
 use App\Enums\PaymentStatus;
 use App\Models\Order;
+use Illuminate\Support\Str;
 
 
 class OrderObserver
@@ -11,7 +12,7 @@ class OrderObserver
    
     public function creating(Order $order): void
     {
-       $order->order_number ='KAN-'.now()->timestamp.'-'.random_int(1000,9999); 
+       $order->order_number = 'KAN-' . now()->timestamp . '-' . Str::upper(Str::random(12)); 
     }
 
 
