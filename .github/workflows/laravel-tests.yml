@@ -184,6 +184,56 @@ jobs:
       - name: Migrate customer frontend from Create React App to Vite
         run: node .github/scripts/migrate-customer-frontend-to-vite.mjs
 
+      - name: Prune unused Zod and resolver dependencies
+        working-directory: frontend
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          import path from "node:path";
+
+          const sourceRoot = "src";
+          const sourceFiles = [];
+          const visit = (directory) => {
+            for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+              const fullPath = path.join(directory, entry.name);
+              if (entry.isDirectory()) visit(fullPath);
+              else if (/\\.(js|jsx|ts|tsx)$/.test(entry.name)) sourceFiles.push(fullPath);
+            }
+          };
+          visit(sourceRoot);
+
+          const dependencyNames = ["zod", "@hookform/resolvers"];
+          const patterns = [
+            /from\\s*["']zod(?:\\/[^"']*)?["']/,
+            /require\\(\\s*["']zod(?:\\/[^"']*)?["']\\s*\\)/,
+            /from\\s*["']@hookform\\/resolvers(?:\\/[^"']*)?["']/,
+            /require\\(\\s*["']@hookform\\/resolvers(?:\\/[^"']*)?["']\\s*\\)/,
+          ];
+
+          for (const file of sourceFiles) {
+            const content = fs.readFileSync(file, "utf8");
+            if (patterns.some((pattern) => pattern.test(content))) {
+              throw new Error("A source file still imports an unused schema resolver: " + file);
+            }
+          }
+
+          const packagePath = "package.json";
+          const pkg = JSON.parse(fs.readFileSync(packagePath, "utf8"));
+          let changed = false;
+          for (const name of dependencyNames) {
+            if (pkg.dependencies?.[name]) {
+              delete pkg.dependencies[name];
+              changed = true;
+              console.log("Removed unused frontend dependency: " + name);
+            }
+          }
+          if (changed) {
+            fs.writeFileSync(packagePath, JSON.stringify(pkg, null, 2) + "\\n");
+          } else {
+            console.log("Unused schema dependencies already removed.");
+          }
+          NODE
+
       - name: Update the Vite dependency lockfile
         working-directory: frontend
         run: npm install --package-lock-only --legacy-peer-deps --ignore-scripts
