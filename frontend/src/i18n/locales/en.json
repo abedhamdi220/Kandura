@@ -1,0 +1,524 @@
+{
+  "common": {
+    "loading": "Loading...",
+    "save": "Save",
+    "cancel": "Cancel",
+    "confirm": "Confirm"
+  },
+  "landing": {
+    "steps": {
+      "step1": {
+        "title": "The Fabric",
+        "desc": "Japanese and Swiss fabrics that breathe luxury, meticulously selected to resist wrinkling."
+      },
+      "step2": {
+        "title": "The Tailoring",
+        "desc": "Collars and cuffs crafted like jewelry, every stitch tells a story of perfection."
+      },
+      "step3": {
+        "title": "The Measurement",
+        "desc": "Precise digital algorithms for a cut that embraces your body and highlights your presence."
+      },
+      "step4": {
+        "title": "The Perfection",
+        "desc": "Elegant packaging completes the story of elegance, delivered wherever you are."
+      }
+    },
+    "hero": {
+      "badge": "Haute Couture, Digital Vision",
+      "titleMain": "Engineering Elegance",
+      "titleSub": "Through Time",
+      "seal": "• KANDURA ATELIER • BESPOKE LUXURY",
+      "enterAtelier": "Enter the Atelier"
+    },
+    "marquee": {
+      "text1": "Exceptional Tailoring",
+      "text2": "Infinite Precision",
+      "text3": "Modern Design",
+      "text4": "Emirati Touch"
+    },
+    "editorial": {
+      "titleMain": "The Art of Tailoring,",
+      "titleSub": "In Your Hands.",
+      "desc": "We refuse to compromise on quality. Every thread we choose, and every cut we design, is an artistic masterpiece reflecting your identity.",
+      "card1": {
+        "badge": "01 / Fabrics",
+        "titleLine1": "Timeless",
+        "titleLine2": "Materials",
+        "desc": "We import the finest Japanese and Swiss fabrics that maintain their coolness and luster throughout the day."
+      },
+      "card2": {
+        "badge": "02 / Details",
+        "title": "Precision in Every Stitch",
+        "desc": "Lined collars, polished buttons, and hidden stitching give a clean look rivaling global brands."
+      },
+      "card3": {
+        "badge": "03 / Measurement",
+        "title": "Smart Size Saving"
+      },
+      "card4": {
+        "badge": "04 / Delivery",
+        "title": "Luxury Packaging",
+        "desc": "Your piece arrives in a customized box bearing your name."
+      }
+    },
+    "journey": {
+      "titleMain": "The Journey of",
+      "titleSub": "Mastery",
+      "desc": "We didn't invent the Kandura, but we reinvented how you get it. Four stages towards perfection."
+    },
+    "cta": {
+      "titleMain": "Start Weaving Your",
+      "titleSub": "Legacy.",
+      "desc": "Join the elite and experience a digital bespoke tailoring designed specifically to elevate your appearance.",
+      "buttonPrimary": "I Want to Tailor a Kandura",
+      "buttonSecondary": "Sign In"
+    },
+    "footer": {
+      "brandName": "Kandura Atelier",
+      "brandDesc": "Redefining Emirati elegance. Where deep-rooted heritage meets modern technology to offer you a bespoke piece embracing your aspirations.",
+      "exploreTitle": "Explore",
+      "exploreLink1": "The Atelier",
+      "exploreLink2": "Elite Showcase",
+      "exploreLink3": "My Account",
+      "contactTitle": "Contact",
+      "location": "Dubai, United Arab Emirates",
+      "copyright": "© {{year}} KANDURA ATELIER. All rights reserved.",
+      "terms": "Terms & Conditions",
+      "privacy": "Privacy Policy"
+    }
+  },
+  "community": {
+    "header": {
+      "title": "Elite Showcase",
+      "desc": "Get inspired by our clients' creations. Choose a design, select your size, and make it part of your wardrobe."
+    },
+    "card": {
+      "price": "Price",
+      "currency": "AED",
+      "useBtn": "Tailor This"
+    },
+    "modal": {
+      "title": "Measurements & Details",
+      "chooseSize": "Select Your Size",
+      "selectedSize": "Selected",
+      "pieceName": "Name in Your Wardrobe",
+      "namePlaceholder": "e.g., Wedding Kandura...",
+      "total": "Total",
+      "addToCart": "Add to Cart"
+    },
+    "feedback": {
+      "favoriteSuccess": "Design added to your favorites successfully!",
+      "missingSelection": "Please select a size and a name.",
+      "cloneSuccess": "Added to your luxury wardrobe successfully!",
+      "error": "An error occurred."
+    },
+    "clonePrefix": "My version of: {{name}}",
+    "displayDetails": "Copy of {{name}}",
+    "sizes": {
+      "XS": "Extra Small",
+      "S": "Small",
+      "M": "Medium",
+      "L": "Large",
+      "XL": "Extra Large",
+      "XXL": "Double XL"
+    }
+  },
+  "auth": {
+    "common": {
+      "phonePlaceholder": "Phone Number (e.g. 0501234567)",
+      "phoneOnlyPlaceholder": "Phone Number",
+      "passwordPlaceholder": "Password"
+    },
+    "login": {
+      "title": "Welcome Back",
+      "subtitle": "Log in to continue your journey of elegance and manage your bespoke designs.",
+      "errorAlert": "An error occurred during login",
+      "rememberMe": "Remember me always",
+      "forgotPassword": "Forgot your password?",
+      "submitBtn": "Log In",
+      "noAccount": "Don't have an account yet?",
+      "registerLink": "Start tailoring your identity"
+    },
+    "register": {
+      "title": "Welcome to Our World",
+      "subtitle": "Create your account now to start designing your outfits with the highest standards of precision and luxury.",
+      "errorAlert": "An error occurred during registration",
+      "namePlaceholder": "Full Name",
+      "submitBtn": "Create Account",
+      "hasAccount": "Already have an account?",
+      "loginLink": "Please log in",
+      "passwordConfirmationPlaceholder": "Confirm password"
+    }
+  },
+  "addresses": {
+    "common": {
+      "unspecified": "Unspecified"
+    },
+    "header": {
+      "title": "Delivery Addresses",
+      "desc": "Manage the addresses where you'd like to receive your items.",
+      "addBtn": "Add New Address"
+    },
+    "empty": {
+      "title": "No Saved Addresses",
+      "desc": "Add your first address to ensure smooth delivery of our creations to you.",
+      "addBtn": "Add Address"
+    },
+    "card": {
+      "defaultBadge": "Default Address",
+      "houseNumber": "Building No: ",
+      "editBtn": "Edit",
+      "deleteTooltip": "Remove"
+    },
+    "modal": {
+      "editTitle": "Update Address",
+      "addTitle": "Add New Address",
+      "cityLabel": "City",
+      "cityPlaceholder": "Select City",
+      "streetLabel": "Address Details",
+      "streetPlaceholder": "Street name, district, landmarks...",
+      "houseNumberLabel": "Building Number",
+      "houseNumberPlaceholder": "Villa or apartment number...",
+      "setDefault": "Set as default delivery address",
+      "submitBtn": "Confirm Address"
+    },
+    "feedback": {
+      "fetchError": "Failed to fetch data. Please refresh the page.",
+      "updateSuccess": "Address updated successfully!",
+      "addSuccess": "Address added successfully!",
+      "saveError": "An error occurred while saving the address",
+      "confirmDelete": "Are you sure you want to remove this address?",
+      "deleteSuccess": "Removed successfully.",
+      "deleteError": "An error occurred during deletion."
+    }
+  },
+  "cart": {
+    "common": {
+      "currency": "AED",
+      "noCity": "No City"
+    },
+    "success": {
+      "title": "Order Confirmed",
+      "desc": "Our atelier has successfully received your order and will now begin tailoring your masterpiece with the highest standards of precision and craftsmanship.",
+      "expectedDateLabel": "Expected Date",
+      "defaultDate": "Within 3-5 working days",
+      "trackOrderBtn": "Track Order Status"
+    },
+    "feedback": {
+      "couponRemoved": "Coupon removed due to cart modifications. Please apply it again.",
+      "emptyCoupon": "Please enter a gift code first.",
+      "couponSuccess": "Privilege applied successfully!",
+      "couponInvalid": "Code is invalid or unavailable for this order.",
+      "missingAddress": "Please select a delivery address.",
+      "checkoutError": "An error occurred during checkout.",
+      "paymentCancelled": "Payment was cancelled. You can return to checkout without losing your cart.",
+      "paymentNotVerified": "We could not verify payment for this order. Your cart has been kept.",
+      "verifyingPayment": "Verifying payment status…"
+    },
+    "empty": {
+      "title": "Your Collection Bag is Empty",
+      "desc": "You haven't added any masterpieces to your bag yet.",
+      "createBtn": "Create New Bespoke",
+      "exploreBtn": "Explore Gallery"
+    },
+    "header": {
+      "dashboard": "Dashboard",
+      "cart": "Collection Bag"
+    },
+    "items": {
+      "title": "Review Items",
+      "removeTooltip": "Remove from Bag"
+    },
+    "checkout": {
+      "title": "Confirm Collection",
+      "addressLabel": "Delivery Destination",
+      "noAddressInfo": "You haven't added your delivery address yet.",
+      "addAddressBtn": "Add Address",
+      "paymentLabel": "Payment Method",
+      "paymentMethods": {
+        "cash": "Cash",
+        "card": "Card",
+        "wallet": "Wallet"
+      },
+      "couponLabel": "Privilege Code",
+      "optional": "(Optional)",
+      "couponPlaceholder": "Enter code here...",
+      "applyBtn": "Apply",
+      "submitBtn": "Confirm Order & Pay"
+    },
+    "summary": {
+      "subtotal": "Items Value",
+      "shipping": "Preparation & Delivery",
+      "discountApplied": "Privilege Applied",
+      "total": "Final Investment"
+    }
+  },
+  "dashboard": {
+    "overview": {
+      "fallbackUser": "User",
+      "badge": "Your Digital Wardrobe",
+      "welcome": "Welcome,",
+      "desc": "Every detail is designed to reflect your elegance. Track your latest designs here.",
+      "newDesignBtn": "Start New Design",
+      "stats": {
+        "designsTitle": "Saved Designs",
+        "designsLink": "Browse Wardrobe",
+        "walletTitle": "Wallet Balance",
+        "walletLink": "Billing History",
+        "ordersTitle": "Collections Record",
+        "ordersLink": "Track Collections"
+      },
+      "recentOrders": {
+        "title": "Recent Collections",
+        "viewAll": "View Full Record",
+        "empty": "Your wardrobe awaits its first unique piece.",
+        "itemNumber": "Piece No.",
+        "investment": "Investment",
+        "currency": "AED"
+      }
+    }
+  },
+  "finance": {
+    "tabs": {
+      "wallet": "Wallet Balance",
+      "invoices": "Invoices Archive"
+    },
+    "wallet": {
+      "availableBalance": "Available Balance",
+      "defaultBalance": "0.00 AED",
+      "validForUse": "Valid for Store Use",
+      "lastUpdated": "Last Updated",
+      "autoUseNote": "Wallet balance is automatically applied during checkout."
+    },
+    "invoices": {
+      "empty": {
+        "title": "No Invoices",
+        "desc": "You haven't made any purchases requiring an invoice yet."
+      },
+      "card": {
+        "taxInvoice": "Tax Invoice",
+        "totalValue": "Total Value",
+        "downloadTooltip": "Download Invoice (PDF)"
+      }
+    },
+    "feedback": {
+      "downloadError": "Sorry, an error occurred while downloading the invoice. Please try again later."
+    }
+  },
+  "builder": {
+    "common": {
+      "currency": "AED",
+      "currencyShort": "AED",
+      "optional": "(Optional)"
+    },
+    "feedback": {
+      "missingData": "Please complete the missing information.",
+      "success": "Your design has been tailored and placed in your bag!",
+      "error": "An unexpected error occurred."
+    },
+    "loading": {
+      "preparing": "Preparing the Atelier"
+    },
+    "error": {
+      "title": "Connection Issue",
+      "desc": "We cannot access the atelier's fabrics at the moment.",
+      "retryBtn": "Try Again"
+    },
+    "steps": {
+      "fabric": "Fabric",
+      "details": "Details",
+      "size": "Size",
+      "confirm": "Confirm"
+    },
+    "headings": {
+      "baseFabric": "Base Fabric",
+      "colorTone": "Color Tone",
+      "collar": "Collar Style",
+      "sleeve": "Sleeve Design",
+      "button": "Button Type",
+      "measurement": "Set Measurement",
+      "finalTouches": "Final Touches"
+    },
+    "options": {
+      "included": "Included in Basic Package"
+    },
+    "measurements": {
+      "standardBtn": "Standard Size",
+      "customBtn": "Custom Measurements",
+      "welcomeBackMsg": "Welcome back! We've pre-filled your saved measurements from previous orders to save your time. You can adjust them or proceed directly.",
+      "cm": "cm",
+      "fields": {
+        "length": "Total Length",
+        "chest": "Chest Circumference",
+        "shoulder": "Shoulder Width",
+        "sleeve": "Sleeve Length",
+        "neck": "Neck Circumference"
+      }
+    },
+    "final": {
+      "nameLabel": "Model Name (Save to your wardrobe)",
+      "namePlaceholder": "e.g., Formal Occasion Kandura...",
+      "imagesLabel": "Reference Images for the Tailor",
+      "attachImageBtn": "Attach Image",
+      "publicToggle": "Show in Public Gallery?",
+      "publicDesc": "Let others be inspired by your idea. The design (without your measurements) will be displayed in the platform's gallery."
+    },
+    "summary": {
+      "title": "Piece Details",
+      "customSize": "Custom Tailoring",
+      "sizePrefix": "Size",
+      "totalValue": "Total Value"
+    },
+    "actions": {
+      "back": "Back",
+      "next": "Next",
+      "save": "Save",
+      "saveToCart": "Save to Bag"
+    }
+  },
+  "myDesigns": {
+    "modal": {
+      "title": "Rate the Design",
+      "subtitle": "Share your thoughts on your creation \"{{name}}\"",
+      "placeholder": "Add a comment describing the beauty of the design...",
+      "cancelBtn": "Cancel",
+      "submitBtn": "Submit Review",
+      "feedback": {
+        "missingRating": "Please select a rating (number of stars)",
+        "success": "Reviewed successfully!",
+        "error": "An error occurred or you have already reviewed"
+      }
+    },
+    "header": {
+      "title": "My Designs Wardrobe",
+      "desc": "Your private collection of carefully tailored kanduras.",
+      "newDesignBtn": "New Tailoring"
+    },
+    "empty": {
+      "title": "Wardrobe is Empty",
+      "desc": "Your luxury digital wardrobe is ready to embrace its first piece designed specifically for your taste.",
+      "startBtn": "Start Design Journey"
+    },
+    "card": {
+      "publicTooltip": "Publicly visible (Click to hide)",
+      "privateTooltip": "Private (Click to publish)",
+      "reviewTooltip": "Review Design",
+      "deleteTooltip": "Delete Piece",
+      "sizePrefix": "Size",
+      "customSize": "Custom",
+      "investment": "Investment",
+      "currency": "AED"
+    },
+    "feedback": {
+      "deleted": "Piece removed from your wardrobe.",
+      "deleteError": "Error occurred during removal",
+      "madePublic": "Now shining in the public gallery",
+      "madePrivate": "Returned to the privacy of your wardrobe",
+      "error": "An error occurred",
+      "addedToCart": "Added to cart successfully!"
+    }
+  },
+  "notifications": {
+    "header": {
+      "title": "Notifications Log",
+      "subtitle": "Updates on your orders and atelier messages.",
+      "markAllRead": "Mark all as read"
+    },
+    "actions": {
+      "markReadTooltip": "Mark as read",
+      "deleteTooltip": "Delete notification"
+    },
+    "empty": {
+      "title": "No notifications currently",
+      "subtitle": "Everything is running smoothly. We will notify you of any updates here."
+    },
+    "loadMore": "Load previous messages"
+  },
+  "orders": {
+    "modal": {
+      "missingRating": "Please select your satisfaction level via stars",
+      "error": "An error occurred while saving your review.",
+      "title": "How was the experience?",
+      "subtitle": "Your opinion on piece number ",
+      "placeholder": "Your words make a difference.. tell us about the fabric quality and size accuracy.",
+      "closeBtn": "Close",
+      "submitBtn": "Submit Review"
+    },
+    "header": {
+      "title": "Collections Record",
+      "desc": "Your orders archive and the history of your elegance."
+    },
+    "empty": {
+      "title": "Record is Empty",
+      "desc": "You haven't made any orders yet. Start tailoring your first piece now to appear here."
+    },
+    "card": {
+      "itemNumber": "Piece No.",
+      "investment": "Investment",
+      "currency": "AED",
+      "rateBtn": "Rate Piece"
+    },
+    "review": {
+      "title": "Your review for the piece",
+      "saved": "Saved successfully"
+    },
+    "feedback": {
+      "success": "Thank you! Your review has been submitted."
+    }
+  },
+  "layouts": {
+    "brandName": "Kandura Atelier",
+    "nav": {
+      "overview": "Overview",
+      "builder": "The Atelier (Tailor)",
+      "myDesigns": "My Wardrobe",
+      "gallery": "Gallery",
+      "myAccount": "My Account"
+    },
+    "userMenu": {
+      "welcome": "Welcome",
+      "orders": "Collections Record",
+      "wallet": "Wallet & Invoices",
+      "addresses": "Delivery Addresses",
+      "profile": "Identity & Settings",
+      "logout": "Sign Out"
+    },
+    "mobileNav": {
+      "home": "Home",
+      "tailor": "Tailor",
+      "wardrobe": "Wardrobe",
+      "orders": "Orders",
+      "account": "Account"
+    },
+    "public": {
+      "gallery": "Designs Gallery",
+      "login": "Sign In",
+      "copyright": "© {{year}} Kandura Atelier. Heritage of elegance, with a modern vision."
+    },
+    "profile": {
+      "title": "Your Digital Identity",
+      "subtitle": "Control the details of your exclusive membership.",
+      "changeImage": "Change Image",
+      "removeImage": "Remove Image",
+      "fields": {
+        "displayName": "Display Name",
+        "phone": "Contact Number",
+        "newPassword": "New Password"
+      },
+      "placeholders": {
+        "displayName": "How would you like us to call you?"
+      },
+      "security": {
+        "title": "Security Key",
+        "subtitle": "Leave empty to keep your current password."
+      },
+      "submitBtn": "Confirm Identity",
+      "feedback": {
+        "imageSizeError": "Sorry, image size must not exceed 2MB.",
+        "updateSuccess": "Your identity details have been updated successfully!",
+        "updateError": "An error occurred while updating details"
+      }
+    }
+  }
+}

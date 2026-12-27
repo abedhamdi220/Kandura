@@ -1,14 +1,41 @@
 <!doctype html>
-<html lang="en">
+<html lang="ar" dir="rtl">
     <head>
         <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="theme-color" content="#000000" />
-        <meta name="description" content="styloraify" />
-        <title>styloraify</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0" />
+
+        <!-- 🚀 سكربت مدمج لمنع وميض تغيير الاتجاه بناءً على لغة المستخدم المحفوظة -->
+        <script>
+            (function() {
+                try {
+                    // افتراضياً لغة المتصفح المحفوظة عبر i18next
+                    var savedLang = localStorage.getItem('i18nextLng') || 'ar';
+                    var isAr = savedLang.startsWith('ar');
+                    document.documentElement.lang = isAr ? 'ar' : 'en';
+                    document.documentElement.dir = isAr ? 'rtl' : 'ltr';
+                } catch (e) {}
+            })();
+        </script>
+
+        <!-- لون شريط المهام في الجوال (يتماشى مع الهوية) -->
+        <meta name="theme-color" content="#2A1A17" />
+
+        <!-- وصف الموقع للـ SEO -->
+        <meta name="description" content="الخياط الراقي (Kandura Atelier) - نعيد صياغة مفهوم الكندورة الإماراتية بدمج أصالة الخياطة اليدوية مع دقة التفصيل الرقمي." />
+        <meta name="keywords" content="كندورة, تفصيل, خياط رجالي, أزياء إماراتية, تفصيل رقمي, أقمشة يابانية" />
+
+        <title>الخياط الراقي | Kandura Atelier</title>
+
+        <!-- Dynamic Premium SVG Favicon (Monogram K) -->
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%232A1A17%22/><text x=%2250%22 y=%2270%22 font-family=%22serif%22 font-size=%2260%22 font-weight=%22bold%22 fill=%22%23D4AF37%22 text-anchor=%22middle%22>K</text></svg>" />
+
+        <!-- Open Graph Tags لمشاركة الرابط بشكل فاخر في تويتر وواتساب -->
+        <meta property="og:title" content="الخياط الراقي | Kandura Atelier" />
+        <meta property="og:description" content="تجربة التفصيل الرقمي الأولى للكنادير الفاخرة." />
+        <meta property="og:type" content="website" />
     </head>
-    <body>
-        <noscript>You need to enable JavaScript to run this app.</noscript>
+    <body class="bg-[#F5F0E8] antialiased">
+        <noscript>يجب تفعيل الجافاسكربت (JavaScript) لتشغيل منصة الخياط الراقي.</noscript>
         <div id="root"></div>
-        </body>
+    </body>
 </html>
