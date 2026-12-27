@@ -106,7 +106,7 @@ class ApiCorsAndLocaleTest extends TestCase
 
             $response = (new SetLocale())->handle(
                 $request,
-                static fn () => response(App::getLocale())
+                static fn () => response(app('translator')->getLocale())
             );
 
             $this->assertSame('en', $response->getContent());
@@ -159,7 +159,7 @@ class ApiCorsAndLocaleTest extends TestCase
 
             $response = (new SetLocale())->handle(
                 $request,
-                static fn () => response(App::getLocale())
+                static fn () => response(app('translator')->getLocale())
             );
 
             $this->assertSame('ar', $response->getContent());
