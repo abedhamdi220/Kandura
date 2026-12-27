@@ -251,7 +251,8 @@
       "subtotal": "Items Value",
       "shipping": "Preparation & Delivery",
       "discountApplied": "Privilege Applied",
-      "total": "Final Investment"
+      "total": "Final Investment",
+      "tax": "VAT (15%)"
     }
   },
   "dashboard": {
