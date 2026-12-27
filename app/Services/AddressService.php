@@ -9,14 +9,28 @@ use Illuminate\Support\Facades\DB;
 
 class AddressService
 {
-    public function list(array $filters = [], ?int $customerId = null): LengthAwarePaginator
+    public function list(array $filters = [], ?int $perPageOverride = null): LengthAwarePaginator
+    {
+        $perPage = $perPageOverride ?? $filters['per_page'] ?? $filters['perPage'] ?? 15;
+
+        return $this->buildListQuery($filters)
+            ->latest()
+            ->paginate($perPage);
+    }
+
+    public function listForCustomer(array $filters, int $customerId): LengthAwarePaginator
     {
         $perPage = $filters['per_page'] ?? $filters['perPage'] ?? 15;
 
-        return Address::with(['customer', 'city', 'country'])
-            ->filter($filters)
+        return $this->buildListQuery($filters)
+            ->where('customer_id', $customerId)
             ->latest()
             ->paginate($perPage);
+    }
+
+    private function buildListQuery(array $filters)
+    {
+        return Address::with(['customer', 'city', 'country'])->filter($filters);
     }
 
     public function createAddress(array $data): Address

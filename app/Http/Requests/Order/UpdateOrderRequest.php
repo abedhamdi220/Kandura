@@ -5,6 +5,7 @@ namespace App\Http\Requests\Order;
 use App\Enums\PaymentMethod;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rules\Enum;
+use Illuminate\Validation\Rule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateOrderRequest extends FormRequest
@@ -18,7 +19,12 @@ class UpdateOrderRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'address_id'        => ['nullable', 'exists:addresses,id'],
+            'address_id'        => [
+                'sometimes',
+                'nullable',
+                Rule::exists('addresses', 'id')
+                    ->where('customer_id', $this->user('customer')?->getAuthIdentifier()),
+            ],
             'note'              => ['nullable', 'string', 'max:1000'],
             'items'             => ['nullable', 'array', 'min:1'],
             'items.*.design_id' => ['required_with:items', 'exists:designs,id'],

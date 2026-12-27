@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Customer;
 use App\Models\Design;
 use Illuminate\Support\Facades\DB;
 
@@ -9,9 +10,20 @@ class DesignService
 {
     public function __construct(protected DesignOptionService $service) {}
 
-    public function getDesigns(array $filters)
+    public function getDesigns(array $filters, ?Customer $customer = null)
     {
         $query = Design::with(['size', 'options', 'media', 'customer', 'reviews']);
+
+        if ($customer) {
+            $query->where(function ($visibilityQuery) use ($customer) {
+                $visibilityQuery
+                    ->where('is_active', true)
+                    ->orWhere('customer_id', $customer->id);
+            });
+        } else {
+            $query->active();
+        }
+
         return $query->filter($filters)
             ->latest()
             ->paginate($filters['per_page'] ?? 10);

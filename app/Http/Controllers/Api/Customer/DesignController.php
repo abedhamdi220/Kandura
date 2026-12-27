@@ -51,6 +51,8 @@ class DesignController extends Controller
 
     public function show(Design $design)
     {
+        $this->authorize('view', $design);
+
         $design->load(['size', 'options', 'customer', 'media']);
         return api_success(new DesignResource($design));
     }

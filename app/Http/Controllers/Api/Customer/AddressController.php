@@ -20,10 +20,9 @@ class AddressController extends Controller
     public function index(FilterAddressRequest $request)
     {
         $filters = $request->validated();
-        $filters['customer_id'] = auth('customer')->id();
+        $customerId = auth('customer')->id();
 
-
-        $list = $this->service->list($filters);
+        $list = $this->service->listForCustomer($filters, $customerId);
 
         return api_paginate(AddressResource::collection($list));
     }

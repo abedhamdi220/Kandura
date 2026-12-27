@@ -26,7 +26,7 @@ class DesignPolicy
      */
     public function view(Customer $customer, Design $design): bool
     {
-        return true;
+        return $design->is_active || $customer->id === $design->customer_id;
     }
 
     /**

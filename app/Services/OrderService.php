@@ -21,15 +21,30 @@ class OrderService
         protected CouponService $couponService
     ) {}
 
-    public function list(array $filters = [], $customerId = null)
+    public function list(array $filters = [])
     {
-        $perPage = $filters['per_page'] ?? $filters['perPage'] ?? 10;
-
-        $query = Order::with(['items.design', 'items.size', 'items.selectedOptions', 'customer.profile', 'reviews']);
-
-        return $query->filter($filters)
+        return $this->buildListQuery($filters)
             ->latest()
-            ->paginate($perPage);
+            ->paginate($filters['per_page'] ?? $filters['perPage'] ?? 10);
+    }
+
+    public function listForCustomer(array $filters, int $customerId)
+    {
+        return $this->buildListQuery($filters)
+            ->where('customer_id', $customerId)
+            ->latest()
+            ->paginate($filters['per_page'] ?? $filters['perPage'] ?? 10);
+    }
+
+    private function buildListQuery(array $filters)
+    {
+        return Order::with([
+            'items.design',
+            'items.size',
+            'items.selectedOptions',
+            'customer.profile',
+            'reviews',
+        ])->filter($filters);
     }
 
     public function handleOrderCreation(array $data, $customer)
@@ -40,6 +55,17 @@ class OrderService
         }
 
         return DB::transaction(function () use ($data, $customer, $coupon) {
+            $addressBelongsToCustomer = \App\Models\Address::query()
+                ->whereKey($data['address_id'])
+                ->where('customer_id', $customer->id)
+                ->exists();
+
+            if (!$addressBelongsToCustomer) {
+                throw ValidationException::withMessages([
+                    'address_id' => ['The selected address is invalid.'],
+                ]);
+            }
+
             $shippingCost = config('shop.shipping_cost', 20.00);
 
             $order = Order::create([
@@ -93,6 +119,19 @@ class OrderService
     public function updateOrder(Order $order, array $data): Order
     {
         return DB::transaction(function () use ($order, $data) {
+            if (!empty($data['address_id'])) {
+                $addressBelongsToCustomer = \App\Models\Address::query()
+                    ->whereKey($data['address_id'])
+                    ->where('customer_id', $order->customer_id)
+                    ->exists();
+
+                if (!$addressBelongsToCustomer) {
+                    throw ValidationException::withMessages([
+                        'address_id' => ['The selected address is invalid.'],
+                    ]);
+                }
+            }
+
             $oldGrandTotal = $order->grand_total;
 
             $order->fill([
@@ -107,8 +146,14 @@ class OrderService
                 $isCash = $order->payment_method === PaymentMethod::CASH;
                 $isUnpaid = $order->payment_status === PaymentStatus::UNPAID;
 
-                if (!$isCash && !$isUnpaid) {
-                    throw new \Exception(__('messages.Cannot update order items for paid orders.'));
+                if (
+                    !$isCash
+                    || !$isUnpaid
+                    || $order->status !== OrderStatus::PENDING
+                ) {
+                    throw ValidationException::withMessages([
+                        'items' => [__('messages.Cannot update order items for paid orders.')],
+                    ]);
                 }
                 $order->items()->delete();
                 $designsTotal = $this->processOrderItems($order, $data['items']);

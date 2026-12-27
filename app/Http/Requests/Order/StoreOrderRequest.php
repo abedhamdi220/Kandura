@@ -6,6 +6,7 @@ use App\Enums\PaymentMethod;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Enum;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class StoreOrderRequest extends FormRequest
 {
@@ -17,7 +18,11 @@ class StoreOrderRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'address_id'        => ['required', 'exists:addresses,id'],
+            'address_id'        => [
+                'required',
+                Rule::exists('addresses', 'id')
+                    ->where('customer_id', $this->user('customer')?->getAuthIdentifier()),
+            ],
             'note'              => ['nullable', 'string', 'max:1000'],
             'items'             => ['required', 'array', 'min:1'],
             'items.*.design_id' => ['required', 'exists:designs,id'],

@@ -21,9 +21,10 @@ class OrderController extends Controller
     public function index(FilterOrderRequest $request)
     {
         $filters = $request->validated();
-        $filters['customer_id'] = Auth::guard('customer')->id();
+        $customerId = Auth::guard('customer')->id();
+
         try {
-            $orders = $this->orderService->list($filters);
+            $orders = $this->orderService->listForCustomer($filters, $customerId);
             return api_paginate(OrderResource::collection($orders), __('messages.orders_retrieved'));
         } catch (\Exception $e) {
             return api_error($e->getMessage());

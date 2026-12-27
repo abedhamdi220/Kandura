@@ -96,27 +96,18 @@ Route::middleware(['admin'])->group(function () {
 
         // --- Designs ---
         Route::resource('designs', DesignController::class)
-            ->middleware([
-                'index'   => 'permission:designs.view',
-                'show'    => 'permission:designs.view',
-                'create'  => 'permission:designs.create',
-                'store'   => 'permission:designs.create',
-                'edit'    => 'permission:designs.update',
-                'update'  => 'permission:designs.update',
-                'destroy' => 'permission:designs.delete',
-            ]);
+            ->middlewareFor(['index', 'show'], 'permission:designs.view')
+            ->middlewareFor(['create', 'store'], 'permission:designs.create')
+            ->middlewareFor(['edit', 'update'], 'permission:designs.update')
+            ->middlewareFor('destroy', 'permission:designs.delete');
 
         // --- Design Options ---
         Route::resource('design-options', DesignOptionController::class)
             ->only(['index', 'create', 'store', 'edit', 'update', 'destroy'])
-            ->middleware([
-                'index'   => 'permission:design_options.view',
-                'create'  => 'permission:design_options.create',
-                'store'   => 'permission:design_options.create',
-                'edit'    => 'permission:design_options.update',
-                'update'  => 'permission:design_options.update',
-                'destroy' => 'permission:design_options.delete',
-            ]);
+            ->middlewareFor('index', 'permission:design_options.view')
+            ->middlewareFor(['create', 'store'], 'permission:design_options.create')
+            ->middlewareFor(['edit', 'update'], 'permission:design_options.update')
+            ->middlewareFor('destroy', 'permission:design_options.delete');
 
         // --- Addresses ---
         Route::resource('addresses', AddressController::class)
@@ -125,14 +116,10 @@ Route::middleware(['admin'])->group(function () {
 
         // --- Coupons ---
         Route::resource('/coupons', CouponController::class)
-            ->middleware([
-                'index'   => 'permission:coupons.view',
-                'create'  => 'permission:coupons.create',
-                'store'   => 'permission:coupons.create',
-                'edit'    => 'permission:coupons.update',
-                'update'  => 'permission:coupons.update',
-                'destroy' => 'permission:coupons.delete',
-            ]);
+            ->middlewareFor('index', 'permission:coupons.view')
+            ->middlewareFor(['create', 'store'], 'permission:coupons.create')
+            ->middlewareFor(['edit', 'update'], 'permission:coupons.update')
+            ->middlewareFor('destroy', 'permission:coupons.delete');
 
         // --- Orders ---
         Route::controller(OrderController::class)->group(function () {
@@ -167,14 +154,11 @@ Route::middleware(['admin'])->group(function () {
                 ->middleware('permission:admins.manage_permissions');
         });
 
-        Route::resource('admins', AdminManagementController::class)->middleware([
-            'index'   => 'permission:admins.view',
-            'create'  => 'permission:admins.create',
-            'store'   => 'permission:admins.create',
-            'edit'    => 'permission:admins.update',
-            'update'  => 'permission:admins.update',
-            'destroy' => 'permission:admins.delete',
-        ]);
+        Route::resource('admins', AdminManagementController::class)
+            ->middlewareFor('index', 'permission:admins.view')
+            ->middlewareFor(['create', 'store'], 'permission:admins.create')
+            ->middlewareFor(['edit', 'update'], 'permission:admins.update')
+            ->middlewareFor('destroy', 'permission:admins.delete');
 
         // --- Customers Management ---
         Route::controller(CustomerManagementController::class)->group(function () {
