@@ -1,12 +1,12 @@
 <?php
 
-namespace Tests\\Feature;
+namespace Tests\Feature;
 
-use App\\Http\\Middleware\\SetLocale;
-use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Facades\\App;
-use Illuminate\\Support\\Facades\\Route;
-use Tests\\TestCase;
+use App\Http\Middleware\SetLocale;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Route;
+use Tests\TestCase;
 
 class ApiCorsAndLocaleTest extends TestCase
 {
