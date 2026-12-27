@@ -59,6 +59,16 @@ class StripeWebhookController extends Controller
                     }
                     break;
 
+                case 'checkout.session.expired':
+                    $order = $this->confirmationService->expireUnpaidSession($event->data->object);
+
+                    Log::info('Stripe Checkout session expired.', [
+                        'event_id' => $event->id,
+                        'order_id' => $order->id,
+                        'session_id' => $event->data->object->id ?? null,
+                    ]);
+                    break;
+
                 case 'payment_intent.payment_failed':
                     Log::warning('Stripe payment intent failed.', [
                         'event_id' => $event->id,

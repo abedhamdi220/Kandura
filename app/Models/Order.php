@@ -24,6 +24,7 @@ class Order extends Model
         'status',
         'payment_method',
         'session_id',
+        'stripe_session_expired_at',
         'coupon_id',
         'discount_amount',
         'transaction_id',
@@ -35,6 +36,7 @@ class Order extends Model
         'status' => OrderStatus::class,
         'payment_method' => PaymentMethod::class,
         'payment_status' => PaymentStatus::class,
+        'stripe_session_expired_at' => 'datetime',
 
     ];
     public function getFormattedOrderNumberAttribute(): string

@@ -206,6 +206,7 @@ class OrderService
                 $lockedOrder->payment_method === PaymentMethod::CARD
                 && $lockedOrder->payment_status === PaymentStatus::UNPAID
                 && filled($lockedOrder->session_id)
+                && $lockedOrder->stripe_session_expired_at === null
                 && !in_array($status, [OrderStatus::PENDING, OrderStatus::CONFIRMED], true)
             ) {
                 throw ValidationException::withMessages([
@@ -243,6 +244,7 @@ class OrderService
             if (
                 $lockedOrder->payment_method === PaymentMethod::CARD
                 && filled($lockedOrder->session_id)
+                && $lockedOrder->stripe_session_expired_at === null
             ) {
                 throw ValidationException::withMessages([
                     'order' => [__('This order has a Stripe Checkout session. Resolve the payment session before deleting it.')],

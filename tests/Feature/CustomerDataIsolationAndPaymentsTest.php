@@ -337,6 +337,40 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
         $this->assertSame('cs_test_open_checkout_session', $order->fresh()->session_id);
     }
 
+    public function test_expired_stripe_session_is_audited_and_allows_safe_cancellation(): void
+    {
+        $customer = $this->makeCustomer('stripe-expired-owner');
+        $order = $this->makeOrder($customer, PaymentMethod::CARD);
+        $sessionId = 'cs_test_expired_checkout_session';
+        $order->update(['session_id' => $sessionId]);
+
+        $session = (object) [
+            'id' => $sessionId,
+            'metadata' => (object) [
+                'order_id' => (string) $order->id,
+                'customer_id' => (string) $customer->id,
+                'type' => 'order_payment',
+            ],
+            'mode' => 'payment',
+        ];
+
+        $service = app(StripePaymentConfirmationService::class);
+        $expired = $service->expireUnpaidSession($session);
+        $replayed = $service->expireUnpaidSession($session);
+
+        $this->assertNotNull($expired->stripe_session_expired_at);
+        $this->assertSame(
+            $expired->stripe_session_expired_at->toDateTimeString(),
+            $replayed->stripe_session_expired_at->toDateTimeString()
+        );
+        $this->assertSame(PaymentStatus::UNPAID, $order->fresh()->payment_status);
+
+        $cancelled = app(OrderService::class)->updateStatus($order, OrderStatus::CANCELLED);
+
+        $this->assertSame(OrderStatus::CANCELLED, $cancelled->status);
+        $this->assertNotNull($cancelled->stripe_session_expired_at);
+    }
+
     public function test_paid_order_cannot_be_deleted_or_cancelled_and_coupon_usage_is_preserved(): void
     {
         $customer = $this->makeCustomer('paid-order-protection-owner');
