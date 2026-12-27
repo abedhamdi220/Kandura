@@ -13,7 +13,7 @@ class DeviceTokenController extends Controller
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'device_token' => 'required|string',
+            'device_token' => 'required|string|max:255',
         ]);
 
         if ($validator->fails()) {
@@ -41,7 +41,7 @@ class DeviceTokenController extends Controller
     public function destroy(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'device_token' => 'required|string|exisit:device_tokens,token',
+            'device_token' => 'required|string|max:255',
         ]);
 
         if ($validator->fails()) {
@@ -54,9 +54,18 @@ class DeviceTokenController extends Controller
 
         $user = Auth::guard('customer')->user();
 
-        if ($user) {
-            $user->removeDeviceToken($request->device_token);
+        if (!$user) {
+            return response()->json([
+                'status' => false,
+                'message' => __('messages.unauthorized'),
+            ], 401);
         }
+
+        // The relationship scopes deletion to the authenticated customer.
+        // Deliberately do not check global token existence: removal is idempotent
+        // and does not reveal whether another customer owns the token.
+        $user->removeDeviceToken($request->device_token);
+
         return response()->json(['status' => true, 'message' => __('messages.token_removed')]);
     }
 }

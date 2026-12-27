@@ -44,7 +44,7 @@ class ReviewService
         if (!$customer->can('view', $review)) {
             throw ValidationException::withMessages(['message' => __('messages.You are not authorized to view this review.')]);
         }
-        return $review->load(['reviewable', 'customer'])->findOrFail($review->id);
+        return $review->load(['reviewable', 'customer']);
     }
 
 
@@ -53,7 +53,9 @@ class ReviewService
         if (!$customer->can('update', $review)) {
             throw ValidationException::withMessages(['message' => __('messages.You are not authorized to update this review.')]);
         }
-        return $review->update($data);
+        $review->update($data);
+
+        return $review->fresh(['reviewable', 'customer']);
     }
 
     public function deleteReview($customer, $review)
