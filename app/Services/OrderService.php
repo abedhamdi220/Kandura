@@ -196,7 +196,7 @@ class OrderService
             if ($status === OrderStatus::CANCELLED) {
                 if ($lockedOrder->payment_status === PaymentStatus::PAID) {
                     throw ValidationException::withMessages([
-                        'status' => [__('A paid order cannot be cancelled. Use the refund process instead.')],
+                        'status' => [__('A paid order cannot be cancelled here. Retain its order and payment history.')],
                     ]);
                 }
 
@@ -233,7 +233,7 @@ class OrderService
 
             if ($lockedOrder->payment_status === PaymentStatus::PAID) {
                 throw ValidationException::withMessages([
-                    'order' => [__('A paid order cannot be deleted. Use the refund process and retain its financial history.')],
+                    'order' => [__('A paid order cannot be deleted. Retain its order and payment history.')],
                 ]);
             }
 
