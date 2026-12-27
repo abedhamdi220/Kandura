@@ -521,6 +521,38 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
         $this->assertSame(3, CouponUsage::where('coupon_id', $coupon->id)->count());
     }
 
+    public function test_coupon_with_usage_history_cannot_be_deleted(): void
+    {
+        $customer = $this->makeCustomer('coupon-history-owner');
+        $coupon = Coupon::create([
+            'code' => 'HIST-' . Str::upper(Str::random(8)),
+            'type' => CouponType::FIXED,
+            'value' => 10,
+            'is_enabled' => true,
+            'quantity' => 0,
+            'limit' => 10,
+            'max_usage_per_user' => 0,
+            'min_purchase' => 0,
+        ]);
+        $order = $this->makeOrder($customer, PaymentMethod::CASH);
+
+        app(CouponService::class)->apply($coupon, $order, $customer, 100);
+
+        try {
+            app(CouponService::class)->deleteCoupon($coupon);
+            $this->fail('A coupon with usage history was deleted.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('coupon', $exception->errors());
+        }
+
+        $this->assertDatabaseHas('coupons', ['id' => $coupon->id, 'quantity' => 1]);
+        $this->assertDatabaseHas('coupon_usages', [
+            'coupon_id' => $coupon->id,
+            'customer_id' => $customer->id,
+            'order_id' => $order->id,
+        ]);
+    }
+
     public function test_order_update_rechecks_locked_state_instead_of_trusting_a_stale_model(): void
     {
         $customer = $this->makeCustomer('stale-order-update-owner');

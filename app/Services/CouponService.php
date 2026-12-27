@@ -51,18 +51,25 @@ class CouponService
         Customer $customer,
         float $discountableAmount
     ): float {
-        $this->ensureMinimumPurchase($coupon, $discountableAmount);
-        $discountAmount = $coupon->calculateDiscount($discountableAmount);
-        $coupon->increment('quantity');
+        return DB::transaction(function () use ($coupon, $order, $customer, $discountableAmount) {
+            // Serialize usage creation with coupon deletion and other redemptions.
+            $lockedCoupon = Coupon::query()
+                ->lockForUpdate()
+                ->findOrFail($coupon->id);
 
-        CouponUsage::create([
-            'coupon_id' => $coupon->id,
-            'customer_id' => $customer->id,
-            'order_id' => $order->id,
-            'discount_amount' => $discountAmount
-        ]);
+            $this->ensureMinimumPurchase($lockedCoupon, $discountableAmount);
+            $discountAmount = $lockedCoupon->calculateDiscount($discountableAmount);
+            $lockedCoupon->increment('quantity');
 
-        return $discountAmount;
+            CouponUsage::create([
+                'coupon_id' => $lockedCoupon->id,
+                'customer_id' => $customer->id,
+                'order_id' => $order->id,
+                'discount_amount' => $discountAmount
+            ]);
+
+            return $discountAmount;
+        }, 3);
     }
 
     public function revertUsage(Order $order): void
@@ -138,6 +145,20 @@ class CouponService
 
     public function deleteCoupon(Coupon $coupon): ?bool
     {
-        return $coupon->delete();
+        return DB::transaction(function () use ($coupon) {
+            // Redemptions are financial history. The lock serializes this check
+            // with apply(), so a concurrent checkout cannot slip past deletion.
+            $lockedCoupon = Coupon::query()
+                ->lockForUpdate()
+                ->findOrFail($coupon->id);
+
+            if ($lockedCoupon->usages()->exists()) {
+                throw ValidationException::withMessages([
+                    'coupon' => [__('A coupon with usage history cannot be deleted. Disable it instead to preserve order discount records.')],
+                ]);
+            }
+
+            return $lockedCoupon->delete();
+        }, 3);
     }
 }
