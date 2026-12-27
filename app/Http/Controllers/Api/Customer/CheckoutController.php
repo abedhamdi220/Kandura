@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Services\Payment\StripePaymentConfirmationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Http\RedirectResponse;
 use Stripe\Checkout\Session;
 use Stripe\Stripe;
 
@@ -33,6 +34,10 @@ class CheckoutController extends Controller
             $session = Session::retrieve($sessionId);
             $order = $this->confirmationService->confirmPaidSession($session);
 
+            if ($redirect = $this->frontendCartRedirect('success')) {
+                return $redirect;
+            }
+
             return view('checkout.success', [
                 'catName' => 'app',
                 'title' => __('messages.order_success'),
@@ -54,6 +59,36 @@ class CheckoutController extends Controller
 
     public function cancel()
     {
+        if ($redirect = $this->frontendCartRedirect('cancelled')) {
+            return $redirect;
+        }
+
         return view('checkout.cancel')->with('error', __('messages.payment_canceled'));
+    }
+
+    /**
+     * Return to the configured React storefront after a server-verified
+     * payment result. The destination comes from trusted server config,
+     * never from a request parameter.
+     */
+    private function frontendCartRedirect(string $status): ?RedirectResponse
+    {
+        $frontendUrl = trim((string) config('services.frontend.url', ''));
+        if ($frontendUrl === '') {
+            return null;
+        }
+
+        $parts = parse_url($frontendUrl);
+        $scheme = strtolower((string) ($parts['scheme'] ?? ''));
+        if (!in_array($scheme, ['http', 'https'], true) || empty($parts['host'])) {
+            Log::warning('Frontend URL is invalid; using the Laravel checkout page.');
+            return null;
+        }
+
+        $target = rtrim($frontendUrl, '/') . '/cart?' . http_build_query([
+            'checkout' => $status,
+        ]);
+
+        return redirect()->away($target);
     }
 }
