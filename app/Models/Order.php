@@ -61,6 +61,15 @@ class Order extends Model
     {
         return $this->belongsTo(Address::class);
     }
+    public function scopeSort(Builder $query, ?string $sortBy = null, string $sortDir = 'desc'): Builder
+    {
+        $allowedColumns = ['created_at', 'grand_total', 'status'];
+        $column = in_array($sortBy, $allowedColumns, true) ? $sortBy : 'created_at';
+        $direction = strtolower($sortDir) === 'asc' ? 'asc' : 'desc';
+
+        return $query->orderBy($column, $direction);
+    }
+
     public function scopeFilter(Builder $query, array $filters): Builder
     {
         $query->when($filters['search'] ?? null, function ($q, $search) {
@@ -82,6 +91,8 @@ class Order extends Model
         });
 
         $query->when($filters['status'] ?? null, fn($q, $status) => $q->where('status', $status));
+        $query->when($filters['payment_status'] ?? null, fn($q, $status) => $q->where('payment_status', $status));
+        $query->when($filters['customer_id'] ?? null, fn($q, $customerId) => $q->where('customer_id', $customerId));
 
         if (!empty($filters['date_from'])) {
             $query->whereDate('created_at', '>=', $filters['date_from']);

@@ -24,7 +24,7 @@ class OrderService
     public function list(array $filters = [])
     {
         return $this->buildListQuery($filters)
-            ->latest()
+            ->sort($filters['sort_by'] ?? null, $filters['sort_dir'] ?? 'desc')
             ->paginate($filters['per_page'] ?? $filters['perPage'] ?? 10);
     }
 
@@ -32,7 +32,7 @@ class OrderService
     {
         return $this->buildListQuery($filters)
             ->where('customer_id', $customerId)
-            ->latest()
+            ->sort($filters['sort_by'] ?? null, $filters['sort_dir'] ?? 'desc')
             ->paginate($filters['per_page'] ?? $filters['perPage'] ?? 10);
     }
 
