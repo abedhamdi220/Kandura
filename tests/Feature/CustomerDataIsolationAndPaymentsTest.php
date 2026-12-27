@@ -178,7 +178,10 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
             'issued_at' => now(),
         ]);
 
-        $size = $this->makeSize('INVOICE-SYNC');
+        $size = Size::create([
+            'name' => ['ar' => 'مقاس الاختبار', 'en' => 'Invoice Sync Size'],
+            'code' => 'INVOICE-SYNC-' . Str::upper(Str::random(6)),
+        ]);
         $design = Design::create([
             'customer_id' => $customer->id,
             'size_id' => $size->id,
