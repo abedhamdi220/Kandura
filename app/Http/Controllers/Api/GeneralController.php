@@ -29,7 +29,8 @@ class GeneralController extends Controller
     public function checkoutConfig(): JsonResponse
     {
         return api_success([
-            'shipping_cost' => (float) config('shop.shipping_cost', 0),
+            'shipping_cost' => (float) config('shop.shipping_cost', 20.00),
+            'tax_rate' => (float) config('shop.tax_rate', 0.15),
             'design_base_price' => (float) config('shop.design_base_price', 150.00),
             'currency' => strtoupper((string) config('shop.currency', 'AED')),
         ]);
