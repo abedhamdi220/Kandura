@@ -485,6 +485,18 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
             }
         }
 
+        $confirmedOrder = $this->makeOrder($customer, PaymentMethod::CASH);
+        $confirmedOrder->update(['status' => OrderStatus::CONFIRMED]);
+
+        try {
+            app(OrderService::class)->updateStatus($confirmedOrder, OrderStatus::PENDING);
+            $this->fail('A confirmed order was moved back to pending.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('status', $exception->errors());
+        }
+
+        $this->assertSame(OrderStatus::CONFIRMED, $confirmedOrder->fresh()->status);
+
         $completedOrder = $this->makeOrder($customer, PaymentMethod::CASH);
         $completedOrder->update(['status' => OrderStatus::COMPLETED]);
 

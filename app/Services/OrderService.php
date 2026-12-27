@@ -203,6 +203,15 @@ class OrderService
             }
 
             if (
+                $lockedOrder->status === OrderStatus::CONFIRMED
+                && $status === OrderStatus::PENDING
+            ) {
+                throw ValidationException::withMessages([
+                    'status' => [__('A confirmed order cannot be moved back to pending.')],
+                ]);
+            }
+
+            if (
                 $lockedOrder->status === OrderStatus::PROCESSING
                 && !in_array($status, [OrderStatus::PROCESSING, OrderStatus::COMPLETED], true)
             ) {
