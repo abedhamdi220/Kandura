@@ -58,7 +58,7 @@ class StoreDesignRequest extends FormRequest
             'measurements.shoulder' => ['required_with:measurements', 'numeric', 'min:1', 'max:500'],
             'measurements.sleeve' => ['required_with:measurements', 'numeric', 'min:1', 'max:500'],
             'measurements.neck' => ['required_with:measurements', 'numeric', 'min:1', 'max:500'],
-            'total_price' => ['required', 'numeric', 'min:0'],
+            'total_price' => ['sometimes', 'numeric', 'min:0'], // Accepted for older clients; the service ignores this client-supplied amount.
             'is_public' => ['sometimes', 'boolean'],
             'options' => ['nullable', 'array'],
             'options.*' => [

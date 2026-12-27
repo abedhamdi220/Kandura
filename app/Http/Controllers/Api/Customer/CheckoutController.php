@@ -34,7 +34,7 @@ class CheckoutController extends Controller
             $session = Session::retrieve($sessionId);
             $order = $this->confirmationService->confirmPaidSession($session);
 
-            if ($redirect = $this->frontendCartRedirect('success')) {
+            if ($redirect = $this->frontendCartRedirect('success', ['order_id' => $order->id])) {
                 return $redirect;
             }
 
@@ -71,7 +71,7 @@ class CheckoutController extends Controller
      * payment result. The destination comes from trusted server config,
      * never from a request parameter.
      */
-    private function frontendCartRedirect(string $status): ?RedirectResponse
+    private function frontendCartRedirect(string $status, array $extraQuery = []): ?RedirectResponse
     {
         $frontendUrl = trim((string) config('services.frontend.url', ''));
         if ($frontendUrl === '') {
@@ -85,9 +85,9 @@ class CheckoutController extends Controller
             return null;
         }
 
-        $target = rtrim($frontendUrl, '/') . '/cart?' . http_build_query([
+        $target = rtrim($frontendUrl, '/') . '/cart?' . http_build_query(array_merge([
             'checkout' => $status,
-        ]);
+        ], $extraQuery));
 
         return redirect()->away($target);
     }

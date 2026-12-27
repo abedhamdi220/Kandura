@@ -30,6 +30,7 @@ class GeneralController extends Controller
     {
         return api_success([
             'shipping_cost' => (float) config('shop.shipping_cost', 0),
+            'design_base_price' => (float) config('shop.design_base_price', 150.00),
             'currency' => strtoupper((string) config('shop.currency', 'AED')),
         ]);
     }

@@ -51,7 +51,6 @@ class UpdateDesignRequest extends FormRequest
             'measurements.shoulder' => ['required_with:measurements', 'numeric', 'min:1', 'max:500'],
             'measurements.sleeve' => ['required_with:measurements', 'numeric', 'min:1', 'max:500'],
             'measurements.neck' => ['required_with:measurements', 'numeric', 'min:1', 'max:500'],
-            'total_price' => ['sometimes', 'numeric', 'min:0'],
             'is_active' => ['sometimes', 'boolean'],
             'is_public' => ['sometimes', 'boolean'],
             'options' => ['sometimes', 'nullable', 'array'],

@@ -458,6 +458,73 @@ class FrontendApiContractTest extends TestCase
         ]);
     }
 
+    public function test_customer_design_creation_uses_the_server_configured_base_price(): void
+    {
+        Event::fake([DesignCreated::class]);
+        config(['shop.design_base_price' => 175.25]);
+
+        $customer = $this->makeCustomer('server-priced-design');
+        $this->grantPermissions($customer, ['designs.create']);
+        Passport::actingAs($customer, [], 'customer');
+
+        $response = $this->postJson('/api/v1/shop/designs', [
+            'name' => ['ar' => 'تصميم بسعر الخادم', 'en' => 'Server priced design'],
+            'measurements' => [
+                'length' => 150,
+                'chest' => 110,
+                'shoulder' => 48,
+                'sleeve' => 60,
+                'neck' => 42,
+            ],
+            // A manipulated browser amount must not influence the stored price.
+            'total_price' => 0.01,
+            'options' => [],
+        ])->assertCreated();
+
+        $designId = $response->json('data.id');
+
+        $this->assertSame(175.25, (float) $response->json('data.base_price'));
+        $this->assertDatabaseHas('designs', [
+            'id' => $designId,
+            'customer_id' => $customer->id,
+            'total_price' => '175.25',
+        ]);
+    }
+
+    public function test_customer_design_updates_cannot_change_the_server_managed_base_price(): void
+    {
+        $customer = $this->makeCustomer('protected-design-price');
+        $design = $this->makeDesign($customer, true, false);
+        $originalPrice = (string) $design->getRawOriginal('total_price');
+
+        $this->grantPermissions($customer, ['designs.update_own']);
+        Passport::actingAs($customer, [], 'customer');
+
+        $this->putJson("/api/v1/shop/designs/{$design->id}", [
+            'total_price' => 0.01,
+        ])->assertOk();
+
+        $this->assertDatabaseHas('designs', [
+            'id' => $design->id,
+            'total_price' => $originalPrice,
+        ]);
+    }
+
+    public function test_checkout_config_exposes_the_server_owned_shipping_and_design_prices(): void
+    {
+        config([
+            'shop.shipping_cost' => 12.50,
+            'shop.design_base_price' => 175.25,
+            'shop.currency' => 'aed',
+        ]);
+
+        $this->getJson('/api/v1/general/checkout-config')
+            ->assertOk()
+            ->assertJsonPath('data.shipping_cost', 12.5)
+            ->assertJsonPath('data.design_base_price', 175.25)
+            ->assertJsonPath('data.currency', 'AED');
+    }
+
     public function test_invoice_detail_returns_items_from_its_related_order(): void
     {
         $customer = $this->makeCustomer('invoice-detail-items');

@@ -60,15 +60,18 @@ class DesignService
             ->paginate($filters['per_page'] ?? 12);
     }
 
-    public function createDesign(array $data, $customerId)
+    public function createDesign(array $data, $customerId, ?float $trustedBasePrice = null)
     {
-        return DB::transaction(function () use ($data, $customerId) {
+        // Never accept a customer-controlled base price. Cloning may pass a price read from an existing server-side design.
+        $basePrice = $trustedBasePrice ?? (float) config('shop.design_base_price', 150.00);
+
+        return DB::transaction(function () use ($data, $customerId, $basePrice) {
             $design = Design::create([
                 'customer_id' => $customerId,
                 'size_id' => $data['size_id'] ?? null,
                 'name' => $data['name'],
                 'description' => $data['description'] ?? null,
-                'total_price' => $data['total_price'],
+                'total_price' => $basePrice,
                 'is_active' => true,
                 'is_public' => (bool) ($data['is_public'] ?? false),
                 'measurements' => $data['measurements'] ?? null,
@@ -98,7 +101,6 @@ class DesignService
             $attributes = [
                 'name' => $data['name'] ?? $design->name,
                 'description' => $data['description'] ?? $design->description,
-                'total_price' => $data['total_price'] ?? $design->total_price,
                 'is_active' => $data['is_active'] ?? $design->is_active,
                 'is_public' => $data['is_public'] ?? $design->is_public,
             ];

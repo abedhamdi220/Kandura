@@ -112,10 +112,9 @@ class DesignController extends Controller
             'description' => $design->getTranslations('description') ?: null,
             'size_id' => $validated['size_id'],
             'measurements' => null,
-            'total_price' => (float) $design->total_price,
             'is_public' => false,
             'options' => $options,
-        ], Auth::guard('customer')->id());
+        ], Auth::guard('customer')->id(), (float) $design->total_price);
 
         event(new DesignCreated($clone));
 
