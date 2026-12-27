@@ -86,6 +86,8 @@ class FrontendApiContractTest extends TestCase
             ]);
         }
 
+        $this->assertSame(17, $wallet->transactions()->count());
+
         WalletTransaction::create([
             'wallet_id' => $otherWallet->id,
             'type' => WalletTransactionType::DEPOSIT,

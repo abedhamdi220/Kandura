@@ -28,6 +28,18 @@ class WalletController extends Controller
         $customer = Auth::guard('customer')->user();
         $transactions = $this->walletService->getTransactions($customer, $filters);
 
-        return api_paginate(WalletTransactionResource::collection($transactions));
+        $data = WalletTransactionResource::collection($transactions->getCollection())->resolve($request);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Operation completed successfully',
+            'data' => $data,
+            'meta' => [
+                'current_page' => $transactions->currentPage(),
+                'total' => $transactions->total(),
+                'per_page' => $transactions->perPage(),
+                'last_page' => $transactions->lastPage(),
+            ],
+        ]);
     }
 }
