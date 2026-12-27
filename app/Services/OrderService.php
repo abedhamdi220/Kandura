@@ -203,6 +203,24 @@ class OrderService
             }
 
             if (
+                $lockedOrder->status === OrderStatus::PROCESSING
+                && !in_array($status, [OrderStatus::PROCESSING, OrderStatus::COMPLETED], true)
+            ) {
+                throw ValidationException::withMessages([
+                    'status' => [__('An order in processing cannot be moved backwards or cancelled.')],
+                ]);
+            }
+
+            if (
+                $lockedOrder->status === OrderStatus::COMPLETED
+                && $status !== OrderStatus::COMPLETED
+            ) {
+                throw ValidationException::withMessages([
+                    'status' => [__('A completed order is final and cannot be changed to an earlier status.')],
+                ]);
+            }
+
+            if (
                 $lockedOrder->payment_method === PaymentMethod::CARD
                 && $lockedOrder->payment_status === PaymentStatus::UNPAID
                 && in_array($status, [OrderStatus::PROCESSING, OrderStatus::COMPLETED], true)

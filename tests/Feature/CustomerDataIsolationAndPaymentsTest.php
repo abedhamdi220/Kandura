@@ -469,6 +469,47 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
         $this->assertSame(0, CouponUsage::where('order_id', $order->id)->count());
     }
 
+    public function test_fulfillment_orders_cannot_be_downgraded_to_bypass_delete_protection(): void
+    {
+        $customer = $this->makeCustomer('fulfillment-transition-owner');
+
+        $processingOrder = $this->makeOrder($customer, PaymentMethod::CASH);
+        $processingOrder->update(['status' => OrderStatus::PROCESSING]);
+
+        foreach ([OrderStatus::PENDING, OrderStatus::CANCELLED] as $targetStatus) {
+            try {
+                app(OrderService::class)->updateStatus($processingOrder, $targetStatus);
+                $this->fail("A processing order was moved to {$targetStatus->value}.");
+            } catch (ValidationException $exception) {
+                $this->assertArrayHasKey('status', $exception->errors());
+            }
+        }
+
+        $completedOrder = $this->makeOrder($customer, PaymentMethod::CASH);
+        $completedOrder->update(['status' => OrderStatus::COMPLETED]);
+
+        foreach ([OrderStatus::PROCESSING, OrderStatus::CANCELLED, OrderStatus::PENDING] as $targetStatus) {
+            try {
+                app(OrderService::class)->updateStatus($completedOrder, $targetStatus);
+                $this->fail("A completed order was moved to {$targetStatus->value}.");
+            } catch (ValidationException $exception) {
+                $this->assertArrayHasKey('status', $exception->errors());
+            }
+        }
+
+        $this->assertSame(OrderStatus::PROCESSING, $processingOrder->fresh()->status);
+        $this->assertSame(OrderStatus::COMPLETED, $completedOrder->fresh()->status);
+
+        foreach ([$processingOrder, $completedOrder] as $order) {
+            try {
+                app(OrderService::class)->deleteOrder($order);
+                $this->fail('A fulfillment order was deleted.');
+            } catch (ValidationException $exception) {
+                $this->assertArrayHasKey('order', $exception->errors());
+            }
+        }
+    }
+
     public function test_confirmed_or_fulfillment_orders_cannot_be_deleted_or_release_coupon_usage(): void
     {
         $customer = $this->makeCustomer('protected-unpaid-order-owner');
