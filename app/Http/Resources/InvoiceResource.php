@@ -20,6 +20,10 @@ class InvoiceResource extends JsonResource
             'invoice_number' => $this->invoice_number,
             'status' => $this->status,
             'total_amount' => (float) $this->total_amount,
+            'designs_total' => (float) ($order->designs_total ?? 0),
+            'shipping_cost' => (float) ($order->shipping_cost ?? 0),
+            'discount_amount' => (float) ($order->discount_amount ?? 0),
+            'tax' => (float) ($order->tax ?? 0),
             'currency' => 'AED',
             'issued_date' => $this->issued_at->format('Y-m-d h:i A'),
 
