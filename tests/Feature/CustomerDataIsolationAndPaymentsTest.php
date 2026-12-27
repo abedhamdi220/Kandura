@@ -1094,7 +1094,7 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
         $this->getJson("/api/v1/shop/orders/{$ownedOrder->id}")->assertOk();
         $this->putJson("/api/v1/shop/orders/{$ownedOrder->id}", [
             'note' => 'Updated by owner',
-        ])->assertSuccessful();
+        ])->assertOk();
 
         $this->getJson("/api/v1/shop/orders/{$foreignOrder->id}")->assertForbidden();
         $this->putJson("/api/v1/shop/orders/{$foreignOrder->id}", [

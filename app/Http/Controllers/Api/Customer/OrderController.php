@@ -70,7 +70,7 @@ class OrderController extends Controller
 
         try {
             $updatedOrder = $this->orderService->updateOrder($order, $request->validated());
-            return api_success(new OrderResource($updatedOrder), __('messages.order_updated'), 201);
+            return api_success(new OrderResource($updatedOrder), __('messages.order_updated'));
         } catch (\Throwable $e) {
             return api_exception_response($e);
         }
