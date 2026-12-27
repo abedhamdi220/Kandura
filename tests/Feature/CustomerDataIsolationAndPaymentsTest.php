@@ -521,6 +521,43 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
         $this->assertSame(3, CouponUsage::where('coupon_id', $coupon->id)->count());
     }
 
+    public function test_order_update_rechecks_locked_state_instead_of_trusting_a_stale_model(): void
+    {
+        $customer = $this->makeCustomer('stale-order-update-owner');
+
+        $paidOrder = $this->makeOrder($customer, PaymentMethod::CASH);
+        $stalePaidOrder = $paidOrder->fresh();
+        $paidOrder->update(['payment_status' => PaymentStatus::PAID]);
+
+        try {
+            app(OrderService::class)->updateOrder($stalePaidOrder, [
+                'note' => 'Stale update must be rejected',
+            ]);
+            $this->fail('A stale unpaid model was allowed to update a paid order.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('order', $exception->errors());
+        }
+
+        $this->assertSame(PaymentStatus::PAID, $paidOrder->fresh()->payment_status);
+        $this->assertNull($paidOrder->fresh()->note);
+
+        $completedOrder = $this->makeOrder($customer, PaymentMethod::CASH);
+        $staleCompletedOrder = $completedOrder->fresh();
+        $completedOrder->update(['status' => OrderStatus::COMPLETED]);
+
+        try {
+            app(OrderService::class)->updateOrder($staleCompletedOrder, [
+                'note' => 'Stale update must be rejected',
+            ]);
+            $this->fail('A stale pending model was allowed to update a completed order.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('order', $exception->errors());
+        }
+
+        $this->assertSame(OrderStatus::COMPLETED, $completedOrder->fresh()->status);
+        $this->assertNull($completedOrder->fresh()->note);
+    }
+
     public function test_order_requests_reject_malformed_options_as_validation_errors(): void
     {
         $payload = [

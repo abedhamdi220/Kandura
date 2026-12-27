@@ -120,10 +120,26 @@ class OrderService
     public function updateOrder(Order $order, array $data): Order
     {
         return DB::transaction(function () use ($order, $data) {
+            // The route-bound model may be stale if Stripe or an admin changed
+            // the order after authorization. Lock and re-check its current state.
+            $lockedOrder = Order::query()
+                ->lockForUpdate()
+                ->findOrFail($order->id);
+
+            if (
+                $lockedOrder->status !== OrderStatus::PENDING
+                || $lockedOrder->payment_method !== PaymentMethod::CASH
+                || $lockedOrder->payment_status !== PaymentStatus::UNPAID
+            ) {
+                throw ValidationException::withMessages([
+                    'order' => [__('Only pending, unpaid cash orders can be updated.')],
+                ]);
+            }
+
             if (!empty($data['address_id'])) {
-                $addressBelongsToCustomer = \App\Models\Address::query()
+                $addressBelongsToCustomer = \\App\\Models\\Address::query()
                     ->whereKey($data['address_id'])
-                    ->where('customer_id', $order->customer_id)
+                    ->where('customer_id', $lockedOrder->customer_id)
                     ->exists();
 
                 if (!$addressBelongsToCustomer) {
@@ -133,57 +149,42 @@ class OrderService
                 }
             }
 
-            $oldGrandTotal = $order->grand_total;
+            $oldGrandTotal = (float) $lockedOrder->grand_total;
 
-            $order->fill([
-                'address_id' => $data['address_id'] ?? $order->address_id,
-                'note'       => $data['note'] ?? $order->note,
+            $lockedOrder->fill([
+                'address_id' => $data['address_id'] ?? $lockedOrder->address_id,
+                'note'       => $data['note'] ?? $lockedOrder->note,
             ]);
 
-            $designsTotal = $order->designs_total;
+            $designsTotal = $lockedOrder->designs_total;
 
             if (isset($data['items'])) {
-
-                $isCash = $order->payment_method === PaymentMethod::CASH;
-                $isUnpaid = $order->payment_status === PaymentStatus::UNPAID;
-
-                if (
-                    !$isCash
-                    || !$isUnpaid
-                    || $order->status !== OrderStatus::PENDING
-                ) {
-                    throw ValidationException::withMessages([
-                        'items' => [__('messages.Cannot update order items for paid orders.')],
-                    ]);
-                }
-                $order->items()->delete();
-                $designsTotal = $this->processOrderItems($order, $data['items']);
+                $lockedOrder->items()->delete();
+                $designsTotal = $this->processOrderItems($lockedOrder, $data['items']);
             }
 
             $discountAmount = 0;
-            if ($order->coupon_id) {
-                $coupon = Coupon::find($order->coupon_id);
+            if ($lockedOrder->coupon_id) {
+                $coupon = Coupon::find($lockedOrder->coupon_id);
                 if ($coupon) {
                     $discountAmount = $this->couponService->calculateOnly($coupon, $designsTotal);
-                    $this->couponService->updateUsageDiscount($order, $discountAmount);
+                    $this->couponService->updateUsageDiscount($lockedOrder, $discountAmount);
                 }
             }
 
-            $order->designs_total   = round($designsTotal, 2);
-            $order->discount_amount = round($discountAmount, 2);
-            $order->grand_total     = round(max(
+            $lockedOrder->designs_total   = round($designsTotal, 2);
+            $lockedOrder->discount_amount = round($discountAmount, 2);
+            $lockedOrder->grand_total     = round(max(
                 0,
-                ($order->designs_total + (float) $order->shipping_cost) - $order->discount_amount
+                ($lockedOrder->designs_total + (float) $lockedOrder->shipping_cost) - $lockedOrder->discount_amount
             ), 2);
 
-            if ($order->grand_total > $oldGrandTotal && $order->payment_status === PaymentStatus::PAID) {
-                $order->payment_status = PaymentStatus::UNPAID;
-            }
+            // This path is restricted to unpaid orders; the guard above prevents
+            // a stale request from lowering a paid order's status or total.
+            $lockedOrder->save();
 
-            $order->save();
-
-            return $order->load('items.selectedOptions', 'items.design', 'items.size', 'reviews');
-        });
+            return $lockedOrder->load('items.selectedOptions', 'items.design', 'items.size', 'reviews');
+        }, 3);
     }
 
     public function updateStatus(Order $order, OrderStatus $status, array $data = []): Order
