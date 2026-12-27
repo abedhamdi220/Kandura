@@ -99,7 +99,7 @@
                 @foreach($order->items as $item)
                 <tr>
 
-                    <td>{{ $item->design->title ?? __('invoice.item') . ' #' . $item->design_id }}</td>
+                    <td>{{ $item->design?->name ?? __('invoice.item') . ' #' . $item->design_id }}</td>
                     <td class="right">{{ number_format($item->unit_price, 2) }}</td>
                     <td class="right">{{ $item->quantity }}</td>
                     <td class="right">{{ number_format($item->subtotal, 2) }}</td>

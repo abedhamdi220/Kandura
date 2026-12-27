@@ -19,6 +19,7 @@ use App\Models\Customer;
 use App\Models\Design;
 use App\Models\DesignOption;
 use App\Models\Invoice;
+use App\Models\Item;
 use App\Models\Size;
 use App\Models\Wallet;
 use App\Models\WalletTransaction;
@@ -455,6 +456,57 @@ class FrontendApiContractTest extends TestCase
             'design_id' => $designId,
             'design_option_id' => $option->id,
         ]);
+    }
+
+    public function test_invoice_detail_returns_items_from_its_related_order(): void
+    {
+        $customer = $this->makeCustomer('invoice-detail-items');
+        $order = $this->makeTestOrderForInvoice($customer);
+
+        $size = Size::create([
+            'name' => ['ar' => 'مقاس الفاتورة', 'en' => 'Invoice Size'],
+            'code' => 'INV-SIZE-' . Str::upper(Str::random(6)),
+        ]);
+        $design = Design::create([
+            'customer_id' => $customer->id,
+            'size_id' => $size->id,
+            'name' => ['ar' => 'تصميم الفاتورة', 'en' => 'Invoice Design'],
+            'description' => ['ar' => 'وصف', 'en' => 'Description'],
+            'total_price' => 85,
+            'is_active' => true,
+            'is_public' => false,
+        ]);
+        $item = Item::create([
+            'order_id' => $order->id,
+            'design_id' => $design->id,
+            'size_id' => $size->id,
+            'quantity' => 2,
+            'unit_price' => 85,
+            'subtotal' => 170,
+        ]);
+        $invoice = Invoice::create([
+            'order_id' => $order->id,
+            'customer_id' => $customer->id,
+            'invoice_number' => 'INV-DETAIL-' . Str::upper(Str::random(8)),
+            'total_amount' => $order->grand_total,
+            'status' => 'paid',
+            'issued_at' => now(),
+        ]);
+
+        $this->grantPermissions($customer, ['invoices.view_own']);
+        Passport::actingAs($customer, [], 'customer');
+
+        $this->getJson("/api/v1/account/invoices/{$invoice->id}")
+            ->assertOk()
+            ->assertJsonPath('data.id', $invoice->id)
+            ->assertJsonPath('data.items_count', 1)
+            ->assertJsonPath('data.items.0.id', $item->id)
+            ->assertJsonPath('data.items.0.design.id', $design->id)
+            ->assertJsonPath('data.items.0.design.name.en', 'Invoice Design')
+            ->assertJsonPath('data.items.0.size.id', $size->id)
+            ->assertJsonPath('data.items.0.quantity', 2)
+            ->assertJsonPath('data.items.0.unit_price', 85)
+            ->assertJsonPath('data.items.0.subtotal', 170);
     }
 
     public function test_invoice_pdf_links_are_signed_and_expire(): void
