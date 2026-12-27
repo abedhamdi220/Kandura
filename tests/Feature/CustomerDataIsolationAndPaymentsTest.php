@@ -22,6 +22,7 @@ use App\Models\Wallet;
 use App\Models\WalletTransaction;
 use App\Policies\DesignPolicy;
 use App\Policies\ReviewPolicy;
+use App\Policies\OrderPolicy;
 use App\Http\Resources\DesignOptionResource;
 use App\Http\Resources\CustomerPublicResource;
 use App\Services\AddressService;
@@ -52,6 +53,18 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
         $orders = app(OrderService::class)->listForCustomer([], $owner->id);
 
         $this->assertSame([$ownedOrder->id], $orders->getCollection()->modelKeys());
+    }
+
+    public function test_customer_cannot_delete_an_order_with_an_open_card_checkout_session(): void
+    {
+        $customer = $this->makeCustomer('card-order-delete-owner');
+        $cashOrder = $this->makeOrder($customer, PaymentMethod::CASH);
+        $cardOrder = $this->makeOrder($customer, PaymentMethod::CARD);
+
+        $policy = new OrderPolicy();
+
+        $this->assertTrue($policy->delete($customer, $cashOrder));
+        $this->assertFalse($policy->delete($customer, $cardOrder));
     }
 
     public function test_address_list_is_scoped_to_the_authenticated_customer_id(): void
