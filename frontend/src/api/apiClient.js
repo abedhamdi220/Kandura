@@ -22,9 +22,9 @@ const normalizeApiBaseUrl = (configuredUrl) => {
   }
 };
 
-// This project is built with Create React App / CRACO, so Vite's import.meta.env is unavailable.
+// Vite exposes only explicitly prefixed VITE_* variables to browser code.
 export const API_BASE_URL = normalizeApiBaseUrl(
-  process.env.REACT_APP_API_URL || process.env.REACT_APP_BACKEND_URL
+  import.meta.env.VITE_API_URL || import.meta.env.VITE_BACKEND_URL
 );
 
 export const normalizeValidationErrors = (errors) => {
