@@ -20,6 +20,8 @@ use App\Models\DesignOption;
 use App\Models\Profile;
 use App\Models\Wallet;
 use App\Models\WalletTransaction;
+use App\Http\Requests\Order\StoreOrderRequest;
+use App\Http\Requests\Order\UpdateOrderRequest;
 use App\Policies\DesignPolicy;
 use App\Policies\ReviewPolicy;
 use App\Policies\OrderPolicy;
@@ -33,6 +35,7 @@ use App\Services\Payment\Strategies\WalletPaymentStrategy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Laravel\Passport\Passport;
@@ -308,6 +311,26 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
             'order_id' => $order->id,
             'discount_amount' => 12.35,
         ]);
+    }
+
+    public function test_order_requests_reject_malformed_options_as_validation_errors(): void
+    {
+        $payload = [
+            'address_id' => 1,
+            'items' => [[
+                'design_id' => 1,
+                'quantity' => 1,
+                'options' => 'not-an-array',
+            ]],
+        ];
+
+        $storeValidator = Validator::make($payload, (new StoreOrderRequest())->rules());
+        $this->assertTrue($storeValidator->fails());
+        $this->assertTrue($storeValidator->errors()->has('items.0.options'));
+
+        $updateValidator = Validator::make($payload, (new UpdateOrderRequest())->rules());
+        $this->assertTrue($updateValidator->fails());
+        $this->assertTrue($updateValidator->errors()->has('items.0.options'));
     }
 
     public function test_order_total_includes_active_design_option_price_adjustments_per_quantity(): void

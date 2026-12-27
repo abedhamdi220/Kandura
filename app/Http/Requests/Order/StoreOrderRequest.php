@@ -31,31 +31,50 @@ class StoreOrderRequest extends FormRequest
             'items.*.quantity'  => ['nullable', 'integer', 'min:1'],
             'items.*.size_id'   => ['nullable', 'exists:sizes,id'],
             'items.*.options'   => [
+                'bail',
                 'nullable',
                 'array',
                 function ($attribute, $value, $fail) {
+                    // Do not run a whereIn query against malformed or nested input.
+                    if (!is_array($value)) {
+                        return;
+                    }
+
+                    $optionIds = [];
+                    foreach ($value as $optionId) {
+                        if (!is_int($optionId) && !(is_string($optionId) && ctype_digit($optionId))) {
+                            $fail(__('The selected options are not available for this design.'));
+                            return;
+                        }
+
+                        $optionIds[] = (int) $optionId;
+                    }
+
+                    if ($optionIds === []) {
+                        return;
+                    }
+
                     $index = explode('.', $attribute)[1];
-
-
                     $designId = $this->input("items.{$index}.design_id");
 
                     if (!$designId) {
                         return;
                     }
 
+                    $uniqueOptionIds = array_values(array_unique($optionIds));
                     $validCount = DB::table('design_design_option')
                         ->join('design_options', 'design_options.id', '=', 'design_design_option.design_option_id')
                         ->where('design_design_option.design_id', $designId)
                         ->where('design_options.is_active', true)
-                        ->whereIn('design_design_option.design_option_id', $value)
+                        ->whereIn('design_design_option.design_option_id', $uniqueOptionIds)
                         ->count();
 
-                    if ($validCount !== count(array_unique($value))) {
+                    if ($validCount !== count($uniqueOptionIds)) {
                         $fail(__('The selected options are not available for this design.'));
                     }
-                }
+                },
             ],
-            'items.*.options.*' => [Rule::exists('design_options', 'id')->where('is_active', true)],
+'items.*.options.*' => [Rule::exists('design_options', 'id')->where('is_active', true)],
 
             'payment_method'    => [
                 'nullable',
