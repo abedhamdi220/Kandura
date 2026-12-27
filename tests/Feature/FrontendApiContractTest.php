@@ -9,6 +9,7 @@ use App\Enums\WalletTransactionStatus;
 use App\Enums\WalletTransactionType;
 use App\Events\DesignCreated;
 use App\Http\Resources\InvoiceResource;
+use App\Http\Requests\Profile\UpdateCustomerProfileRequest;
 use App\Models\Address;
 use App\Models\City;
 use App\Models\Coupon;
@@ -116,6 +117,21 @@ class FrontendApiContractTest extends TestCase
             ->assertJsonPath('meta.current_page', 2)
             ->assertJsonCount(5, 'data')
             ->assertJsonMissing(['reference_id' => 'FOREIGN-PRIVATE-TRANSACTION']);
+    }
+
+    public function test_customer_profile_avatar_upload_allows_raster_images_but_not_svg(): void
+    {
+        $rules = (new UpdateCustomerProfileRequest())->rules();
+        $imageRules = $rules['profile_image'];
+
+        $this->assertContains('image', $imageRules);
+        $mimeRule = collect($imageRules)->first(
+            fn ($rule) => is_string($rule) && str_starts_with($rule, 'mimes:')
+        );
+
+        $this->assertNotNull($mimeRule);
+        $this->assertSame('mimes:jpeg,png,jpg,gif,webp', $mimeRule);
+        $this->assertStringNotContainsString('svg', strtolower($mimeRule));
     }
 
     public function test_notifications_endpoint_returns_total_unread_count_and_fifteen_item_default_page(): void

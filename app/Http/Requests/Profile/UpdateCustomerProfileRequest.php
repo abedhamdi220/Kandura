@@ -40,7 +40,7 @@ class UpdateCustomerProfileRequest extends FormRequest
                 Rule::unique('customers', 'phone')->ignore($customerId),
             ],
             // A null value is the frontend's explicit request to remove the current avatar.
-            'profile_image' => ['sometimes', 'nullable', 'image', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:2048'],
+            'profile_image' => ['sometimes', 'nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
             'country_id' => ['sometimes', 'nullable', 'exists:countries,id'],
             'name.*' => ['sometimes', 'string', 'max:255'],
         ];
