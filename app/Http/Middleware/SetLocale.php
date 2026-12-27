@@ -32,7 +32,13 @@ class SetLocale
         $locale = $defaultLocale;
 
         if ($request->is('api/*')) {
-            $preferredLocale = $request->getPreferredLanguage($supportedLocales);
+            // Symfony falls back to the first candidate when the header has
+            // no supported match, so keep the configured default first.
+            $preferredLocales = array_values(array_unique(array_merge(
+                [$defaultLocale],
+                $supportedLocales
+            )));
+            $preferredLocale = $request->getPreferredLanguage($preferredLocales);
 
             if (in_array($preferredLocale, $supportedLocales, true)) {
                 $locale = $preferredLocale;
