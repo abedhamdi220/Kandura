@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\CouponType;
+use App\Enums\DesignOptionType;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
@@ -14,10 +15,12 @@ use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Review;
 use App\Models\Design;
+use App\Models\DesignOption;
 use App\Models\Wallet;
 use App\Models\WalletTransaction;
 use App\Policies\DesignPolicy;
 use App\Policies\ReviewPolicy;
+use App\Http\Resources\DesignOptionResource;
 use App\Services\AddressService;
 use App\Services\CouponService;
 use App\Services\OrderService;
@@ -117,6 +120,20 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
 
         $this->assertTrue($policy->view($owner, $inactiveDesign));
         $this->assertFalse($policy->view($otherCustomer, $inactiveDesign));
+    }
+
+    public function test_design_option_resource_uses_model_price_without_assuming_pivot_columns(): void
+    {
+        $option = new DesignOption([
+            'name' => ['en' => 'Standard Cuff'],
+            'type' => DesignOptionType::BUTTON,
+            'price_adjustment' => '12.50',
+        ]);
+
+        $data = (new DesignOptionResource($option))->toArray(request());
+
+        $this->assertSame(12.5, $data['price_adjustment']);
+        $this->assertArrayNotHasKey('quantity', $data);
     }
 
     public function test_review_detail_is_visible_only_to_its_owner(): void
