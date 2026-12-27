@@ -84,6 +84,7 @@ jobs:
           node-version: "20"
 
       - name: Validate and extract the approved frontend archive
+        if: ${{ github.event_name == 'push' && github.ref_name == 'fix/security-data-isolation-payments' && hashFiles('frontend/Kandura-frontend-fixed-v2.zip') != '' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -182,6 +183,50 @@ jobs:
         working-directory: frontend
         run: npm ci --legacy-peer-deps
 
+      - name: Audit frontend dependency advisories
+        working-directory: frontend
+        continue-on-error: true
+        shell: bash
+        run: |
+          set +e
+          npm audit --json > "$RUNNER_TEMP/kandura-frontend-npm-audit.json"
+          audit_status=$?
+          set -e
+          echo "npm_audit_exit_code=$audit_status"
+
+          node - "$RUNNER_TEMP/kandura-frontend-npm-audit.json" <<'NODE'
+          const fs = require("fs");
+          const reportPath = process.argv[2];
+          let report;
+          try {
+            report = JSON.parse(fs.readFileSync(reportPath, "utf8"));
+          } catch (error) {
+            console.error("npm audit did not return valid JSON:", error.message);
+            process.exit(0);
+          }
+
+          const counts = report.metadata?.vulnerabilities;
+          if (counts) {
+            console.log("npm_audit_summary=" + JSON.stringify(counts));
+          }
+          for (const [name, item] of Object.entries(report.vulnerabilities || {})) {
+            const advisories = (item.via || [])
+              .filter((entry) => typeof entry === "object")
+              .map((entry) => entry.title || entry.name || "advisory")
+              .join("; ");
+            console.log([
+              name,
+              item.severity,
+              item.isDirect ? "direct" : "transitive",
+              "fixAvailable=" + JSON.stringify(item.fixAvailable),
+              advisories,
+            ].join(" | "));
+          }
+          if (report.error) {
+            console.error("npm audit error:", report.error.summary || report.error.code || "unknown");
+          }
+          NODE
+
       - name: Run frontend tests
         working-directory: frontend
         env:
@@ -195,6 +240,7 @@ jobs:
         run: npm run build
 
       - name: Commit verified frontend replacement
+        if: ${{ github.event_name == 'push' && github.ref_name == 'fix/security-data-isolation-payments' }}
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
