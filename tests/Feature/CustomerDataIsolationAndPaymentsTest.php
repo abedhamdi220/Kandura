@@ -569,13 +569,17 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
             ]],
         ];
 
-        $storeValidator = Validator::make($payload, (new StoreOrderRequest())->rules());
-        $this->assertTrue($storeValidator->fails());
-        $this->assertTrue($storeValidator->errors()->has('items.0.options'));
+        foreach (['not-an-array', [[1]]] as $invalidOptions) {
+            $payload['items'][0]['options'] = $invalidOptions;
 
-        $updateValidator = Validator::make($payload, (new UpdateOrderRequest())->rules());
-        $this->assertTrue($updateValidator->fails());
-        $this->assertTrue($updateValidator->errors()->has('items.0.options'));
+            $storeValidator = Validator::make($payload, (new StoreOrderRequest())->rules());
+            $this->assertTrue($storeValidator->fails());
+            $this->assertTrue($storeValidator->errors()->has('items.0.options'));
+
+            $updateValidator = Validator::make($payload, (new UpdateOrderRequest())->rules());
+            $this->assertTrue($updateValidator->fails());
+            $this->assertTrue($updateValidator->errors()->has('items.0.options'));
+        }
     }
 
     public function test_order_total_includes_active_design_option_price_adjustments_per_quantity(): void

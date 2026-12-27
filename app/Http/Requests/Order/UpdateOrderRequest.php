@@ -75,7 +75,7 @@ class UpdateOrderRequest extends FormRequest
                     }
                 },
             ],
-'items.*.options.*' => [Rule::exists('design_options', 'id')->where('is_active', true)],
+'items.*.options.*' => ['bail', 'integer', Rule::exists('design_options', 'id')->where('is_active', true)],
                     ];
     }
 }
