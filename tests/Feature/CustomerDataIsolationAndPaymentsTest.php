@@ -369,20 +369,20 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
     {
         $customer = $this->makeCustomer('wallet-invalid-amounts');
         $wallet = $this->makeWallet($customer, 100);
-        $service = app(\\App\\Services\\WalletService::class);
+        $service = app(\App\Services\WalletService::class);
 
         foreach ([0, -1, 0.004] as $invalidAmount) {
             try {
                 $service->deposit($customer, (float) $invalidAmount);
                 $this->fail('Wallet deposit accepted a non-positive currency amount.');
-            } catch (\\InvalidArgumentException) {
+            } catch (\InvalidArgumentException) {
                 $this->assertSame(100.0, (float) $wallet->fresh()->balance);
             }
 
             try {
                 $service->withdraw($customer, (float) $invalidAmount);
                 $this->fail('Wallet withdrawal accepted a non-positive currency amount.');
-            } catch (\\InvalidArgumentException) {
+            } catch (\InvalidArgumentException) {
                 $this->assertSame(100.0, (float) $wallet->fresh()->balance);
             }
         }
