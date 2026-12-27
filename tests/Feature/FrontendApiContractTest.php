@@ -53,6 +53,40 @@ class FrontendApiContractTest extends TestCase
             ->assertJsonPath('data.0.country_id', $countryId);
     }
 
+    public function test_notifications_endpoint_returns_total_unread_count_and_fifteen_item_default_page(): void
+    {
+        $customer = $this->makeCustomer('notification-pagination');
+        $this->grantPermissions($customer, ['notifications.view_own']);
+        Passport::actingAs($customer, [], 'customer');
+
+        foreach ([null, null, now()] as $readAt) {
+            DB::table('notifications')->insert([
+                'id' => (string) Str::uuid(),
+                'type' => 'App\\Notifications\\TestNotification',
+                'notifiable_type' => Customer::class,
+                'notifiable_id' => $customer->id,
+                'data' => json_encode([
+                    'title' => 'Test notification',
+                    'message' => 'Notification payload',
+                ], JSON_THROW_ON_ERROR),
+                'read_at' => $readAt,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+
+        $this->getJson('/api/v1/account/notifications?page=1')
+            ->assertOk()
+            ->assertJsonPath('meta.per_page', 15)
+            ->assertJsonPath('unread_count', 2);
+
+        $this->getJson('/api/v1/account/notifications?page=1&per_page=1')
+            ->assertOk()
+            ->assertJsonPath('meta.per_page', 1)
+            ->assertJsonPath('unread_count', 2)
+            ->assertJsonCount(1, 'data');
+    }
+
     public function test_public_checkout_config_returns_server_shipping_price(): void
     {
         $this->getJson('/api/v1/general/checkout-config')
