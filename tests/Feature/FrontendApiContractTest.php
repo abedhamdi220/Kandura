@@ -10,6 +10,7 @@ use App\Enums\WalletTransactionType;
 use App\Events\DesignCreated;
 use App\Http\Resources\InvoiceResource;
 use App\Http\Requests\Access\Api\RegisterRequest;
+use App\Http\Requests\Review\StoreReviewRequest;
 use App\Http\Requests\Profile\UpdateCustomerProfileRequest;
 use App\Models\Address;
 use App\Models\City;
@@ -28,6 +29,7 @@ use App\Services\DesignService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Laravel\Passport\Passport;
 use Spatie\Permission\Models\Permission;
@@ -523,6 +525,19 @@ class FrontendApiContractTest extends TestCase
             ->assertJsonPath('data.shipping_cost', 12.5)
             ->assertJsonPath('data.design_base_price', 175.25)
             ->assertJsonPath('data.currency', 'AED');
+    }
+
+    public function test_order_rating_can_be_submitted_without_an_optional_comment(): void
+    {
+        $request = app(StoreReviewRequest::class);
+        $validator = Validator::make([
+            'rating' => 5,
+            'type' => 'order',
+            'id' => 1,
+            'order_number' => 'ORDER-OPTIONAL-COMMENT',
+        ], $request->rules());
+
+        $this->assertFalse($validator->fails(), $validator->errors()->toJson());
     }
 
     public function test_invoice_detail_returns_items_from_its_related_order(): void
