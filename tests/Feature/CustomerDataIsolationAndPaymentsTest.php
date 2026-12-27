@@ -145,6 +145,64 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
         $this->assertSame('12A', $addresses->first()->house_number);
     }
 
+    public function test_address_default_changes_leave_exactly_one_default_for_the_customer(): void
+    {
+        $customer = $this->makeCustomer('address-default-serialization');
+        Passport::actingAs($customer, [], 'customer');
+
+        $countryId = DB::table('countries')->insertGetId([
+            'name' => json_encode(['en' => 'Test Country'], JSON_THROW_ON_ERROR),
+            'code' => 'AD',
+            'is_default' => false,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $cityId = DB::table('cities')->insertGetId([
+            'name' => json_encode(['en' => 'Test City'], JSON_THROW_ON_ERROR),
+            'country_id' => $countryId,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $service = app(AddressService::class);
+        $first = $service->createAddress([
+            'city_id' => $cityId,
+            'house_number' => '1',
+            'street' => ['en' => 'First Street'],
+            'details' => ['en' => 'First address'],
+            'is_default' => false,
+        ]);
+        $second = $service->createAddress([
+            'city_id' => $cityId,
+            'house_number' => '2',
+            'street' => ['en' => 'Second Street'],
+            'details' => ['en' => 'Second address'],
+            'is_default' => true,
+        ]);
+
+        $this->assertFalse($first->fresh()->is_default);
+        $this->assertTrue($second->fresh()->is_default);
+        $this->assertSame(
+            1,
+            Address::query()
+                ->where('customer_id', $customer->id)
+                ->where('is_default', true)
+                ->count()
+        );
+
+        $service->updateAddress(['is_default' => true], $first->fresh());
+
+        $this->assertTrue($first->fresh()->is_default);
+        $this->assertFalse($second->fresh()->is_default);
+        $this->assertSame(
+            1,
+            Address::query()
+                ->where('customer_id', $customer->id)
+                ->where('is_default', true)
+                ->count()
+        );
+    }
+
     public function test_order_creation_rejects_an_address_owned_by_another_customer(): void
     {
         $customer = $this->makeCustomer('order-create-owner');
