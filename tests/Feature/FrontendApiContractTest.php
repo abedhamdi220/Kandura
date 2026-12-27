@@ -40,6 +40,31 @@ class FrontendApiContractTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_login_does_not_disclose_whether_a_customer_phone_is_registered(): void
+    {
+        $customer = $this->makeCustomer('login-enumeration');
+        $payload = ['password' => 'WrongPassword123!'];
+
+        $knownPhoneResponse = $this->postJson('/api/v1/auth/login', [
+            ...$payload,
+            'phone' => $customer->phone,
+        ])->assertUnprocessable();
+
+        $unknownPhoneResponse = $this->postJson('/api/v1/auth/login', [
+            ...$payload,
+            'phone' => '09000000000000000000',
+        ])->assertUnprocessable();
+
+        $this->assertSame(
+            $knownPhoneResponse->json('errors'),
+            $unknownPhoneResponse->json('errors')
+        );
+        $this->assertSame(
+            'These credentials do not match our records.',
+            $knownPhoneResponse->json('errors.0.error')
+        );
+    }
+
     public function test_public_city_endpoint_returns_cities_for_address_selectors(): void
     {
         $countryId = DB::table('countries')->insertGetId([

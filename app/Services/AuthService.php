@@ -13,6 +13,10 @@ use Illuminate\Validation\ValidationException;
 
 class AuthService
 {
+    // A bcrypt hash at the application's default cost keeps unknown-phone
+    // attempts on the same password-verification path as known customers.
+    private const DUMMY_PASSWORD_HASH = '$2y$12$yUJvUUD.umXWcO.6KmDkD.CCg12uEcJe7ETAQV7iqyWzNLuUc0MIK';
+
     public function register(array $attrs)
     {
         $attrs['password'] = Hash::make($attrs['password']);
@@ -48,7 +52,10 @@ class AuthService
     public function login($attrs)
     {
         $customer = Customer::where('phone', $attrs['phone'])->first();
-        if (! $customer || ! Hash::check($attrs['password'], $customer->password)) {
+        $passwordHash = $customer?->password ?? self::DUMMY_PASSWORD_HASH;
+        $passwordMatches = Hash::check($attrs['password'], $passwordHash);
+
+        if (!$customer || !$passwordMatches) {
             throw ValidationException::withMessages([
                 'phone' => ['These credentials do not match our records.'],
             ]);
