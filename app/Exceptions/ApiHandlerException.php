@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Throwable;
@@ -40,7 +41,9 @@ class ApiHandlerException extends Exception
             if ($e instanceof AuthenticationException) {
                 return api_error('Unauthenticated', 401);
             }
-            if ($e instanceof AuthorizationException) {
+            // Laravel normalizes AuthorizationException to AccessDeniedHttpException
+            // before rendering; both forms must preserve the API 403 contract.
+            if ($e instanceof AuthorizationException || $e instanceof AccessDeniedHttpException) {
                 return api_error('Forbidden', 403);
             }
             if ($e instanceof ThrottleRequestsException) {
