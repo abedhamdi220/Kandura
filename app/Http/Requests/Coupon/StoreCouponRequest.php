@@ -18,6 +18,7 @@ class StoreCouponRequest extends FormRequest
          return [
             'code' => ['required', 'string', 'max:64', 'unique:coupons,code'],
             'type' => ['required', new Enum(CouponType::class)],
+            'min_purchase' => ['nullable', 'numeric', 'min:0'],
             'value' => [
                 'required',
                 'numeric',

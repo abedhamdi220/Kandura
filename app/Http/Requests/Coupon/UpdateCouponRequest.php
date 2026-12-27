@@ -20,6 +20,7 @@ class UpdateCouponRequest extends FormRequest
             return [
             'code' => ['required', 'string', 'max:64', Rule::unique('coupons')->ignore($this->coupon)],
             'type' => ['required', new Enum(CouponType::class)],
+            'min_purchase' => ['sometimes', 'nullable', 'numeric', 'min:0'],
             'value' => [
                 'required',
                 'numeric',
