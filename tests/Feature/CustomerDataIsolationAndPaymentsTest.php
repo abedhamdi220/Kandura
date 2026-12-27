@@ -285,8 +285,9 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
             ],
         ]);
 
-        $this->assertSame(360.0, (float) $updatedOrder->grand_total);
-        $this->assertSame(360.0, (float) $invoice->fresh()->total_amount);
+        $this->assertSame(52.5, (float) $updatedOrder->tax);
+        $this->assertSame(412.5, (float) $updatedOrder->grand_total);
+        $this->assertSame(412.5, (float) $invoice->fresh()->total_amount);
         $this->assertSame(PaymentStatus::UNPAID->value, $invoice->fresh()->status);
     }
 
@@ -998,14 +999,60 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
         $this->assertSame(112.5, (float) $item->unit_price);
         $this->assertSame(225.0, (float) $item->subtotal);
         $this->assertSame(225.0, (float) $order->designs_total);
-        $this->assertSame(
-            225.0 + (float) config('shop.shipping_cost'),
-            (float) $order->grand_total
-        );
+        $this->assertSame(20.0, (float) $order->shipping_cost);
+        $this->assertSame(0.0, (float) $order->discount_amount);
+        $this->assertSame(33.75, (float) $order->tax);
+        $this->assertSame(278.75, (float) $order->grand_total);
         $this->assertSame(
             [$option->id],
             $item->selectedOptions()->pluck('design_options.id')->all()
         );
+    }
+
+
+    public function test_order_tax_is_calculated_on_products_after_coupon_discount_and_excludes_shipping(): void
+    {
+        $buyer = $this->makeCustomer('order-tax-after-discount-buyer');
+        $seller = $this->makeCustomer('order-tax-after-discount-seller');
+        $address = $this->makeAddress($buyer);
+        $design = $this->makeDesign($seller, true, true);
+
+        $coupon = Coupon::create([
+            'code' => 'TAX' . Str::upper(Str::random(8)),
+            'type' => CouponType::PERCENTAGE,
+            'value' => 10,
+            'limit' => 10,
+            'quantity' => 0,
+            'max_usage_per_user' => 1,
+            'min_purchase' => 0,
+            'expires_at' => now()->addDays(2),
+            'is_enabled' => true,
+        ]);
+
+        $result = app(OrderService::class)->handleOrderCreation([
+            'address_id' => $address->id,
+            'payment_method' => PaymentMethod::CASH->value,
+            'coupon_code' => $coupon->code,
+            'items' => [[
+                'design_id' => $design->id,
+                'quantity' => 1,
+                'options' => [],
+            ]],
+        ], $buyer);
+
+        $order = $result['order']->fresh();
+
+        $this->assertSame(125.0, (float) $order->designs_total);
+        $this->assertSame(12.5, (float) $order->discount_amount);
+        $this->assertSame(112.5, (float) $order->designs_total - (float) $order->discount_amount);
+        $this->assertSame(16.88, (float) $order->tax);
+        $this->assertSame(20.0, (float) $order->shipping_cost);
+        $this->assertSame(149.38, (float) $order->grand_total);
+        $this->assertDatabaseHas('coupon_usages', [
+            'coupon_id' => $coupon->id,
+            'order_id' => $order->id,
+            'discount_amount' => 12.5,
+        ]);
     }
 
     public function test_wallet_rejects_non_positive_and_sub_cent_amounts_without_mutation(): void
