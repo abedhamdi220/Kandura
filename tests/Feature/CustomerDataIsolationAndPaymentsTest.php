@@ -9,6 +9,8 @@ use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Enums\WalletTransactionType;
 use App\Events\ReviewCreated;
+use App\Events\OrderCreated;
+use App\Listeners\Customer\CreateInvoice;
 use App\Models\Address;
 use App\Models\Coupon;
 use App\Models\CouponUsage;
@@ -200,6 +202,30 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
 
         $this->assertSame(12.5, $data['price_adjustment']);
         $this->assertArrayNotHasKey('quantity', $data);
+    }
+
+    public function test_invoice_created_after_wallet_payment_uses_latest_order_payment_state(): void
+    {
+        $customer = $this->makeCustomer('invoice-after-wallet-payment');
+        $this->grantCustomerPermissions($customer, ['invoices.view_own']);
+
+        $order = $this->makeOrder($customer, PaymentMethod::WALLET, 110.00);
+        $this->makeWallet($customer, 200);
+
+        app(WalletPaymentStrategy::class)->pay($order, $customer);
+
+        // Simulate the after-commit listener running after the wallet strategy
+        // has paid the order. It must reload the saved order, not trust the event model.
+        app(CreateInvoice::class)->handle(new OrderCreated($order));
+
+        $invoice = Invoice::where('order_id', $order->id)->firstOrFail();
+
+        $this->assertSame(PaymentStatus::PAID->value, $invoice->status);
+        $this->assertSame(110.0, (float) $invoice->total_amount);
+
+        // A replay must update the same invoice rather than create a duplicate.
+        app(CreateInvoice::class)->handle(new OrderCreated($order));
+        $this->assertSame(1, Invoice::where('order_id', $order->id)->count());
     }
 
     public function test_customer_cannot_create_duplicate_reviews_for_the_same_public_design(): void
@@ -827,6 +853,14 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
         $customer = $this->makeCustomer('wallet-owner');
         $wallet = $this->makeWallet($customer, 200);
         $order = $this->makeOrder($customer, PaymentMethod::WALLET, 110.00);
+        $invoice = Invoice::create([
+            'order_id' => $order->id,
+            'customer_id' => $customer->id,
+            'invoice_number' => 'INV-WALLET-' . Str::upper(Str::random(8)),
+            'total_amount' => $order->grand_total,
+            'status' => PaymentStatus::UNPAID,
+            'issued_at' => now(),
+        ]);
 
         $this->assertSame(200.0, (float) $wallet->fresh()->balance);
         $this->assertSame(1, Wallet::where('customer_id', $customer->id)->count());
@@ -846,6 +880,7 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
 
         $this->assertSame(90.0, (float) $wallet->fresh()->balance);
         $this->assertSame(PaymentStatus::PAID, $order->fresh()->payment_status);
+        $this->assertSame(PaymentStatus::PAID->value, $invoice->fresh()->status);
         $this->assertDatabaseHas('wallet_transactions', [
             'wallet_id' => $wallet->id,
             'type' => WalletTransactionType::PAYMENT->value,
@@ -893,6 +928,14 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
     {
         $customer = $this->makeCustomer('stripe-owner');
         $order = $this->makeOrder($customer, PaymentMethod::CARD, 110.00);
+        $invoice = Invoice::create([
+            'order_id' => $order->id,
+            'customer_id' => $customer->id,
+            'invoice_number' => 'INV-STRIPE-' . Str::upper(Str::random(8)),
+            'total_amount' => $order->grand_total,
+            'status' => PaymentStatus::UNPAID,
+            'issued_at' => now(),
+        ]);
         $sessionId = 'cs_test_' . Str::random(20);
 
         $order->update(['session_id' => $sessionId]);
@@ -917,6 +960,7 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
         $replayed = $service->confirmPaidSession($session);
 
         $this->assertSame(PaymentStatus::PAID, $confirmed->payment_status);
+        $this->assertSame(PaymentStatus::PAID->value, $invoice->fresh()->status);
         $this->assertSame(OrderStatus::PROCESSING, $confirmed->status);
         $this->assertSame(PaymentStatus::PAID, $replayed->payment_status);
         $this->assertSame(1, Order::whereKey($order->id)->where('payment_status', PaymentStatus::PAID->value)->count());

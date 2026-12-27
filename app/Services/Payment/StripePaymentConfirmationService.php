@@ -6,6 +6,7 @@ use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Models\Order;
+use App\Models\Invoice;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
@@ -183,6 +184,15 @@ class StripePaymentConfirmationService
                 'status' => OrderStatus::PROCESSING,
                 'transaction_id' => $paymentIntentId,
             ]);
+
+            // The invoice is part of the same financial record and must not
+            // remain "unpaid" after a verified Stripe payment.
+            Invoice::query()
+                ->where('order_id', $order->id)
+                ->update([
+                    'status' => PaymentStatus::PAID->value,
+                    'total_amount' => $order->grand_total,
+                ]);
 
             return $order->fresh();
         }, 3);

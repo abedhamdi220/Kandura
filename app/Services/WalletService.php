@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Wallet;
 use App\Models\Customer;
 use App\Models\Order;
+use App\Models\Invoice;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
@@ -168,6 +169,16 @@ class WalletService
                 'payment_status' => PaymentStatus::PAID,
                 'status' => OrderStatus::PROCESSING,
             ]);
+
+            // Keep the customer's invoice in sync with the payment state.
+            // The invoice may not exist yet if OrderCreated is still waiting
+            // for the outer order transaction to commit.
+            Invoice::query()
+                ->where('order_id', $lockedOrder->id)
+                ->update([
+                    'status' => PaymentStatus::PAID->value,
+                    'total_amount' => $lockedOrder->grand_total,
+                ]);
 
             return true;
         }, 3);

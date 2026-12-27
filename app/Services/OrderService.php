@@ -109,6 +109,11 @@ class OrderService
             $paymentStrategy = $this->paymentFactory->make($paymentMethodEnum);
             $paymentResult = $paymentStrategy->pay($order, $customer);
 
+            // A payment strategy (wallet) may update the persisted order using
+            // a separately locked model. Dispatch the event with the committed
+            // transaction state, not the stale pre-payment instance.
+            $order = $order->fresh();
+
             event(new OrderCreated($order));
 
             return [
