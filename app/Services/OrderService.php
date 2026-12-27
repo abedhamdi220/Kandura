@@ -193,23 +193,24 @@ class OrderService
                 ->lockForUpdate()
                 ->findOrFail($order->id);
 
-            if ($status === OrderStatus::CANCELLED) {
-                if ($lockedOrder->payment_status === PaymentStatus::PAID) {
-                    throw ValidationException::withMessages([
-                        'status' => [__('A paid order cannot be cancelled here. Retain its order and payment history.')],
-                    ]);
-                }
+            if (
+                $status === OrderStatus::CANCELLED
+                && $lockedOrder->payment_status === PaymentStatus::PAID
+            ) {
+                throw ValidationException::withMessages([
+                    'status' => [__('A paid order cannot be cancelled here. Retain its order and payment history.')],
+                ]);
+            }
 
-                if (
-                    $lockedOrder->payment_method === PaymentMethod::CARD
-                    && $lockedOrder->payment_status === PaymentStatus::UNPAID
-                    && filled($lockedOrder->session_id)
-                    && !in_array($status, [OrderStatus::PENDING, OrderStatus::CONFIRMED], true)
-                ) {
-                    throw ValidationException::withMessages([
-                        'status' => [__('This order has a Stripe Checkout session. Keep it pending or confirmed until the payment is resolved.')],
-                    ]);
-                }
+            if (
+                $lockedOrder->payment_method === PaymentMethod::CARD
+                && $lockedOrder->payment_status === PaymentStatus::UNPAID
+                && filled($lockedOrder->session_id)
+                && !in_array($status, [OrderStatus::PENDING, OrderStatus::CONFIRMED], true)
+            ) {
+                throw ValidationException::withMessages([
+                    'status' => [__('This order has a Stripe Checkout session. Keep it pending or confirmed until the payment is resolved.')],
+                ]);
             }
 
             $lockedOrder->status = $status;
