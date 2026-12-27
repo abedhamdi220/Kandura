@@ -84,9 +84,9 @@ class Design extends Model
 
                 $q->where("name->{$locale}", 'like', '%' . $filters['search'] . '%')
                     ->orWhere("description->{$locale}", 'like', '%' . $filters['search'] . '%')
-                    ->orWhereHas('customer', function ($c) use ($filters) {
-                        $c->where('name', 'like', '%' . $filters['search'] . '%')
-                            ->orWhere('phone', 'like', '%' . $filters['search'] . '%');
+                    ->orWhereHas('customer.profile', function ($profileQuery) use ($filters, $locale) {
+                        $profileQuery->where("name->{$locale}", 'like', '%' . $filters['search'] . '%')
+                            ->orWhere('name', 'like', '%' . $filters['search'] . '%');
                     });
             });
         }
