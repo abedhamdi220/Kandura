@@ -69,29 +69,159 @@ jobs:
 
   frontend-build:
     runs-on: ubuntu-latest
-
-    defaults:
-      run:
-        working-directory: frontend
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "20"
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
+
+      - name: Validate and extract the approved frontend archive
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [[ "${GITHUB_REF_NAME}" != "fix/security-data-isolation-payments" ]]; then
+            echo "Frontend import is restricted to fix/security-data-isolation-payments; skipping."
+            exit 0
+          fi
+
+          archive="frontend/Kandura-frontend-fixed-v2.zip"
+          test -f "$archive"
+          unzip -tq "$archive"
+
+          stage="$(mktemp -d)"
+          trap 'rm -rf "$stage"' EXIT
+
+          python3 - "$archive" "$stage" <<'PY'
+          import json
+          import pathlib
+          import stat
+          import sys
+          import zipfile
+
+          archive_path, stage_path = sys.argv[1:3]
+          required = {
+              "package.json",
+              "package-lock.json",
+              "craco.config.js",
+              "src/App.jsx",
+              "src/index.jsx",
+              "src/api/apiClient.js",
+              "src/utils/cartStorage.js",
+              "src/utils/cartStorage.test.js",
+              ".env.example",
+          }
+
+          with zipfile.ZipFile(archive_path) as bundle:
+              bad_member = bundle.testzip()
+              if bad_member:
+                  raise SystemExit(f"Corrupt ZIP member: {bad_member}")
+
+              names = {info.filename.rstrip("/") for info in bundle.infolist() if info.filename.rstrip("/")}
+              missing = required - names
+              if missing:
+                  raise SystemExit(f"Archive is missing required files: {sorted(missing)}")
+
+              for info in bundle.infolist():
+                  name = info.filename
+                  path = pathlib.PurePosixPath(name)
+                  if path.is_absolute() or ".." in path.parts or "\\" in name:
+                      raise SystemExit(f"Unsafe archive path: {name}")
+                  mode = (info.external_attr >> 16) & 0xFFFF
+                  if stat.S_ISLNK(mode):
+                      raise SystemExit(f"Symbolic links are not allowed in the frontend archive: {name}")
+                  base = path.name
+                  if base.startswith(".env") and name != ".env.example":
+                      raise SystemExit(f"Unexpected environment file in archive: {name}")
+
+              package = json.loads(bundle.read("package.json"))
+              lock = json.loads(bundle.read("package-lock.json"))
+              lock_root = lock.get("packages", {}).get("", {})
+              for dependency_group in ("dependencies", "devDependencies"):
+                  if package.get(dependency_group, {}) != lock_root.get(dependency_group, {}):
+                      raise SystemExit(f"package-lock.json does not match package.json ({dependency_group})")
+
+              scripts = package.get("scripts", {})
+              if not scripts.get("test") or not scripts.get("build"):
+                  raise SystemExit("Frontend package.json must define test and build scripts")
+
+              bundle.extractall(stage_path)
+
+          print("Archive integrity, paths, required files and package lock consistency verified.")
+          PY
+
+          test -f frontend/wrangler.jsonc
+          cp frontend/wrangler.jsonc "$RUNNER_TEMP/kandura-wrangler.jsonc"
+
+          rm -rf frontend
+          mkdir -p frontend
+          cp -a "$stage"/. frontend/
+          cp "$RUNNER_TEMP/kandura-wrangler.jsonc" frontend/wrangler.jsonc
+          rm -f frontend/Kandura-frontend-fixed-v2.zip
+
+          find frontend -type f -name '.env*' ! -name '.env.example' -print -delete
+          test -f frontend/wrangler.jsonc
+          test -f frontend/src/utils/cartStorage.test.js
+
+          if find frontend -type f \( -name '.env' -o -name '.env.*' \) ! -name '.env.example' | grep -q .; then
+            echo "Unexpected environment file remains in frontend."
+            exit 1
+          fi
+
+          echo "Frontend extracted. Existing Cloudflare Wrangler config preserved."
 
       - name: Install frontend dependencies
+        working-directory: frontend
         run: npm ci --legacy-peer-deps
 
+      - name: Run frontend tests
+        working-directory: frontend
+        env:
+          CI: "true"
+        run: npm test -- --watchAll=false --runInBand
+
       - name: Build customer frontend
-        run: npm run build
+        working-directory: frontend
         env:
           NODE_OPTIONS: --openssl-legacy-provider
+        run: npm run build
+
+      - name: Commit verified frontend replacement
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          if [[ "${GITHUB_REF_NAME}" != "fix/security-data-isolation-payments" ]]; then
+            echo "Refusing to commit outside the designated fix branch."
+            exit 1
+          fi
+
+          git add -A -- frontend
+          if git diff --cached --quiet; then
+            echo "No frontend changes to commit."
+            exit 0
+          fi
+
+          if git diff --cached --name-only | grep -E '(^|/)\.env($|\.)' | grep -vE '(^|/)\.env\.example$'; then
+            echo "Refusing to commit environment files."
+            exit 1
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff --cached --stat
+          git commit -m "replace customer frontend with verified V2 archive"
+          git push origin "HEAD:refs/heads/fix/security-data-isolation-payments"
 
   laravel-assets-build:
     runs-on: ubuntu-latest
