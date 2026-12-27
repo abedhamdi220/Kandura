@@ -105,9 +105,14 @@ class StripePaymentConfirmationService
                 return $order;
             }
 
+            $eligibleStatuses = [
+                OrderStatus::PENDING,
+                OrderStatus::CONFIRMED,
+            ];
+
             if (
                 $order->payment_status !== PaymentStatus::UNPAID
-                || $order->status !== OrderStatus::PENDING
+                || !in_array($order->status, $eligibleStatuses, true)
             ) {
                 throw new RuntimeException('Order is not eligible for Stripe payment confirmation.');
             }
