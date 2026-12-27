@@ -1,0 +1,448 @@
+name: Laravel tests
+
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: kandura_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: kandura_test
+      DB_USERNAME: root
+      DB_PASSWORD: root
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: array
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: mbstring, bcmath, curl, gd, zip, intl, pdo_mysql
+          coverage: none
+
+      - name: Install Composer dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Prepare Laravel environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate --force
+
+      - name: Generate Passport test keys
+        run: php artisan passport:keys --force
+
+      - name: Run Laravel tests
+        run: php artisan test
+
+  frontend-build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.x"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Validate and extract the approved frontend archive
+        if: ${{ github.event_name == 'push' && github.ref_name == 'fix/security-data-isolation-payments' && hashFiles('frontend/Kandura-frontend-fixed-v2.zip') != '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [[ "${GITHUB_REF_NAME}" != "fix/security-data-isolation-payments" ]]; then
+            echo "Frontend import is restricted to fix/security-data-isolation-payments; skipping."
+            exit 0
+          fi
+
+          archive="frontend/Kandura-frontend-fixed-v2.zip"
+          test -f "$archive"
+          unzip -tq "$archive"
+
+          stage="$(mktemp -d)"
+          trap 'rm -rf "$stage"' EXIT
+
+          python3 - "$archive" "$stage" <<'PY'
+          import json
+          import pathlib
+          import stat
+          import sys
+          import zipfile
+
+          archive_path, stage_path = sys.argv[1:3]
+          required = {
+              "package.json",
+              "package-lock.json",
+              "craco.config.js",
+              "src/App.jsx",
+              "src/index.jsx",
+              "src/api/apiClient.js",
+              "src/utils/cartStorage.js",
+              "src/utils/cartStorage.test.js",
+              ".env.example",
+          }
+
+          with zipfile.ZipFile(archive_path) as bundle:
+              bad_member = bundle.testzip()
+              if bad_member:
+                  raise SystemExit(f"Corrupt ZIP member: {bad_member}")
+
+              names = {info.filename.rstrip("/") for info in bundle.infolist() if info.filename.rstrip("/")}
+              missing = required - names
+              if missing:
+                  raise SystemExit(f"Archive is missing required files: {sorted(missing)}")
+
+              for info in bundle.infolist():
+                  name = info.filename
+                  path = pathlib.PurePosixPath(name)
+                  if path.is_absolute() or ".." in path.parts or "\\" in name:
+                      raise SystemExit(f"Unsafe archive path: {name}")
+                  mode = (info.external_attr >> 16) & 0xFFFF
+                  if stat.S_ISLNK(mode):
+                      raise SystemExit(f"Symbolic links are not allowed in the frontend archive: {name}")
+                  base = path.name
+                  if base.startswith(".env") and name != ".env.example":
+                      raise SystemExit(f"Unexpected environment file in archive: {name}")
+
+              package = json.loads(bundle.read("package.json"))
+              lock = json.loads(bundle.read("package-lock.json"))
+              lock_root = lock.get("packages", {}).get("", {})
+              for dependency_group in ("dependencies", "devDependencies"):
+                  if package.get(dependency_group, {}) != lock_root.get(dependency_group, {}):
+                      raise SystemExit(f"package-lock.json does not match package.json ({dependency_group})")
+
+              scripts = package.get("scripts", {})
+              if not scripts.get("test") or not scripts.get("build"):
+                  raise SystemExit("Frontend package.json must define test and build scripts")
+
+              bundle.extractall(stage_path)
+
+          print("Archive integrity, paths, required files and package lock consistency verified.")
+          PY
+
+          test -f frontend/wrangler.jsonc
+          cp frontend/wrangler.jsonc "$RUNNER_TEMP/kandura-wrangler.jsonc"
+
+          rm -rf frontend
+          mkdir -p frontend
+          cp -a "$stage"/. frontend/
+          cp "$RUNNER_TEMP/kandura-wrangler.jsonc" frontend/wrangler.jsonc
+          rm -f frontend/Kandura-frontend-fixed-v2.zip
+
+          find frontend -type f -name '.env*' ! -name '.env.example' -print -delete
+          test -f frontend/wrangler.jsonc
+          test -f frontend/src/utils/cartStorage.test.js
+
+          if find frontend -type f \( -name '.env' -o -name '.env.*' \) ! -name '.env.example' | grep -q .; then
+            echo "Unexpected environment file remains in frontend."
+            exit 1
+          fi
+
+          echo "Frontend extracted. Existing Cloudflare Wrangler config preserved."
+
+      - name: Migrate customer frontend from Create React App to Vite
+        working-directory: frontend
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          import path from "node:path";
+
+          const readJson = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
+          const writeJson = (file, data) => fs.writeFileSync(file, `${JSON.stringify(data, null, 2)}\\n`);
+          const packagePath = "package.json";
+          const pkg = readJson(packagePath);
+          const isCreateReactApp = Boolean(
+            pkg.dependencies?.["react-scripts"] || pkg.devDependencies?.["@craco/craco"]
+          );
+
+          if (!isCreateReactApp) {
+            console.log("Frontend is already migrated; no source migration needed.");
+            process.exit(0);
+          }
+
+          delete pkg.dependencies["react-scripts"];
+          delete pkg.dependencies["cra-template"];
+          delete pkg.devDependencies["@craco/craco"];
+          delete pkg.devDependencies["@babel/plugin-proposal-private-property-in-object"];
+          delete pkg.devDependencies["@eslint/js"];
+          delete pkg.devDependencies["eslint"];
+          delete pkg.devDependencies["eslint-plugin-import"];
+          delete pkg.devDependencies["eslint-plugin-jsx-a11y"];
+          delete pkg.devDependencies["eslint-plugin-react"];
+          delete pkg.devDependencies["globals"];
+          delete pkg.browserslist;
+          delete pkg.packageManager;
+
+          pkg.scripts = {
+            start: "vite --host 0.0.0.0",
+            dev: "vite --host 0.0.0.0",
+            build: "vite build",
+            test: "vitest run",
+            "test:watch": "vitest",
+          };
+          pkg.engines = { ...(pkg.engines || {}), node: ">=22.12.0" };
+          pkg.devDependencies = {
+            ...(pkg.devDependencies || {}),
+            "@vitejs/plugin-react": "6.4.0",
+            vite: "8.4.6",
+            vitest: "5.1.2",
+            jsdom: "31.3.0",
+          };
+          writeJson(packagePath, pkg);
+
+          const publicIndex = path.join("public", "index.html");
+          const rootIndex = "index.html";
+          if (!fs.existsSync(rootIndex)) {
+            if (!fs.existsSync(publicIndex)) {
+              throw new Error("Cannot migrate: public/index.html is missing.");
+            }
+            let html = fs.readFileSync(publicIndex, "utf8");
+            if (!html.includes('id="root"')) {
+              throw new Error("Cannot migrate: React root element is missing.");
+            }
+            if (!html.includes('/src/index.jsx')) {
+              html = html.replace(
+                /<\\/body>/i,
+                '    <script type="module" src="/src/index.jsx"></script>\\n  </body>'
+              );
+            }
+            fs.writeFileSync(rootIndex, html);
+          }
+
+          if (fs.existsSync(publicIndex)) fs.rmSync(publicIndex);
+          if (fs.existsSync("public") && fs.readdirSync("public").length === 0) {
+            fs.rmdirSync("public");
+          }
+
+          fs.rmSync("craco.config.js", { force: true });
+          fs.rmSync("plugins", { recursive: true, force: true });
+
+          const envFile = ".env.example";
+          if (fs.existsSync(envFile)) {
+            let env = fs.readFileSync(envFile, "utf8");
+            env = env
+              .replace(/Create React App \\/ CRACO/g, "Vite")
+              .replace(/REACT_APP_API_URL/g, "VITE_API_URL")
+              .replace(/REACT_APP_BACKEND_URL/g, "VITE_BACKEND_URL")
+              .replace(/REACT_APP_GOOGLE_CLIENT_ID/g, "VITE_GOOGLE_CLIENT_ID");
+            fs.writeFileSync(envFile, env);
+          }
+
+          const apiClient = "src/api/apiClient.js";
+          let apiSource = fs.readFileSync(apiClient, "utf8");
+          apiSource = apiSource
+            .replace(
+              "// This project is built with Create React App / CRACO, so Vite's import.meta.env is unavailable.\\n",
+              "// Vite exposes only explicitly prefixed VITE_* variables to browser code.\\n"
+            )
+            .replace(
+              "process.env.REACT_APP_API_URL || process.env.REACT_APP_BACKEND_URL",
+              "import.meta.env.VITE_API_URL || import.meta.env.VITE_BACKEND_URL"
+            );
+          fs.writeFileSync(apiClient, apiSource);
+
+          const legacyEnv = "src/config/env.js";
+          if (fs.existsSync(legacyEnv)) {
+            let envSource = fs.readFileSync(legacyEnv, "utf8")
+              .replace(/process\\.env\\.REACT_APP_API_URL/g, "import.meta.env.VITE_API_URL")
+              .replace(/process\\.env\\.REACT_APP_BACKEND_URL/g, "import.meta.env.VITE_BACKEND_URL");
+            fs.writeFileSync(legacyEnv, envSource);
+          }
+
+          const tailwindPath = "tailwind.config.js";
+          let tailwind = fs.readFileSync(tailwindPath, "utf8");
+          tailwind = tailwind.replace('"./public/index.html"', '"./index.html"');
+          fs.writeFileSync(tailwindPath, tailwind);
+
+          console.log("Create React App and CRACO source configuration removed.");
+          NODE
+
+          cat > vite.config.mjs <<'VITE'
+          import { fileURLToPath } from "node:url";
+          import react from "@vitejs/plugin-react";
+          import { defineConfig } from "vitest/config";
+
+          export default defineConfig({
+            plugins: [react()],
+            resolve: {
+              alias: {
+                "@": fileURLToPath(new URL("./src", import.meta.url)),
+              },
+            },
+            server: {
+              host: "0.0.0.0",
+              port: 3000,
+            },
+            preview: {
+              host: "0.0.0.0",
+            },
+            build: {
+              outDir: "build",
+              emptyOutDir: true,
+            },
+            test: {
+              environment: "jsdom",
+              globals: true,
+              restoreMocks: true,
+            },
+          });
+          VITE
+
+          npm install --package-lock-only --legacy-peer-deps --ignore-scripts
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci --legacy-peer-deps
+
+      - name: Apply semver-compatible dependency security updates
+        working-directory: frontend
+        continue-on-error: true
+        run: npm audit fix --legacy-peer-deps
+
+      - name: Audit frontend dependency advisories
+        working-directory: frontend
+        continue-on-error: true
+        shell: bash
+        run: |
+          set +e
+          npm audit --json > "$RUNNER_TEMP/kandura-frontend-npm-audit.json"
+          audit_status=$?
+          set -e
+          echo "npm_audit_exit_code=$audit_status"
+
+          node - "$RUNNER_TEMP/kandura-frontend-npm-audit.json" <<'NODE'
+          const fs = require("fs");
+          const reportPath = process.argv[2];
+          let report;
+          try {
+            report = JSON.parse(fs.readFileSync(reportPath, "utf8"));
+          } catch (error) {
+            console.error("npm audit did not return valid JSON:", error.message);
+            process.exit(0);
+          }
+
+          const counts = report.metadata?.vulnerabilities;
+          if (counts) {
+            console.log("npm_audit_summary=" + JSON.stringify(counts));
+          }
+          for (const [name, item] of Object.entries(report.vulnerabilities || {})) {
+            const advisories = (item.via || [])
+              .filter((entry) => typeof entry === "object")
+              .map((entry) => entry.title || entry.name || "advisory")
+              .join("; ");
+            console.log([
+              name,
+              item.severity,
+              item.isDirect ? "direct" : "transitive",
+              "fixAvailable=" + JSON.stringify(item.fixAvailable),
+              advisories,
+            ].join(" | "));
+          }
+          if (report.error) {
+            console.error("npm audit error:", report.error.summary || report.error.code || "unknown");
+          }
+          NODE
+
+      - name: Run frontend tests
+        working-directory: frontend
+        env:
+          CI: "true"
+        run: npm test
+
+      - name: Build customer frontend
+        working-directory: frontend
+        run: npm run build
+
+      - name: Commit verified frontend replacement
+        if: ${{ github.event_name == 'push' && github.ref_name == 'fix/security-data-isolation-payments' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          if [[ "${GITHUB_REF_NAME}" != "fix/security-data-isolation-payments" ]]; then
+            echo "Refusing to commit outside the designated fix branch."
+            exit 1
+          fi
+
+          git add -A -- frontend
+          if git diff --cached --quiet; then
+            echo "No frontend changes to commit."
+            exit 0
+          fi
+
+          if find frontend -type f -name '.env*' ! -name '.env.example' -print -quit | grep -q .; then
+            echo "Unexpected environment file remains; refusing to commit."
+            exit 1
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff --cached --stat
+          git commit -m "migrate customer frontend from CRA to Vite"
+          git push origin "HEAD:refs/heads/fix/security-data-isolation-payments"
+
+  laravel-assets-build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install Laravel asset dependencies
+        run: npm ci
+
+      - name: Build Laravel assets
+        run: npm run build
