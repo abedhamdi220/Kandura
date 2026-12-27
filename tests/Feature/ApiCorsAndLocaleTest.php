@@ -143,4 +143,28 @@ class ApiCorsAndLocaleTest extends TestCase
             App::setLocale($originalLocale);
         }
     }
+    public function test_web_request_resets_the_locale_to_the_application_default_when_no_session_locale_exists(): void
+    {
+        $originalLocale = App::getLocale();
+
+        try {
+            config([
+                'app.locale' => 'ar',
+                'app.supported_locales' => ['ar', 'en'],
+            ]);
+            App::setLocale('en');
+
+            $request = Request::create('/dashboard', 'GET');
+
+            $response = (new SetLocale())->handle(
+                $request,
+                static fn () => response(App::getLocale())
+            );
+
+            $this->assertSame('ar', $response->getContent());
+        } finally {
+            App::setLocale($originalLocale);
+        }
+    }
+
 }
