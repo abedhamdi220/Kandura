@@ -50,6 +50,7 @@ class CouponService
         Customer $customer,
         float $discountableAmount
     ): float {
+        $this->ensureMinimumPurchase($coupon, $discountableAmount);
         $discountAmount = $coupon->calculateDiscount($discountableAmount);
         $coupon->increment('quantity');
 
@@ -82,7 +83,18 @@ class CouponService
 
     public function calculateOnly(Coupon $coupon, float $amount): float
     {
+        $this->ensureMinimumPurchase($coupon, $amount);
+
         return $coupon->calculateDiscount($amount);
+    }
+
+    private function ensureMinimumPurchase(Coupon $coupon, float $amount): void
+    {
+        if ((float) $coupon->min_purchase > 0 && $amount < (float) $coupon->min_purchase) {
+            throw ValidationException::withMessages([
+                'coupon_code' => __('messages.coupon_min_purchase_not_met'),
+            ]);
+        }
     }
 
     public function updateUsageDiscount(Order $order, float $discountAmount): void

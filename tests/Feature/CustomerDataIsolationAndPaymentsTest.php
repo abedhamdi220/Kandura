@@ -199,6 +199,40 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
         ]);
     }
 
+    public function test_coupon_minimum_purchase_is_enforced_on_apply_and_recalculation(): void
+    {
+        $customer = $this->makeCustomer('coupon-minimum-owner');
+        $coupon = Coupon::create([
+            'code' => 'MIN-' . Str::upper(Str::random(8)),
+            'type' => CouponType::FIXED,
+            'value' => 10,
+            'is_enabled' => true,
+            'quantity' => 0,
+            'limit' => 5,
+            'max_usage_per_user' => 1,
+            'min_purchase' => 150,
+        ]);
+        $order = $this->makeOrder($customer);
+        $service = app(CouponService::class);
+
+        try {
+            $service->apply($coupon, $order, $customer, 100);
+            $this->fail('Coupon applied below its minimum purchase amount.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('coupon_code', $exception->errors());
+        }
+
+        try {
+            $service->calculateOnly($coupon, 100);
+            $this->fail('Coupon recalculation ignored its minimum purchase amount.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('coupon_code', $exception->errors());
+        }
+
+        $this->assertSame(0, $coupon->fresh()->quantity);
+        $this->assertSame(0, CouponUsage::where('order_id', $order->id)->count());
+    }
+
     public function test_coupon_usage_records_the_actual_discount_and_reverts_once_per_usage(): void
     {
         $customer = $this->makeCustomer('coupon-owner');

@@ -54,6 +54,15 @@
                                             </div>
                                         </div>
 
+                                        <!-- Minimum Purchase -->
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="min_purchase" class="form-label">{{ __('menu.minimum_purchase') }}</label>
+                                                <input type="number" min="0" step="0.01" class="form-control" id="min_purchase" name="min_purchase" value="{{ old('min_purchase', $coupon->min_purchase ?? 0) }}">
+                                                @error('min_purchase') <div class="text-danger mt-1">{{ $message }}</div> @enderror
+                                            </div>
+                                        </div>
+
                                         <!-- Usage Limit -->
                                         <div class="col-md-6">
                                             <div class="form-group">

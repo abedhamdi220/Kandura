@@ -283,6 +283,7 @@ return [
     'coupon_code' => 'Coupon Code',
     'discount_type' => 'Discount Type',
     'discount_value' => 'Discount Value',
+    'minimum_purchase' => 'Minimum Purchase (AED)',
     'usage_limit' => 'Usage Limit',
     'limit_used' => 'Limit / Used',
     'fixed_amount' => 'Fixed Amount (AED)',
