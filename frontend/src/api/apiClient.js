@@ -1,11 +1,11 @@
 const FALLBACK_API_BASE_URL = 'http://localhost:8000/api/v1';
 
 const normalizeApiBaseUrl = (configuredUrl) => {
-  const trimmedUrl = String(configuredUrl || FALLBACK_API_BASE_URL).trim().replace(/\\/+$/, '');
+  const trimmedUrl = String(configuredUrl || FALLBACK_API_BASE_URL).trim().replace(/\/+$/, '');
 
   try {
     const parsedUrl = new URL(trimmedUrl);
-    let path = parsedUrl.pathname.replace(/\\/+$/, '');
+    let path = parsedUrl.pathname.replace(/\/+$/, '');
 
     if (path.endsWith('/api')) {
       path = `${path}/v1`;
@@ -16,7 +16,7 @@ const normalizeApiBaseUrl = (configuredUrl) => {
     parsedUrl.pathname = path;
     parsedUrl.search = '';
     parsedUrl.hash = '';
-    return parsedUrl.toString().replace(/\\/+$/, '');
+    return parsedUrl.toString().replace(/\/+$/, '');
   } catch (error) {
     return FALLBACK_API_BASE_URL;
   }
