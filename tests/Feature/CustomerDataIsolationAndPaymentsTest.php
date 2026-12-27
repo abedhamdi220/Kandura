@@ -55,11 +55,12 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
         $this->assertSame([$ownedOrder->id], $orders->getCollection()->modelKeys());
     }
 
-    public function test_customer_cannot_delete_an_order_with_an_open_card_checkout_session(): void
+    public function test_customer_cannot_delete_a_pending_unpaid_card_order(): void
     {
         $customer = $this->makeCustomer('card-order-delete-owner');
         $cashOrder = $this->makeOrder($customer, PaymentMethod::CASH);
         $cardOrder = $this->makeOrder($customer, PaymentMethod::CARD);
+        $cardOrder->update(['session_id' => 'cs_test_open_checkout_session']);
 
         $policy = new OrderPolicy();
 
