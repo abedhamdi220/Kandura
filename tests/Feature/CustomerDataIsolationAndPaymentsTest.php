@@ -9,8 +9,11 @@ use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Enums\WalletTransactionType;
 use App\Events\ReviewCreated;
+use App\Events\OrderStatusUpdated;
+use App\Events\SendInvoiceEvent;
 use App\Events\OrderCreated;
 use App\Listeners\Customer\CreateInvoice;
+use App\Listeners\Customer\SendInvoiceOnOrderCompletion;
 use App\Models\Address;
 use App\Models\Coupon;
 use App\Models\CouponUsage;
@@ -66,6 +69,34 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
         $orders = app(OrderService::class)->listForCustomer([], $owner->id);
 
         $this->assertSame([$ownedOrder->id], $orders->getCollection()->modelKeys());
+    }
+
+    public function test_invoice_notification_event_is_sent_only_for_completed_orders_with_permission(): void
+    {
+        Event::fake([SendInvoiceEvent::class]);
+
+        $customer = $this->makeCustomer('invoice-completion-notification');
+        $this->grantCustomerPermissions($customer, ['invoices.view_own']);
+
+        $listener = app(SendInvoiceOnOrderCompletion::class);
+        $pendingOrder = $this->makeOrder($customer);
+        $listener->handle(new OrderStatusUpdated($pendingOrder));
+
+        Event::assertNotDispatched(SendInvoiceEvent::class);
+
+        $completedOrder = $this->makeOrder($customer);
+        $completedOrder->update(['status' => OrderStatus::COMPLETED]);
+        $completedOrder = $completedOrder->fresh();
+
+        $this->assertSame(OrderStatus::COMPLETED, $completedOrder->status);
+
+        $listener->handle(new OrderStatusUpdated($completedOrder));
+
+        Event::assertDispatchedTimes(SendInvoiceEvent::class, 1);
+        Event::assertDispatched(
+            SendInvoiceEvent::class,
+            fn (SendInvoiceEvent $event) => $event->order->is($completedOrder)
+        );
     }
 
     public function test_order_review_is_allowed_only_after_completion_for_the_owner(): void

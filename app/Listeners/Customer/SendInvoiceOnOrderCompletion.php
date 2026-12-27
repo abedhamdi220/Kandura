@@ -18,7 +18,7 @@ class SendInvoiceOnOrderCompletion implements ShouldQueue
     {
         $order = $event->order;
 
-        if ($order->status === OrderStatus::COMPLETED->value) {
+        if ($order->status === OrderStatus::COMPLETED) {
 
             $customer = $order->customer;
 
