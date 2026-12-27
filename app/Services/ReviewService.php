@@ -76,7 +76,13 @@ class ReviewService
             'design' => Design::class,
             default => throw ValidationException::withMessages(['type' => __('messages.Invalid reviewable type.')]),
         };
-        return $modelClass::findOrFail($id);
+        // Serialize review creation for the same order/design. A second
+        // concurrent request waits here, then sees the first review in
+        // hasReviewed() before attempting another insert.
+        return $modelClass::query()
+            ->whereKey($id)
+            ->lockForUpdate()
+            ->firstOrFail();
     }
 
     protected function hasReviewed(Customer $customer, Model $reviewable)

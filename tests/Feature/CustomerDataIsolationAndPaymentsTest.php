@@ -8,6 +8,7 @@ use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Enums\WalletTransactionType;
+use App\Events\ReviewCreated;
 use App\Models\Address;
 use App\Models\Coupon;
 use App\Models\CouponUsage;
@@ -31,11 +32,13 @@ use App\Http\Resources\CustomerPublicResource;
 use App\Services\AddressService;
 use App\Services\CouponService;
 use App\Services\OrderService;
+use App\Services\ReviewService;
 use App\Services\InvoiceService;
 use App\Services\Payment\StripePaymentConfirmationService;
 use App\Services\Payment\Strategies\WalletPaymentStrategy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -178,6 +181,56 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
 
         $this->assertSame(12.5, $data['price_adjustment']);
         $this->assertArrayNotHasKey('quantity', $data);
+    }
+
+    public function test_customer_cannot_create_duplicate_reviews_for_the_same_public_design(): void
+    {
+        Event::fake([ReviewCreated::class]);
+
+        $owner = $this->makeCustomer('review-design-owner');
+        $reviewer = $this->makeCustomer('reviewer-customer');
+
+        $size = Size::create([
+            'name' => ['ar' => 'متوسط', 'en' => 'Medium'],
+            'code' => 'REVIEW-' . Str::upper(Str::random(6)),
+        ]);
+
+        $design = Design::create([
+            'customer_id' => $owner->id,
+            'size_id' => $size->id,
+            'name' => ['ar' => 'تصميم للمراجعة', 'en' => 'Reviewable Design'],
+            'description' => ['ar' => 'وصف', 'en' => 'Description'],
+            'total_price' => 100,
+            'is_active' => true,
+            'is_public' => true,
+        ]);
+
+        $service = app(ReviewService::class);
+        $payload = [
+            'type' => 'design',
+            'id' => $design->id,
+            'rating' => 5,
+            'comment' => ['ar' => 'ممتاز', 'en' => 'Excellent'],
+        ];
+
+        $service->createReview($reviewer, $payload);
+
+        try {
+            $service->createReview($reviewer, $payload);
+            $this->fail('A customer created a second review for the same design.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('message', $exception->errors());
+        }
+
+        $this->assertSame(
+            1,
+            Review::query()
+                ->where('reviewable_type', Design::class)
+                ->where('reviewable_id', $design->id)
+                ->where('customer_id', $reviewer->id)
+                ->count()
+        );
+        Event::assertDispatchedTimes(ReviewCreated::class, 1);
     }
 
     public function test_review_detail_is_visible_only_to_its_owner(): void
