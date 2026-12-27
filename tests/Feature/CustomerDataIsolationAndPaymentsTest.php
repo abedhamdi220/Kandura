@@ -66,6 +66,25 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
         $this->assertSame([$ownedOrder->id], $orders->getCollection()->modelKeys());
     }
 
+    public function test_order_review_is_allowed_only_after_completion_for_the_owner(): void
+    {
+        $owner = $this->makeCustomer('review-order-owner');
+        $otherCustomer = $this->makeCustomer('review-order-other');
+
+        $order = new Order();
+        $order->customer_id = $owner->id;
+        $order->order_number = 'REVIEW-ORDER-123';
+        $policy = new OrderPolicy();
+
+        $order->status = OrderStatus::CONFIRMED;
+        $this->assertFalse($policy->review($owner, $order, $order->order_number));
+
+        $order->status = OrderStatus::COMPLETED;
+        $this->assertTrue($policy->review($owner, $order, $order->order_number));
+        $this->assertFalse($policy->review($otherCustomer, $order, $order->order_number));
+        $this->assertFalse($policy->review($owner, $order, 'WRONG-ORDER-NUMBER'));
+    }
+
     public function test_customer_cannot_delete_a_pending_unpaid_card_order(): void
     {
         $customer = $this->makeCustomer('card-order-delete-owner');
