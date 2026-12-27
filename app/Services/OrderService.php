@@ -164,6 +164,7 @@ class OrderService
                 $coupon = Coupon::find($order->coupon_id);
                 if ($coupon) {
                     $discountAmount = $this->couponService->calculateOnly($coupon, $designsTotal);
+                    $this->couponService->updateUsageDiscount($order, $discountAmount);
                 }
             }
 

@@ -85,6 +85,12 @@ class CouponService
         return $coupon->calculateDiscount($amount);
     }
 
+    public function updateUsageDiscount(Order $order, float $discountAmount): void
+    {
+        CouponUsage::where('order_id', $order->id)
+            ->update(['discount_amount' => $discountAmount]);
+    }
+
 
     public function createCoupon(array $data)
     {

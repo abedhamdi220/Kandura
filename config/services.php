@@ -5,6 +5,11 @@ return [
     'firebase' => [
         'credentials' => env('FIREBASE_CREDENTIALS', base_path('storage/app/firebase/fcm-key.json')),
     ],
+
+    'stripe' => [
+        'secret' => env('STRIPE_SECRET'),
+        'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
+    ],
     'ultramsg' => [
         'instance_id' => env('ULTRAMSG_INSTANCE_ID'),
         'token' => env('ULTRAMSG_TOKEN'),
