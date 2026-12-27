@@ -1015,7 +1015,19 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
         $buyer = $this->makeCustomer('order-tax-after-discount-buyer');
         $seller = $this->makeCustomer('order-tax-after-discount-seller');
         $address = $this->makeAddress($buyer);
-        $design = $this->makeDesign($seller, true, true);
+        $size = Size::create([
+            'name' => ['ar' => 'مقاس الضريبة', 'en' => 'Tax Test Size'],
+            'code' => 'TAX-' . Str::upper(Str::random(6)),
+        ]);
+        $design = Design::create([
+            'customer_id' => $seller->id,
+            'size_id' => $size->id,
+            'name' => ['ar' => 'تصميم ضريبي', 'en' => 'Tax Test Design'],
+            'description' => ['ar' => 'وصف', 'en' => 'Description'],
+            'total_price' => 125,
+            'is_active' => true,
+            'is_public' => true,
+        ]);
 
         $coupon = Coupon::create([
             'code' => 'TAX' . Str::upper(Str::random(8)),
