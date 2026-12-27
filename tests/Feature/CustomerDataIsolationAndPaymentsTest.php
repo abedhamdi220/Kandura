@@ -207,9 +207,15 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
         $this->assertSame(110.0, (float) $order->fresh()->grand_total);
 
         $strategy = app(WalletPaymentStrategy::class);
-        $firstResult = $strategy->pay($order, $customer);
+
+        try {
+            $firstResult = $strategy->pay($order, $customer);
+        } catch (\Throwable $exception) {
+            $this->fail('Initial wallet payment failed: ' . $exception->getMessage());
+        }
 
         $this->assertSame(90.0, (float) $wallet->fresh()->balance);
+        $this->assertSame(PaymentStatus::PAID, $order->fresh()->payment_status);
         $this->assertDatabaseHas('wallet_transactions', [
             'wallet_id' => $wallet->id,
             'type' => WalletTransactionType::PAYMENT->value,
@@ -217,7 +223,11 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
             'reference_id' => (string) $order->id,
         ]);
 
-        $secondResult = $strategy->pay($order->fresh(), $customer);
+        try {
+            $secondResult = $strategy->pay($order->fresh(), $customer);
+        } catch (\Throwable $exception) {
+            $this->fail('Wallet retry failed: ' . $exception->getMessage());
+        }
 
         $this->assertSame('paid', $firstResult['payment_status']);
         $this->assertSame('paid', $secondResult['payment_status']);
