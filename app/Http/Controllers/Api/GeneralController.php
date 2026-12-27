@@ -25,6 +25,15 @@ class GeneralController extends Controller
         return api_success($cities);
     }
 
+
+    public function checkoutConfig(): JsonResponse
+    {
+        return api_success([
+            'shipping_cost' => (float) config('shop.shipping_cost', 0),
+            'currency' => strtoupper((string) config('shop.currency', 'AED')),
+        ]);
+    }
+
     public function sizes(): JsonResponse
     {
         $sizes = Size::query()

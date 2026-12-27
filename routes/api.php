@@ -25,6 +25,7 @@ Route::prefix('v1')->group(function () {
 
     // Public lookup and showcase endpoints
     Route::get('general/cities', [GeneralController::class, 'cities']);
+    Route::get('general/checkout-config', [GeneralController::class, 'checkoutConfig']);
     Route::get('general/sizes', [GeneralController::class, 'sizes']);
     Route::get('shop/showcase-designs', [DesignController::class, 'showcase']);
 

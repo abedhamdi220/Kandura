@@ -53,6 +53,14 @@ class FrontendApiContractTest extends TestCase
             ->assertJsonPath('data.0.country_id', $countryId);
     }
 
+    public function test_public_checkout_config_returns_server_shipping_price(): void
+    {
+        $this->getJson('/api/v1/general/checkout-config')
+            ->assertOk()
+            ->assertJsonPath('data.shipping_cost', (float) config('shop.shipping_cost'))
+            ->assertJsonPath('data.currency', strtoupper((string) config('shop.currency', 'AED')));
+    }
+
     public function test_public_size_endpoint_returns_database_size_identifiers(): void
     {
         $size = Size::create([
