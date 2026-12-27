@@ -61,5 +61,8 @@ jobs:
           cp .env.example .env
           php artisan key:generate --force
 
+      - name: Generate Passport test keys
+        run: php artisan passport:keys --force
+
       - name: Run Laravel tests
         run: php artisan test
