@@ -14,7 +14,7 @@ class AddressService
         $perPage = $perPageOverride ?? $filters['per_page'] ?? $filters['perPage'] ?? 15;
 
         return $this->buildListQuery($filters)
-            ->latest()
+            ->sort($filters['sort_by'] ?? null, $filters['sort_dir'] ?? 'desc')
             ->paginate($perPage);
     }
 
@@ -24,7 +24,7 @@ class AddressService
 
         return $this->buildListQuery($filters)
             ->where('customer_id', $customerId)
-            ->latest()
+            ->sort($filters['sort_by'] ?? null, $filters['sort_dir'] ?? 'desc')
             ->paginate($perPage);
     }
 

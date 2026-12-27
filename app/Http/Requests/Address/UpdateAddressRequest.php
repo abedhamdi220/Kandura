@@ -20,8 +20,8 @@ class UpdateAddressRequest extends FormRequest
         $rules = [
             'city_id'      => ['nullable','sometimes', 'exists:cities,id'],
             'country_id'   => ['nullable','sometimes', 'exists:countries,id'],
-            'street'       => ['nullable','sometimes', 'array'],
-            'details'      => ['nullable', 'array'],
+            'street'       => ['sometimes', 'nullable', 'array'],
+            'details'      => ['sometimes', 'nullable', 'array'],
             'house_number' => ['nullable','sometimes', 'string', 'max:50'],
             'latitude'     => ['nullable','sometimes', 'numeric'],
             'longitude'    => ['nullable','sometimes', 'numeric'],
@@ -29,8 +29,8 @@ class UpdateAddressRequest extends FormRequest
         ];
 
         foreach ($supported_locales as $locale) {
-            $rules['street.' . $locale]  = ['required', 'string', 'max:255'];
-            $rules['details.' . $locale] = ['required', 'string', 'max:1000'];
+            $rules['street.' . $locale]  = ['required_with:street', 'string', 'max:255'];
+            $rules['details.' . $locale] = ['sometimes', 'nullable', 'string', 'max:1000'];
         }
 
         return $rules;

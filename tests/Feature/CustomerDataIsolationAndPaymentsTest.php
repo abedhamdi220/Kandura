@@ -56,9 +56,10 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
         $ownedAddress = $this->makeAddress($owner);
         $this->makeAddress($other);
 
-        $addresses = app(AddressService::class)->listForCustomer([], $owner->id);
+        $addresses = app(AddressService::class)->listForCustomer(['search' => 'Test Street'], $owner->id);
 
         $this->assertSame([$ownedAddress->id], $addresses->getCollection()->modelKeys());
+        $this->assertSame('12A', $addresses->first()->house_number);
     }
 
     public function test_order_creation_rejects_an_address_owned_by_another_customer(): void
@@ -378,6 +379,7 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
             'customer_id' => $customer->id,
             'country_id' => $countryId,
             'city_id' => $cityId,
+            'house_number' => '12A',
             'street' => ['en' => 'Test Street'],
             'details' => ['en' => 'Test Details'],
             'is_default' => true,

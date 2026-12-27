@@ -19,6 +19,7 @@ class Address extends Model
         'customer_id',
         'country_id',
         'city_id',
+        'house_number',
         'street',
         'details',
         'is_default',
@@ -50,20 +51,27 @@ class Address extends Model
     public function scopeFilter(Builder $q, array $filters): Builder
     {
         $locale = app()->getLocale();
+        $search = $filters['search'] ?? $filters['q'] ?? null;
+        $cityId = $filters['city_id'] ?? $filters['city'] ?? null;
 
-        if (!empty($filters['q'])) {
-            $q->where(function ($sub) use ($filters, $locale) {
-                $sub->where("street->{$locale}", 'like', '%' . $filters['q'] . '%')
-                    ->orWhere("details->{$locale}", 'like', '%' . $filters['q'] . '%')
-                    ->orWhereHas('customer.profile', function ($u) use ($filters, $locale) {
-                        $u->where("name->{$locale}", 'like', '%' . $filters['q'] . '%')
-                          ->orWhere("name", 'like', '%' . $filters['q'] . '%');
+        if ($search !== null && $search !== '') {
+            $q->where(function ($sub) use ($search, $locale) {
+                $sub->where("street->{$locale}", 'like', '%' . $search . '%')
+                    ->orWhere("details->{$locale}", 'like', '%' . $search . '%')
+                    ->orWhere('house_number', 'like', '%' . $search . '%')
+                    ->orWhereHas('customer.profile', function ($userQuery) use ($search, $locale) {
+                        $userQuery->where("name->{$locale}", 'like', '%' . $search . '%')
+                            ->orWhere('name', 'like', '%' . $search . '%');
                     });
             });
         }
 
-        if (!empty($filters['city'])) {
-            $q->where('city_id', $filters['city']);
+        if ($cityId !== null && $cityId !== '') {
+            $q->where('city_id', $cityId);
+        }
+
+        if (!empty($filters['customer_id'])) {
+            $q->where('customer_id', $filters['customer_id']);
         }
 
         return $q;
