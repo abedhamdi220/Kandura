@@ -1,0 +1,327 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\CouponType;
+use App\Enums\OrderStatus;
+use App\Enums\PaymentMethod;
+use App\Enums\PaymentStatus;
+use App\Models\Address;
+use App\Models\Coupon;
+use App\Models\CouponUsage;
+use App\Models\Customer;
+use App\Models\Order;
+use App\Models\Review;
+use App\Models\Design;
+use App\Policies\DesignPolicy;
+use App\Policies\ReviewPolicy;
+use App\Services\AddressService;
+use App\Services\CouponService;
+use App\Services\OrderService;
+use App\Services\Payment\StripePaymentConfirmationService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use RuntimeException;
+use Tests\TestCase;
+
+class CustomerDataIsolationAndPaymentsTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_order_list_is_scoped_to_the_authenticated_customer_id(): void
+    {
+        $owner = $this->makeCustomer('order-owner');
+        $other = $this->makeCustomer('order-other');
+
+        $ownedOrder = $this->makeOrder($owner);
+        $this->makeOrder($other);
+
+        $orders = app(OrderService::class)->listForCustomer([], $owner->id);
+
+        $this->assertSame([$ownedOrder->id], $orders->getCollection()->modelKeys());
+    }
+
+    public function test_address_list_is_scoped_to_the_authenticated_customer_id(): void
+    {
+        $owner = $this->makeCustomer('address-owner');
+        $other = $this->makeCustomer('address-other');
+
+        $ownedAddress = $this->makeAddress($owner);
+        $this->makeAddress($other);
+
+        $addresses = app(AddressService::class)->listForCustomer([], $owner->id);
+
+        $this->assertSame([$ownedAddress->id], $addresses->getCollection()->modelKeys());
+    }
+
+    public function test_order_creation_rejects_an_address_owned_by_another_customer(): void
+    {
+        $customer = $this->makeCustomer('order-create-owner');
+        $otherCustomer = $this->makeCustomer('order-create-other');
+        $foreignAddress = $this->makeAddress($otherCustomer);
+
+        try {
+            app(OrderService::class)->handleOrderCreation([
+                'address_id' => $foreignAddress->id,
+                'items' => [],
+            ], $customer);
+
+            $this->fail('Order creation accepted another customer address.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('address_id', $exception->errors());
+        }
+
+        $this->assertDatabaseCount('orders', 0);
+    }
+
+    public function test_order_update_rejects_an_address_owned_by_another_customer(): void
+    {
+        $customer = $this->makeCustomer('order-update-owner');
+        $otherCustomer = $this->makeCustomer('order-update-other');
+        $order = $this->makeOrder($customer);
+        $foreignAddress = $this->makeAddress($otherCustomer);
+
+        try {
+            app(OrderService::class)->updateOrder($order, [
+                'address_id' => $foreignAddress->id,
+            ]);
+
+            $this->fail('Order update accepted another customer address.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('address_id', $exception->errors());
+        }
+
+        $this->assertNull($order->fresh()->address_id);
+    }
+
+    public function test_inactive_design_is_visible_only_to_its_owner(): void
+    {
+        $owner = new Customer();
+        $owner->id = 10;
+
+        $otherCustomer = new Customer();
+        $otherCustomer->id = 20;
+
+        $inactiveDesign = new Design(['is_active' => false]);
+        $inactiveDesign->customer_id = $owner->id;
+
+        $policy = new DesignPolicy();
+
+        $this->assertTrue($policy->view($owner, $inactiveDesign));
+        $this->assertFalse($policy->view($otherCustomer, $inactiveDesign));
+    }
+
+    public function test_review_detail_is_visible_only_to_its_owner(): void
+    {
+        $owner = new Customer();
+        $owner->id = 10;
+
+        $otherCustomer = new Customer();
+        $otherCustomer->id = 20;
+
+        $review = new Review();
+        $review->customer_id = $owner->id;
+
+        $policy = new ReviewPolicy();
+
+        $this->assertTrue($policy->view($owner, $review));
+        $this->assertFalse($policy->view($otherCustomer, $review));
+    }
+
+    public function test_customer_can_remove_a_shared_device_token_only_from_its_own_relation(): void
+    {
+        $firstCustomer = $this->makeCustomer('token-first');
+        $secondCustomer = $this->makeCustomer('token-second');
+        $token = 'test-device-token-123';
+
+        $firstCustomer->addDeviceToken($token);
+        $secondCustomer->addDeviceToken($token);
+
+        $firstCustomer->removeDeviceToken($token);
+
+        $this->assertDatabaseMissing('device_tokens', [
+            'token' => $token,
+            'tokenable_type' => Customer::class,
+            'tokenable_id' => $firstCustomer->id,
+        ]);
+
+        $this->assertDatabaseHas('device_tokens', [
+            'token' => $token,
+            'tokenable_type' => Customer::class,
+            'tokenable_id' => $secondCustomer->id,
+        ]);
+    }
+
+    public function test_coupon_usage_records_the_actual_discount_and_reverts_once_per_usage(): void
+    {
+        $customer = $this->makeCustomer('coupon-owner');
+        $coupon = Coupon::create([
+            'code' => 'TEST-' . Str::upper(Str::random(8)),
+            'type' => CouponType::FIXED,
+            'value' => 10,
+            'is_enabled' => true,
+            'quantity' => 0,
+            'limit' => 5,
+            'max_usage_per_user' => 1,
+            'min_purchase' => 0,
+        ]);
+        $order = $this->makeOrder($customer);
+
+        $service = app(CouponService::class);
+        $discount = $service->apply($coupon, $order, $customer, 100);
+
+        $this->assertSame(10.0, $discount);
+        $this->assertDatabaseHas('coupon_usages', [
+            'coupon_id' => $coupon->id,
+            'customer_id' => $customer->id,
+            'order_id' => $order->id,
+            'discount_amount' => 10.00,
+        ]);
+        $this->assertSame(1, $coupon->fresh()->quantity);
+
+        $service->revertUsage($order);
+        $service->revertUsage($order);
+
+        $this->assertSame(0, $coupon->fresh()->quantity);
+        $this->assertSame(0, CouponUsage::where('order_id', $order->id)->count());
+    }
+
+    public function test_stripe_confirmation_checks_the_order_total_and_is_idempotent(): void
+    {
+        $customer = $this->makeCustomer('stripe-owner');
+        $order = $this->makeOrder($customer, PaymentMethod::CARD, 110.00);
+        $sessionId = 'cs_test_' . Str::random(20);
+
+        $order->update(['session_id' => $sessionId]);
+
+        $session = (object) [
+            'id' => $sessionId,
+            'metadata' => (object) [
+                'order_id' => (string) $order->id,
+                'customer_id' => (string) $customer->id,
+                'type' => 'order_payment',
+            ],
+            'client_reference_id' => (string) $order->id,
+            'mode' => 'payment',
+            'payment_status' => 'paid',
+            'currency' => 'aed',
+            'amount_total' => 11000,
+            'payment_intent' => 'pi_test_' . Str::random(20),
+        ];
+
+        $service = app(StripePaymentConfirmationService::class);
+        $confirmed = $service->confirmPaidSession($session);
+        $replayed = $service->confirmPaidSession($session);
+
+        $this->assertSame(PaymentStatus::PAID, $confirmed->payment_status);
+        $this->assertSame(OrderStatus::PROCESSING, $confirmed->status);
+        $this->assertSame(PaymentStatus::PAID, $replayed->payment_status);
+        $this->assertSame(1, Order::whereKey($order->id)->where('payment_status', PaymentStatus::PAID->value)->count());
+    }
+
+    public function test_stripe_confirmation_rejects_a_mismatched_amount(): void
+    {
+        $customer = $this->makeCustomer('stripe-mismatch-owner');
+        $order = $this->makeOrder($customer, PaymentMethod::CARD, 110.00);
+        $sessionId = 'cs_test_' . Str::random(20);
+
+        $order->update(['session_id' => $sessionId]);
+
+        $session = (object) [
+            'id' => $sessionId,
+            'metadata' => (object) [
+                'order_id' => (string) $order->id,
+                'customer_id' => (string) $customer->id,
+                'type' => 'order_payment',
+            ],
+            'client_reference_id' => (string) $order->id,
+            'mode' => 'payment',
+            'payment_status' => 'paid',
+            'currency' => 'aed',
+            'amount_total' => 10999,
+            'payment_intent' => 'pi_test_' . Str::random(20),
+        ];
+
+        try {
+            app(StripePaymentConfirmationService::class)->confirmPaidSession($session);
+            $this->fail('Stripe confirmation accepted an incorrect amount.');
+        } catch (RuntimeException $exception) {
+            $this->assertSame(PaymentStatus::UNPAID, $order->fresh()->payment_status);
+        }
+    }
+
+    public function test_resource_permissions_are_assigned_per_action_and_missing_actions_are_not_registered(): void
+    {
+        $orderIndex = Route::getRoutes()->getByName('orders.index');
+        $orderShow = Route::getRoutes()->getByName('orders.show');
+
+        $this->assertNotNull($orderIndex);
+        $this->assertNotNull($orderShow);
+        $this->assertContains('permission:orders.view_own', $orderIndex->gatherMiddleware());
+        $this->assertNotContains('permission:orders.track_own', $orderIndex->gatherMiddleware());
+        $this->assertContains('permission:orders.track_own', $orderShow->gatherMiddleware());
+
+        $this->assertNull(Route::getRoutes()->getByName('admin.designs.create'));
+        $this->assertNull(Route::getRoutes()->getByName('admin.coupons.show'));
+        $this->assertNull(Route::getRoutes()->getByName('admin.admins.show'));
+    }
+
+    private function makeCustomer(string $suffix): Customer
+    {
+        return Customer::create([
+            'phone' => '09' . substr(hash('sha256', $suffix . Str::uuid()->toString()), 0, 20),
+            'password' => 'test-password',
+        ]);
+    }
+
+    private function makeOrder(
+        Customer $customer,
+        PaymentMethod $paymentMethod = PaymentMethod::CASH,
+        float $grandTotal = 110.00
+    ): Order {
+        return Order::create([
+            'customer_id' => $customer->id,
+            'order_number' => 'TEST-' . Str::upper(Str::random(12)),
+            'designs_total' => $grandTotal - 10,
+            'shipping_cost' => 10,
+            'discount_amount' => 0,
+            'grand_total' => $grandTotal,
+            'tax' => 0,
+            'payment_method' => $paymentMethod,
+            'status' => OrderStatus::PENDING,
+            'payment_status' => PaymentStatus::UNPAID,
+        ]);
+    }
+
+    private function makeAddress(Customer $customer): Address
+    {
+        $now = now();
+
+        $countryId = DB::table('countries')->insertGetId([
+            'name' => json_encode(['en' => 'Test Country'], JSON_THROW_ON_ERROR),
+            'code' => 'TC',
+            'is_default' => false,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+
+        $cityId = DB::table('cities')->insertGetId([
+            'name' => json_encode(['en' => 'Test City'], JSON_THROW_ON_ERROR),
+            'country_id' => $countryId,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+
+        return Address::create([
+            'customer_id' => $customer->id,
+            'country_id' => $countryId,
+            'city_id' => $cityId,
+            'street' => ['en' => 'Test Street'],
+            'details' => ['en' => 'Test Details'],
+            'is_default' => true,
+        ]);
+    }
+}
