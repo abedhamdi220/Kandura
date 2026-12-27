@@ -24,7 +24,9 @@ class CustomerProfileRequestCompatibilityTest extends TestCase
             'password_confirmation' => 'StrongPass123!',
         ];
 
-        $validator = Validator::make($payload, app(RegisterRequest::class)->rules());
+        // Instantiate directly: resolving a FormRequest from the container
+        // triggers Laravel's automatic request validation lifecycle.
+        $validator = Validator::make($payload, (new RegisterRequest())->rules());
 
         $this->assertFalse($validator->fails(), json_encode($validator->errors()->all()));
         $this->assertArrayNotHasKey('profile_image', $validator->validated());
@@ -42,7 +44,7 @@ class CustomerProfileRequestCompatibilityTest extends TestCase
             'password_confirmation' => 'DifferentPass123!',
         ];
 
-        $validator = Validator::make($payload, app(RegisterRequest::class)->rules());
+        $validator = Validator::make($payload, (new RegisterRequest())->rules());
 
         $this->assertTrue($validator->fails());
         $this->assertTrue($validator->errors()->has('password'));
@@ -52,7 +54,7 @@ class CustomerProfileRequestCompatibilityTest extends TestCase
     {
         $validator = Validator::make(
             ['profile_image' => null],
-            app(UpdateCustomerProfileRequest::class)->rules()
+            (new UpdateCustomerProfileRequest())->rules()
         );
 
         $this->assertFalse($validator->fails(), json_encode($validator->errors()->all()));
