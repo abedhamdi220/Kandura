@@ -10,7 +10,7 @@ class DesignService
 {
     public function __construct(protected DesignOptionService $service) {}
 
-    public function getDesigns(array $filters, ?Customer $customer = null)
+    public function getDesigns(array $filters, ?Customer $customer = null, bool $includeInactive = false)
     {
         $query = Design::with(['size', 'options', 'media', 'customer.profile', 'reviews']);
 
@@ -20,7 +20,7 @@ class DesignService
                     ->where('is_active', true)
                     ->orWhere('customer_id', $customer->id);
             });
-        } else {
+        } elseif (!$includeInactive) {
             $query->active();
         }
 
