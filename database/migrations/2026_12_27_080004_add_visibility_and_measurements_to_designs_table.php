@@ -4,7 +4,6 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use RuntimeException;
 
 return new class extends Migration
 {
@@ -23,7 +22,7 @@ return new class extends Migration
     public function down(): void
     {
         if (DB::table('designs')->whereNull('size_id')->exists()) {
-            throw new RuntimeException(
+            throw new \RuntimeException(
                 'Cannot roll back custom measurements while designs with a null size_id exist.'
             );
         }
