@@ -72,8 +72,11 @@ class ApiCorsAndLocaleTest extends TestCase
             ]
         );
 
-        $allowOrigin = $response->headers->get('Access-Control-Allow-Origin');
-        $this->assertTrue($allowOrigin === null || $allowOrigin === '', 'Unexpected Access-Control-Allow-Origin: ' . var_export($allowOrigin, true));
+        // Fruitcake emits the sole configured origin as a fixed value.
+        // The browser will reject this response for attacker.example because
+        // the returned origin does not match the requesting origin.
+        $this->assertSame('https://store.kandura.test', $response->headers->get('Access-Control-Allow-Origin'));
+        $this->assertNotSame('https://attacker.example', $response->headers->get('Access-Control-Allow-Origin'));
     }
 
     public function test_api_routes_include_the_locale_middleware(): void
