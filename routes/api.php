@@ -2,6 +2,9 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Auth\AuthController;
+use App\Http\Controllers\Api\GeneralController;
+use App\Http\Controllers\Api\Customer\CouponController;
+use App\Http\Controllers\Api\Customer\DesignOptionController;
 use App\Http\Controllers\Api\Customer\OrderController;
 use App\Http\Controllers\Api\Customer\DesignController;
 use App\Http\Controllers\Api\Customer\ReviewController;
@@ -19,6 +22,10 @@ Route::prefix('v1')->group(function () {
         Route::post('register', [AuthController::class, 'register']);
         Route::post('login',    [AuthController::class, 'login']);
     });
+
+    // Public lookup and showcase endpoints
+    Route::get('general/cities', [GeneralController::class, 'cities']);
+    Route::get('shop/showcase-designs', [DesignController::class, 'showcase']);
 
     // Public Downloads
     Route::get('public/invoices/{order}/download', [InvoiceController::class, 'downloadPublic'])
@@ -86,7 +93,17 @@ Route::prefix('v1')->middleware(['auth:customer', 'throttle:api'])->group(functi
     // Shop
     Route::prefix('shop')->group(function () {
 
+        // Public design option catalogue for the authenticated builder
+        Route::get('design-options', [DesignOptionController::class, 'index'])
+            ->middleware('permission:designs.view');
+
+        // Coupon validation (the service locks the coupon inside a transaction)
+        Route::post('coupons/validate', [CouponController::class, 'validate'])
+            ->middleware('throttle:10,1');
+
         // Designs
+        Route::post('designs/{design}/clone', [DesignController::class, 'clonePublic'])
+            ->middleware('permission:designs.create');
         Route::apiResource('designs', DesignController::class)
             ->middlewareFor(['index', 'show'], 'permission:designs.view')
             ->middlewareFor('store', 'permission:designs.create')

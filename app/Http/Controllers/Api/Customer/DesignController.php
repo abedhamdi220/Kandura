@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Customer;
 use App\Events\DesignCreated;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Design\FilterDesignRequest;
+use App\Http\Requests\Design\ClonePublicDesignRequest;
 use App\Http\Requests\Design\StoreDesignRequest;
 use App\Http\Requests\Design\UpdateDesignRequest;
 use App\Http\Resources\DesignResource;
@@ -78,6 +79,45 @@ class DesignController extends Controller
         } catch (\Throwable $e) {
             return api_exception_response($e);
         }
+    }
+
+
+    public function showcase(FilterDesignRequest $request)
+    {
+        $designs = $this->service->getShowcaseDesigns($request->validated());
+
+        return api_paginate(DesignResource::collection($designs));
+    }
+
+    public function clonePublic(ClonePublicDesignRequest $request, Design $design)
+    {
+        abort_unless($design->is_active && $design->is_public, 404);
+        $this->authorize('view', $design);
+
+        $validated = $request->validated();
+        $locales = config('app.supported_locales', ['ar', 'en']);
+        $options = $design->options()
+            ->where('design_options.is_active', true)
+            ->pluck('design_options.id')
+            ->all();
+
+        $clone = $this->service->createDesign([
+            'name' => array_fill_keys($locales, $validated['name']),
+            'description' => $design->getTranslations('description') ?: null,
+            'size_id' => $validated['size_id'],
+            'measurements' => null,
+            'total_price' => (float) $design->total_price,
+            'is_public' => false,
+            'options' => $options,
+        ], Auth::guard('customer')->id());
+
+        event(new DesignCreated($clone));
+
+        return api_success(
+            new DesignResource($clone),
+            __('messages.design_created'),
+            201
+        );
     }
 
     public function destroy(Design $design)

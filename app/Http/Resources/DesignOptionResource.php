@@ -12,8 +12,9 @@ class DesignOptionResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'type' => $this->type,
+            'type' => $this->type?->value ?? $this->type,
             'price_adjustment' => (float) ($this->price_adjustment ?? 0),
+            'image_url' => $this->image_url,
         ];
     }
 }
