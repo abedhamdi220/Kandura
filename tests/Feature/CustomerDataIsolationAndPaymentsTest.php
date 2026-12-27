@@ -6,6 +6,7 @@ use App\Enums\CouponType;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
+use App\Enums\WalletTransactionType;
 use App\Models\Address;
 use App\Models\Coupon;
 use App\Models\CouponUsage;
@@ -13,12 +14,15 @@ use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Review;
 use App\Models\Design;
+use App\Models\Wallet;
+use App\Models\WalletTransaction;
 use App\Policies\DesignPolicy;
 use App\Policies\ReviewPolicy;
 use App\Services\AddressService;
 use App\Services\CouponService;
 use App\Services\OrderService;
 use App\Services\Payment\StripePaymentConfirmationService;
+use App\Services\Payment\Strategies\WalletPaymentStrategy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -187,6 +191,52 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
 
         $this->assertSame(0, $coupon->fresh()->quantity);
         $this->assertSame(0, CouponUsage::where('order_id', $order->id)->count());
+    }
+
+    public function test_wallet_payment_is_atomic_and_idempotent(): void
+    {
+        $customer = $this->makeCustomer('wallet-owner');
+        $wallet = Wallet::create([
+            'customer_id' => $customer->id,
+            'balance' => 200,
+        ]);
+        $order = $this->makeOrder($customer, PaymentMethod::WALLET, 110.00);
+
+        $strategy = app(WalletPaymentStrategy::class);
+        $firstResult = $strategy->pay($order, $customer);
+        $secondResult = $strategy->pay($order->fresh(), $customer);
+
+        $this->assertSame('paid', $firstResult['payment_status']);
+        $this->assertSame('paid', $secondResult['payment_status']);
+        $this->assertSame(90.0, (float) $wallet->fresh()->balance);
+        $this->assertSame(PaymentStatus::PAID, $order->fresh()->payment_status);
+        $this->assertSame(
+            1,
+            WalletTransaction::where('wallet_id', $wallet->id)
+                ->where('type', WalletTransactionType::PAYMENT->value)
+                ->where('reference_id', (string) $order->id)
+                ->count()
+        );
+    }
+
+    public function test_insufficient_wallet_funds_do_not_mark_the_order_paid_or_create_a_transaction(): void
+    {
+        $customer = $this->makeCustomer('wallet-insufficient');
+        $wallet = Wallet::create([
+            'customer_id' => $customer->id,
+            'balance' => 50,
+        ]);
+        $order = $this->makeOrder($customer, PaymentMethod::WALLET, 110.00);
+
+        try {
+            app(WalletPaymentStrategy::class)->pay($order, $customer);
+            $this->fail('Wallet payment succeeded with insufficient funds.');
+        } catch (\Exception $exception) {
+            $this->assertSame(PaymentStatus::UNPAID, $order->fresh()->payment_status);
+        }
+
+        $this->assertSame(50.0, (float) $wallet->fresh()->balance);
+        $this->assertSame(0, WalletTransaction::where('wallet_id', $wallet->id)->count());
     }
 
     public function test_stripe_confirmation_checks_the_order_total_and_is_idempotent(): void
