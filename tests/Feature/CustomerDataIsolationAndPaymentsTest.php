@@ -13,6 +13,7 @@ use App\Models\Coupon;
 use App\Models\CouponUsage;
 use App\Models\Customer;
 use App\Models\Order;
+use App\Models\Invoice;
 use App\Models\Review;
 use App\Models\Size;
 use App\Models\Design;
@@ -30,6 +31,7 @@ use App\Http\Resources\CustomerPublicResource;
 use App\Services\AddressService;
 use App\Services\CouponService;
 use App\Services\OrderService;
+use App\Services\InvoiceService;
 use App\Services\Payment\StripePaymentConfirmationService;
 use App\Services\Payment\Strategies\WalletPaymentStrategy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -960,6 +962,91 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
         $this->assertNotNull($foreignAddress->fresh());
         $this->assertSame('12A', $foreignAddress->fresh()->house_number);
         $this->assertSame('99B', $ownedAddress->fresh()->house_number);
+    }
+
+    public function test_customer_invoice_download_uses_invoice_id_and_its_related_order(): void
+    {
+        $customer = $this->makeCustomer('invoice-download-owner');
+        $this->makeOrder($customer);
+        $order = $this->makeOrder($customer);
+
+        $invoice = Invoice::create([
+            'order_id' => $order->id,
+            'customer_id' => $customer->id,
+            'invoice_number' => 'INV-' . Str::upper(Str::random(10)),
+            'total_amount' => $order->grand_total,
+            'status' => PaymentStatus::PAID,
+            'issued_at' => now(),
+        ]);
+
+        // The frontend sends InvoiceResource.id; it must not be treated as Order.id.
+        $this->assertNotSame($invoice->id, $order->id);
+        $this->grantCustomerPermissions($customer, ['invoices.download_own']);
+        Passport::actingAs($customer, [], 'customer');
+
+        $pdf = new class {
+            public function download(string $filename)
+            {
+                return response('pdf-content', 200, [
+                    'Content-Type' => 'application/pdf',
+                    'X-Invoice-Filename' => $filename,
+                ]);
+            }
+        };
+
+        $service = \\Mockery::mock(InvoiceService::class)->makePartial();
+        $service->shouldReceive('generatePdf')
+            ->once()
+            ->with(\\Mockery::on(fn ($candidate) => $candidate->is($order)))
+            ->andReturn($pdf);
+        $this->app->instance(InvoiceService::class, $service);
+
+        $this->get("/api/v1/account/invoices/{$invoice->id}/download")
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf')
+            ->assertHeader('X-Invoice-Filename', "invoice-{$invoice->invoice_number}.pdf");
+    }
+
+    public function test_public_signed_invoice_download_keeps_the_order_id_contract(): void
+    {
+        $customer = $this->makeCustomer('public-invoice-download-owner');
+        $order = $this->makeOrder($customer);
+
+        Invoice::create([
+            'order_id' => $order->id,
+            'customer_id' => $customer->id,
+            'invoice_number' => 'INV-' . Str::upper(Str::random(10)),
+            'total_amount' => $order->grand_total,
+            'status' => PaymentStatus::PAID,
+            'issued_at' => now(),
+        ]);
+
+        $pdf = new class {
+            public function download(string $filename)
+            {
+                return response('pdf-content', 200, [
+                    'Content-Type' => 'application/pdf',
+                    'X-Invoice-Filename' => $filename,
+                ]);
+            }
+        };
+
+        $service = \\Mockery::mock(InvoiceService::class)->makePartial();
+        $service->shouldReceive('generatePdf')
+            ->once()
+            ->with(\\Mockery::on(fn ($candidate) => $candidate->is($order)))
+            ->andReturn($pdf);
+        $this->app->instance(InvoiceService::class, $service);
+
+        $url = \\Illuminate\\Support\\Facades\\URL::temporarySignedRoute(
+            'invoice.download.api.public',
+            now()->addMinutes(5),
+            ['order' => $order->id]
+        );
+
+        $this->get($url)
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf');
     }
 
     private function grantCustomerPermissions(Customer $customer, array $permissionNames): void

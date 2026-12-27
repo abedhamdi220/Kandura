@@ -47,18 +47,40 @@ class InvoiceController extends Controller
     }
 
 
-    public function download(Request $request, $orderId)
+    /**
+     * Authenticated customer download. The route parameter is an invoice ID,
+     * matching InvoiceResource::id and the customer dashboard contract.
+     */
+    public function download(Request $request, $invoiceId)
     {
-        $order = Order::findOrFail($orderId);
-        
-        if (!$request->hasValidSignature()) {
-            $customer = Auth::guard('customer')->user();
-            if (!$customer || $order->customer_id !== $customer->id) {
-                return response()->json(['message' => 'Unauthorized'], 403);
-            }
+        $customer = Auth::guard('customer')->user();
+        $invoice = $this->invoiceService->findInvoice($invoiceId, $customer->id);
+        $this->authorize('view', $invoice);
+
+        $order = $invoice->order;
+        if (!$order) {
+            abort(404);
         }
+
         $pdf = $this->invoiceService->generatePdf($order);
-        $filename = 'invoice-' . ($order->invoice->invoice_number ?? $order->order_number) . '.pdf';
+        $filename = 'invoice-' . ($invoice->invoice_number ?? $order->order_number) . '.pdf';
+
+        return $pdf->download($filename);
+    }
+
+    /**
+     * Public bearer-link download. This route parameter intentionally remains
+     * an order ID because existing signed invoice URLs are generated from it.
+     */
+    public function downloadPublic(Request $request, $orderId)
+    {
+        if (!$request->hasValidSignature()) {
+            abort(403);
+        }
+
+        $order = Order::findOrFail($orderId);
+        $pdf = $this->invoiceService->generatePdf($order);
+        $filename = 'invoice-' . ($order->invoice?->invoice_number ?? $order->order_number) . '.pdf';
 
         return $pdf->download($filename);
     }

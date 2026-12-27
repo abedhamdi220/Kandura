@@ -21,8 +21,8 @@ Route::prefix('v1')->group(function () {
     });
 
     // Public Downloads
-    Route::get('public/invoices/{order}/download', [InvoiceController::class, 'download'])
-        ->name('invoice.download.public')
+    Route::get('public/invoices/{order}/download', [InvoiceController::class, 'downloadPublic'])
+        ->name('invoice.download.api.public')
         ->middleware(['signed', 'throttle:api']);
 });
 
