@@ -119,7 +119,9 @@ class WalletService
                 ->where('reference_id', (string) $lockedOrder->id)
                 ->exists();
 
-            if ($lockedOrder->payment_status === PaymentStatus::PAID && $existingPayment) {
+            if ($lockedOrder->payment_status === PaymentStatus::PAID) {
+                // A paid order must never be charged again, even if an old or
+                // manually-adjusted record has no matching wallet transaction.
                 return true;
             }
 

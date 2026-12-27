@@ -204,6 +204,15 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
 
         $strategy = app(WalletPaymentStrategy::class);
         $firstResult = $strategy->pay($order, $customer);
+
+        $this->assertSame(90.0, (float) $wallet->fresh()->balance);
+        $this->assertDatabaseHas('wallet_transactions', [
+            'wallet_id' => $wallet->id,
+            'type' => WalletTransactionType::PAYMENT->value,
+            'method' => PaymentMethod::WALLET->value,
+            'reference_id' => (string) $order->id,
+        ]);
+
         $secondResult = $strategy->pay($order->fresh(), $customer);
 
         $this->assertSame('paid', $firstResult['payment_status']);
