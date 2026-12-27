@@ -334,7 +334,7 @@ class OrderService
                 $requestedOptionIds = array_values(array_unique($itemData['options'] ?? []));
 
                 if ($requestedOptionIds === []) {
-                    $selectedOptions = collect();
+                    $selectedOptions = new \\Illuminate\\Database\\Eloquent\\Collection();
                 } else {
                     $selectedOptions = $optionsQuery
                         ->whereIn('design_options.id', $requestedOptionIds)

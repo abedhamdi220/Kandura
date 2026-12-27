@@ -238,8 +238,8 @@ class FrontendApiContractTest extends TestCase
 
         $designId = $response->json('data.id');
 
-        $this->assertSame(165.0, $response->json('data.total_price'));
-        $this->assertSame(150.0, $response->json('data.base_price'));
+        $this->assertSame(165.0, (float) $response->json('data.total_price'));
+        $this->assertSame(150.0, (float) $response->json('data.base_price'));
 
         $this->assertDatabaseHas('designs', [
             'id' => $designId,

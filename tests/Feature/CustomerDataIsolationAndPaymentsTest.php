@@ -687,6 +687,7 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
             'description' => ['en' => 'Pricing test'],
             'total_price' => 100,
             'is_active' => true,
+            'is_public' => true,
         ]);
 
         $option = DesignOption::create([
