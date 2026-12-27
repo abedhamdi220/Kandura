@@ -70,6 +70,10 @@ class Address extends Model
             $q->where('city_id', $cityId);
         }
 
+        if (!empty($filters['street'])) {
+            $q->where("street->{$locale}", 'like', '%' . $filters['street'] . '%');
+        }
+
         if (!empty($filters['customer_id'])) {
             $q->where('customer_id', $filters['customer_id']);
         }
