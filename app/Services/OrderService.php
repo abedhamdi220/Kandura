@@ -93,12 +93,14 @@ class OrderService
                 $discountAmount = $this->couponService->apply($coupon, $order, $customer, $designsTotal);
             }
 
-            $subTotal = round($designsTotal + $shippingCost, 2);
-            $discountAmount = round($discountAmount, 2);
-            $grandTotal = round(max(0, $subTotal - $discountAmount), 2);
+            $discountAmount = round(min(max(0, $discountAmount), $designsTotal), 2);
+            $taxableAmount = round(max(0, $designsTotal - $discountAmount), 2);
+            $taxAmount = round($taxableAmount * (float) config('shop.tax_rate', 0.15), 2);
+            $grandTotal = round($taxableAmount + $shippingCost + $taxAmount, 2);
 
             $order->update([
                 'designs_total'   => $designsTotal,
+                'tax'             => $taxAmount,
                 'grand_total'     => $grandTotal,
                 'discount_amount' => $discountAmount,
             ]);
@@ -178,11 +180,16 @@ class OrderService
             }
 
             $lockedOrder->designs_total   = round($designsTotal, 2);
-            $lockedOrder->discount_amount = round($discountAmount, 2);
-            $lockedOrder->grand_total     = round(max(
-                0,
-                ($lockedOrder->designs_total + (float) $lockedOrder->shipping_cost) - $lockedOrder->discount_amount
-            ), 2);
+            $lockedOrder->discount_amount = round(min(max(0, $discountAmount), $lockedOrder->designs_total), 2);
+            $taxableAmount = round(max(0, $lockedOrder->designs_total - $lockedOrder->discount_amount), 2);
+            $lockedOrder->tax = round(
+                $taxableAmount * (float) config('shop.tax_rate', 0.15),
+                2
+            );
+            $lockedOrder->grand_total = round(
+                $taxableAmount + (float) $lockedOrder->shipping_cost + (float) $lockedOrder->tax,
+                2
+            );
 
             // This path is restricted to unpaid orders; the guard above prevents
             // a stale request from lowering a paid order's status or total.

@@ -212,11 +212,12 @@ class FrontendApiContractTest extends TestCase
             ->assertJsonCount(1, 'data');
     }
 
-    public function test_public_checkout_config_returns_server_shipping_price(): void
+    public function test_public_checkout_config_returns_server_owned_shipping_and_tax_policy(): void
     {
         $this->getJson('/api/v1/general/checkout-config')
             ->assertOk()
-            ->assertJsonPath('data.shipping_cost', (int) config('shop.shipping_cost'))
+            ->assertJsonPath('data.shipping_cost', 20)
+            ->assertJsonPath('data.tax_rate', 0.15)
             ->assertJsonPath('data.currency', strtoupper((string) config('shop.currency', 'AED')));
     }
 
@@ -540,14 +541,16 @@ class FrontendApiContractTest extends TestCase
     public function test_checkout_config_exposes_the_server_owned_shipping_and_design_prices(): void
     {
         config([
-            'shop.shipping_cost' => 12.50,
+            'shop.shipping_cost' => 20.00,
+            'shop.tax_rate' => 0.15,
             'shop.design_base_price' => 175.25,
             'shop.currency' => 'aed',
         ]);
 
         $this->getJson('/api/v1/general/checkout-config')
             ->assertOk()
-            ->assertJsonPath('data.shipping_cost', 12.5)
+            ->assertJsonPath('data.shipping_cost', 20)
+            ->assertJsonPath('data.tax_rate', 0.15)
             ->assertJsonPath('data.design_base_price', 175.25)
             ->assertJsonPath('data.currency', 'AED');
     }
@@ -607,6 +610,11 @@ class FrontendApiContractTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.id', $invoice->id)
             ->assertJsonPath('data.items_count', 1)
+            ->assertJsonPath('data.designs_total', 100)
+            ->assertJsonPath('data.shipping_cost', 10)
+            ->assertJsonPath('data.discount_amount', 0)
+            ->assertJsonPath('data.tax', 0)
+            ->assertJsonPath('data.total_amount', 110)
             ->assertJsonPath('data.items.0.id', $item->id)
             ->assertJsonPath('data.items.0.design.id', $design->id)
             ->assertJsonPath('data.items.0.design.name', 'Invoice Design')

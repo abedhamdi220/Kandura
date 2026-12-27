@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\SetLocale;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Auth\AuthController;
 use App\Http\Controllers\Api\GeneralController;
@@ -15,6 +16,7 @@ use App\Http\Controllers\Api\Customer\ProfileController;
 use App\Http\Controllers\Api\Customer\DeviceTokenController;
 use App\Http\Controllers\Api\Customer\NotificationController;
 
+Route::middleware(SetLocale::class)->group(function () {
 Route::prefix('v1')->group(function () {
 
     // Auth Routes 
@@ -136,4 +138,5 @@ Route::prefix('v1')->middleware(['auth:customer', 'throttle:api'])->group(functi
 
     Route::delete('/fcm-token', [DeviceTokenController::class, 'destroy'])
         ->middleware('permission:notifications.manage_device_token');
+});
 });

@@ -4,6 +4,7 @@ import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { useCart } from '../../contexts/CartContext';
 import { addressService, orderService, cityService, checkoutService, couponService } from '../../services/api';
 import { useTranslation } from 'react-i18next'; // 🚀 استدعاء الترجمة
+import { calculateCheckoutTotals } from '../../utils/checkoutPricing';
 
 // --- المكون الجديد: شاشة الشهادة والختم الذهبي ---
 const OrderSuccessState = ({ deliveryDate }) => {
@@ -80,7 +81,7 @@ export const CartAndCheckout = () => {
   const [showSuccess, setShowSuccess] = useState(false);
   const [isVerifyingPayment, setIsVerifyingPayment] = useState(false);
   const [pendingPaymentOrderId, setPendingPaymentOrderId] = useState(null);
-  const [checkoutConfig, setCheckoutConfig] = useState({ shipping_cost: 10, currency: 'AED' });
+  const [checkoutConfig, setCheckoutConfig] = useState({ shipping_cost: 20, tax_rate: 0.15, currency: 'AED' });
   const appliedCouponSubtotal = useRef(null);
 
   const [feedbackMsg, setFeedbackMsg] = useState(null);
@@ -119,8 +120,14 @@ export const CartAndCheckout = () => {
     loadData();
   }, []);
 
-  const shippingCost = Number(checkoutConfig.shipping_cost ?? 10);
-  const total = Math.max(0, subtotal + shippingCost - discount);
+  const shippingCost = Number(checkoutConfig.shipping_cost ?? 20);
+  const taxRate = Number(checkoutConfig.tax_rate ?? 0.15);
+  const { taxAmount, total } = calculateCheckoutTotals({
+    subtotal,
+    discount,
+    shippingCost,
+    taxRate,
+  });
 
   useEffect(() => {
     const checkoutStatus = searchParams.get('checkout');
@@ -368,6 +375,7 @@ export const CartAndCheckout = () => {
                <div className="flex justify-between items-center"><span className="text-gray-500 font-bold">{t('cart.summary.subtotal')}</span><span className="font-bold text-kandura-brownDark text-base">{subtotal} {t('cart.common.currency')}</span></div>
                <div className="flex justify-between items-center"><span className="text-gray-500 font-bold">{t('cart.summary.shipping')}</span><span className="font-bold text-kandura-brownDark text-base">{shippingCost} {t('cart.common.currency')}</span></div>
                {discount > 0 && <div className="flex justify-between items-center text-kandura-gold bg-kandura-gold/10 p-3 rounded-xl border border-kandura-gold/20"><span className="font-bold flex items-center gap-2"><Sparkles className="w-4 h-4"/> {t('cart.summary.discountApplied')}</span><span className="font-bold text-base" dir="ltr">- {discount} {t('cart.common.currency')}</span></div>}
+               <div className="flex justify-between items-center"><span className="text-gray-500 font-bold">{t('cart.summary.tax')} ({Math.round(taxRate * 100)}%)</span><span className="font-bold text-kandura-brownDark text-base">{taxAmount.toFixed(2)} {t('cart.common.currency')}</span></div>
                <div className="flex justify-between items-end pt-5 border-t border-dashed border-gray-300 mt-4"><span className="text-xs font-bold text-gray-400 uppercase tracking-widest">{t('cart.summary.total')}</span><span className="font-serif font-bold text-4xl text-kandura-brownDark">{total} <span className="text-sm font-sans text-gray-500 font-normal">{t('cart.common.currency')}</span></span></div>
             </div>
 

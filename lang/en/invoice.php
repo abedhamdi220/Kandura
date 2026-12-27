@@ -16,7 +16,7 @@ return [
     'designs_total' => 'Designs Total',
     'shipping' => 'Shipping',
     'discount' => 'Discount',
-    'tax' => 'Tax',
+    'tax' => 'VAT (15%)',
     'grand_total' => 'Grand Total',
     'note' => 'Note',
     'thanks' => 'Thank you for your business.',

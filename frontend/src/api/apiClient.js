@@ -27,6 +27,47 @@ export const API_BASE_URL = normalizeApiBaseUrl(
   import.meta.env.VITE_API_URL || import.meta.env.VITE_BACKEND_URL
 );
 
+const isUsableToken = (token) => (
+  typeof token === 'string'
+  && token.trim() !== ''
+  && token !== 'undefined'
+  && token !== 'null'
+);
+
+// Retrieve the active token, ignoring stale stringified null/undefined values.
+export const getAuthToken = () => {
+  const sessionToken = sessionStorage.getItem('auth_token');
+
+  // Older frontend releases could leave a stale persistent token beside a
+  // newer session-only token. Prefer the tab's active session and remove
+  // the conflicting legacy token so it cannot reappear after the tab closes.
+  if (isUsableToken(sessionToken)) {
+    localStorage.removeItem('auth_token');
+    return sessionToken;
+  }
+
+  const persistentToken = localStorage.getItem('auth_token');
+  return isUsableToken(persistentToken) ? persistentToken : null;
+};
+
+// Remove credentials from both persistence stores.
+export const clearAuthToken = () => {
+  localStorage.removeItem('auth_token');
+  sessionStorage.removeItem('auth_token');
+};
+
+// A successful login must replace any previous credential in both stores.
+export const setAuthToken = (token, rememberMe = true) => {
+  clearAuthToken();
+
+  if (!isUsableToken(token)) {
+    return;
+  }
+
+  const storage = rememberMe ? localStorage : sessionStorage;
+  storage.setItem('auth_token', token.trim());
+};
+
 export const normalizeValidationErrors = (errors) => {
   if (Array.isArray(errors)) {
     return errors.reduce((normalized, item) => {
@@ -46,17 +87,6 @@ export const normalizeValidationErrors = (errors) => {
   }
 
   return {};
-};
-
-// Retrieve the token from the active persistence store.
-export const getAuthToken = () => (
-  localStorage.getItem('auth_token') || sessionStorage.getItem('auth_token')
-);
-
-// Remove expired or revoked credentials from both stores.
-export const clearAuthToken = () => {
-  localStorage.removeItem('auth_token');
-  sessionStorage.removeItem('auth_token');
 };
 
 export const apiFetch = async (endpoint, options = {}) => {
@@ -81,7 +111,10 @@ export const apiFetch = async (endpoint, options = {}) => {
     if (response.status === 401) {
       clearAuthToken();
       window.dispatchEvent(new Event('auth:unauthorized'));
-      throw new Error('انتهت صلاحية الجلسة، يرجى تسجيل الدخول مجدداً.');
+
+      const unauthorizedError = new Error('انتهت صلاحية الجلسة، يرجى تسجيل الدخول مجدداً.');
+      unauthorizedError.status = 401;
+      throw unauthorizedError;
     }
 
     const data = await response.json().catch(() => ({}));

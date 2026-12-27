@@ -22,8 +22,8 @@ return Application::configure(basePath: dirname(__DIR__))
             SetLocale::class,
         ]);
         $middleware->validateCsrfTokens(except: [
-        'stripe/webhook', 
-    ]);
+            'stripe/webhook',
+        ]);
         $middleware->alias([
             'admin' => AuthUser::class,
             'guest' => GuestUser::class,
