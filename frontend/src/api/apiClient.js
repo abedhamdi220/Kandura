@@ -36,11 +36,18 @@ const isUsableToken = (token) => (
 
 // Retrieve the active token, ignoring stale stringified null/undefined values.
 export const getAuthToken = () => {
-  const persistentToken = localStorage.getItem('auth_token');
-  if (isUsableToken(persistentToken)) return persistentToken;
-
   const sessionToken = sessionStorage.getItem('auth_token');
-  return isUsableToken(sessionToken) ? sessionToken : null;
+
+  // Older frontend releases could leave a stale persistent token beside a
+  // newer session-only token. Prefer the tab's active session and remove
+  // the conflicting legacy token so it cannot reappear after the tab closes.
+  if (isUsableToken(sessionToken)) {
+    localStorage.removeItem('auth_token');
+    return sessionToken;
+  }
+
+  const persistentToken = localStorage.getItem('auth_token');
+  return isUsableToken(persistentToken) ? persistentToken : null;
 };
 
 // Remove credentials from both persistence stores.
