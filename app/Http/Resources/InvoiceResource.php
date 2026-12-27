@@ -11,7 +11,7 @@ class InvoiceResource extends JsonResource
     public function toArray(Request $request): array
     {
         $order = $this->order;
-        $downloadUrl = URL::signedRoute('invoice.download.api.public', [
+        $downloadUrl = URL::temporarySignedRoute('invoice.download.api.public', now()->addHour(), [
             'order' => $order->id
         ]);
 

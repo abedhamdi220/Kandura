@@ -6,6 +6,7 @@ use App\Enums\CouponType;
 use App\Enums\DesignOptionType;
 use App\Enums\PaymentMethod;
 use App\Events\DesignCreated;
+use App\Http\Resources\InvoiceResource;
 use App\Models\Address;
 use App\Models\City;
 use App\Models\Coupon;
@@ -13,6 +14,7 @@ use App\Models\Country;
 use App\Models\Customer;
 use App\Models\Design;
 use App\Models\DesignOption;
+use App\Models\Invoice;
 use App\Models\Size;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -256,6 +258,48 @@ class FrontendApiContractTest extends TestCase
         $this->assertDatabaseHas('design_design_option', [
             'design_id' => $designId,
             'design_option_id' => $option->id,
+        ]);
+    }
+
+    public function test_invoice_pdf_links_are_signed_and_expire(): void
+    {
+        $customer = $this->makeCustomer('invoice-link-expiry');
+        $order = $this->makeTestOrderForInvoice($customer);
+
+        $invoice = Invoice::create([
+            'order_id' => $order->id,
+            'customer_id' => $customer->id,
+            'invoice_number' => 'INV-' . Str::upper(Str::random(10)),
+            'total_amount' => $order->grand_total,
+            'status' => 'paid',
+            'issued_at' => now(),
+        ]);
+
+        $data = (new InvoiceResource($invoice->load('order')))->resolve();
+        parse_str((string) parse_url($data['pdf_url'], PHP_URL_QUERY), $query);
+
+        $this->assertArrayHasKey('signature', $query);
+        $this->assertArrayHasKey('expires', $query);
+        $this->assertGreaterThan(now()->timestamp, (int) $query['expires']);
+        $this->assertLessThanOrEqual(
+            now()->addHour()->timestamp + 5,
+            (int) $query['expires']
+        );
+    }
+
+    private function makeTestOrderForInvoice(Customer $customer): \App\Models\Order
+    {
+        return \App\Models\Order::create([
+            'customer_id' => $customer->id,
+            'order_number' => 'INVTEST-' . Str::upper(Str::random(10)),
+            'designs_total' => 100,
+            'shipping_cost' => 10,
+            'discount_amount' => 0,
+            'grand_total' => 110,
+            'tax' => 0,
+            'payment_method' => \App\Enums\PaymentMethod::CASH,
+            'status' => \App\Enums\OrderStatus::COMPLETED,
+            'payment_status' => \App\Enums\PaymentStatus::PAID,
         ]);
     }
 

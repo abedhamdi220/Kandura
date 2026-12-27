@@ -54,7 +54,13 @@ class DesignController extends Controller
     {
         $this->authorize('view', $design);
 
-        $design->load(['size', 'options', 'customer.profile', 'media']);
+        $design->load([
+            'size',
+            'options' => fn ($query) => $query->where('design_options.is_active', true)->with('media'),
+            'customer.profile',
+            'media',
+            'reviews',
+        ]);
         return api_success(new DesignResource($design));
     }
 

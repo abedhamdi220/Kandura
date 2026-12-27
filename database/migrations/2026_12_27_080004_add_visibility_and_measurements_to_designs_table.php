@@ -17,6 +17,11 @@ return new class extends Migration
             $table->json('measurements')->nullable();
             $table->index(['is_active', 'is_public'], 'designs_public_visibility_index');
         });
+
+        // Preserve the previous visibility contract: active designs were
+        // already visible in the community catalogue before this column existed.
+        DB::table('designs')->where('is_active', true)->update(['is_public' => true]);
+
     }
 
     public function down(): void
