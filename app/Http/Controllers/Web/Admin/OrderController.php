@@ -59,13 +59,11 @@ class OrderController extends Controller
     {
         $order = Order::findOrFail($id);
 
-        $updateData = ['status' => $request->status];
-
-        if ($request->has('note')) {
-            $updateData['note'] = $request->note;
-        }
-
-        $order->update($updateData);
+        $order = $this->orderService->updateStatus(
+            $order,
+            OrderStatus::from($request->validated('status')),
+            $request->safe()->only(['note'])
+        );
 
         OrderStatusUpdated::dispatch($order);
 

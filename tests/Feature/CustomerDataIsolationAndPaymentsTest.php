@@ -313,6 +313,88 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
         ]);
     }
 
+    public function test_order_service_rejects_cancelling_a_card_order_with_a_checkout_session(): void
+    {
+        $customer = $this->makeCustomer('stripe-cancel-owner');
+        $order = $this->makeOrder($customer, PaymentMethod::CARD);
+        $order->update(['session_id' => 'cs_test_open_checkout_session']);
+
+        try {
+            app(OrderService::class)->updateStatus($order, OrderStatus::CANCELLED);
+            $this->fail('An order with a Stripe Checkout session was cancelled.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('status', $exception->errors());
+        }
+
+        $this->assertSame(OrderStatus::PENDING, $order->fresh()->status);
+        $this->assertSame('cs_test_open_checkout_session', $order->fresh()->session_id);
+    }
+
+    public function test_paid_order_cannot_be_deleted_or_cancelled_and_coupon_usage_is_preserved(): void
+    {
+        $customer = $this->makeCustomer('paid-order-protection-owner');
+        $coupon = Coupon::create([
+            'code' => 'PAID-' . Str::upper(Str::random(8)),
+            'type' => CouponType::FIXED,
+            'value' => 10,
+            'is_enabled' => true,
+            'quantity' => 0,
+            'limit' => 5,
+            'max_usage_per_user' => 1,
+            'min_purchase' => 0,
+        ]);
+        $order = $this->makeOrder($customer, PaymentMethod::CARD);
+        $order->update([
+            'session_id' => 'cs_test_paid_checkout_session',
+            'payment_status' => PaymentStatus::PAID,
+            'status' => OrderStatus::PROCESSING,
+        ]);
+        app(CouponService::class)->apply($coupon, $order, $customer, 100);
+
+        try {
+            app(OrderService::class)->deleteOrder($order);
+            $this->fail('A paid order was deleted.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('order', $exception->errors());
+        }
+
+        try {
+            app(OrderService::class)->updateStatus($order, OrderStatus::CANCELLED);
+            $this->fail('A paid order was cancelled without a refund.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('status', $exception->errors());
+        }
+
+        $this->assertDatabaseHas('orders', ['id' => $order->id]);
+        $this->assertDatabaseHas('coupon_usages', ['order_id' => $order->id, 'coupon_id' => $coupon->id]);
+        $this->assertSame(1, $coupon->fresh()->quantity);
+        $this->assertSame(PaymentStatus::PAID, $order->fresh()->payment_status);
+        $this->assertSame(OrderStatus::PROCESSING, $order->fresh()->status);
+    }
+
+    public function test_deleting_an_unpaid_cash_order_reverts_its_coupon_usage(): void
+    {
+        $customer = $this->makeCustomer('unpaid-order-delete-owner');
+        $coupon = Coupon::create([
+            'code' => 'DEL-' . Str::upper(Str::random(8)),
+            'type' => CouponType::FIXED,
+            'value' => 10,
+            'is_enabled' => true,
+            'quantity' => 0,
+            'limit' => 5,
+            'max_usage_per_user' => 1,
+            'min_purchase' => 0,
+        ]);
+        $order = $this->makeOrder($customer, PaymentMethod::CASH);
+        app(CouponService::class)->apply($coupon, $order, $customer, 100);
+
+        app(OrderService::class)->deleteOrder($order);
+
+        $this->assertSoftDeleted('orders', ['id' => $order->id]);
+        $this->assertSame(0, $coupon->fresh()->quantity);
+        $this->assertSame(0, CouponUsage::where('order_id', $order->id)->count());
+    }
+
     public function test_order_requests_reject_malformed_options_as_validation_errors(): void
     {
         $payload = [

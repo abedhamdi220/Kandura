@@ -186,12 +186,69 @@ class OrderService
         });
     }
 
-    public function deleteOrder(Order $order)
+    public function updateStatus(Order $order, OrderStatus $status, array $data = []): Order
+    {
+        return DB::transaction(function () use ($order, $status, $data) {
+            $lockedOrder = Order::query()
+                ->lockForUpdate()
+                ->findOrFail($order->id);
+
+            if ($status === OrderStatus::CANCELLED) {
+                if ($lockedOrder->payment_status === PaymentStatus::PAID) {
+                    throw ValidationException::withMessages([
+                        'status' => [__('A paid order cannot be cancelled. Use the refund process instead.')],
+                    ]);
+                }
+
+                if (
+                    $lockedOrder->payment_method === PaymentMethod::CARD
+                    && filled($lockedOrder->session_id)
+                ) {
+                    throw ValidationException::withMessages([
+                        'status' => [__('This order has a Stripe Checkout session. Resolve the payment session before cancelling it.')],
+                    ]);
+                }
+            }
+
+            $lockedOrder->status = $status;
+
+            if (array_key_exists('note', $data)) {
+                $lockedOrder->note = $data['note'];
+            }
+
+            $lockedOrder->save();
+
+            return $lockedOrder->fresh();
+        }, 3);
+    }
+
+    public function deleteOrder(Order $order): void
     {
         DB::transaction(function () use ($order) {
-            $this->couponService->revertUsage($order);
-            $order->delete();
-        });
+            // Serialize deletion with Stripe webhook confirmation, which locks
+            // the same order row before marking a payment as paid.
+            $lockedOrder = Order::query()
+                ->lockForUpdate()
+                ->findOrFail($order->id);
+
+            if ($lockedOrder->payment_status === PaymentStatus::PAID) {
+                throw ValidationException::withMessages([
+                    'order' => [__('A paid order cannot be deleted. Use the refund process and retain its financial history.')],
+                ]);
+            }
+
+            if (
+                $lockedOrder->payment_method === PaymentMethod::CARD
+                && filled($lockedOrder->session_id)
+            ) {
+                throw ValidationException::withMessages([
+                    'order' => [__('This order has a Stripe Checkout session. Resolve the payment session before deleting it.')],
+                ]);
+            }
+
+            $this->couponService->revertUsage($lockedOrder);
+            $lockedOrder->delete();
+        }, 3);
     }
 
     private function processOrderItems(Order $order, array $itemsData): float
