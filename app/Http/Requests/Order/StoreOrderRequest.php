@@ -4,7 +4,6 @@ namespace App\Http\Requests\Order;
 
 use App\Enums\PaymentMethod;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rules\Enum;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
@@ -45,8 +44,10 @@ class StoreOrderRequest extends FormRequest
                     }
 
                     $validCount = DB::table('design_design_option')
-                        ->where('design_id', $designId)
-                        ->whereIn('design_option_id', $value)
+                        ->join('design_options', 'design_options.id', '=', 'design_design_option.design_option_id')
+                        ->where('design_design_option.design_id', $designId)
+                        ->where('design_options.is_active', true)
+                        ->whereIn('design_design_option.design_option_id', $value)
                         ->count();
 
                     if ($validCount !== count(array_unique($value))) {
@@ -54,9 +55,16 @@ class StoreOrderRequest extends FormRequest
                     }
                 }
             ],
-            'items.*.options.*' => ['exists:design_options,id'],
+            'items.*.options.*' => [Rule::exists('design_options', 'id')->where('is_active', true)],
 
-            'payment_method'    => ['nullable', new Enum(PaymentMethod::class)],
+            'payment_method'    => [
+                'nullable',
+                Rule::in([
+                    PaymentMethod::CASH->value,
+                    PaymentMethod::WALLET->value,
+                    PaymentMethod::CARD->value,
+                ]),
+            ],
             'coupon_code'       => ['nullable', 'string', 'exists:coupons,code'],
         ];
     }

@@ -190,10 +190,11 @@ class OrderService
         });
     }
 
-    private function processOrderItems(Order $order, array $itemsData)
+    private function processOrderItems(Order $order, array $itemsData): float
     {
-        $totalPrice = 0;
-        $designIds = array_column($itemsData, 'design_id');
+        $totalPrice = 0.0;
+        $designIds = array_unique(array_column($itemsData, 'design_id'));
+
         $designs = Design::active()
             ->whereIn('id', $designIds)
             ->get()
@@ -203,30 +204,61 @@ class OrderService
             $design = $designs->get($itemData['design_id']);
 
             if (!$design) {
-                throw new \Exception(__("messages.Design with ID {$itemData['design_id']} not found."));
+                throw ValidationException::withMessages([
+                    'items' => [__('The selected design is not available.')],
+                ]);
             }
 
-            $unitPrice = $design->total_price;
-            $quantity = $itemData['quantity'] ?? 1;
-            $lineSubtotal = $unitPrice * $quantity;
+            $requestedOptionIds = array_values(array_unique($itemData['options'] ?? []));
+            $optionsQuery = $design->options()
+                ->where('design_options.is_active', true);
+
+            if ($requestedOptionIds !== []) {
+                $selectedOptions = $optionsQuery
+                    ->whereIn('design_options.id', $requestedOptionIds)
+                    ->get();
+
+                if ($selectedOptions->count() !== count($requestedOptionIds)) {
+                    throw ValidationException::withMessages([
+                        'items' => [__('The selected options are not available for this design.')],
+                    ]);
+                }
+            } else {
+                $selectedOptions = $optionsQuery->get();
+            }
+
+            $optionAdjustment = (float) $selectedOptions->sum('price_adjustment');
+            $unitPrice = round((float) $design->total_price + $optionAdjustment, 2);
+
+            if ($unitPrice < 0) {
+                throw ValidationException::withMessages([
+                    'items' => [__('The calculated item price cannot be negative.')],
+                ]);
+            }
+
+            $quantity = (int) ($itemData['quantity'] ?? 1);
+
+            if ($quantity < 1) {
+                throw ValidationException::withMessages([
+                    'items' => [__('Each item quantity must be at least one.')],
+                ]);
+            }
+
+            $lineSubtotal = round($unitPrice * $quantity, 2);
 
             $item = Item::create([
                 'order_id'   => $order->id,
                 'design_id'  => $design->id,
-                'size_id'    => $itemData['size_id'] ?? $design->size_id ?? null,
+                'size_id'    => $itemData['size_id'] ?? $design->size_id,
                 'quantity'   => $quantity,
                 'unit_price' => $unitPrice,
                 'subtotal'   => $lineSubtotal,
             ]);
 
-            if (isset($itemData['options']) && !empty($itemData['options'])) {
-                $item->selectedOptions()->attach($itemData['options']);
-            } else {
-                $defaultOptions = $design->options->pluck('id');
-                $item->selectedOptions()->attach($defaultOptions);
-            }
+            $item->selectedOptions()->sync($selectedOptions->modelKeys());
             $totalPrice += $lineSubtotal;
         }
-        return $totalPrice;
+
+        return round($totalPrice, 2);
     }
 }

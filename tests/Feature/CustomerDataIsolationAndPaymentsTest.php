@@ -14,6 +14,7 @@ use App\Models\CouponUsage;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Review;
+use App\Models\Size;
 use App\Models\Design;
 use App\Models\DesignOption;
 use App\Models\Profile;
@@ -230,6 +231,61 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
 
         $this->assertSame(0, $coupon->fresh()->quantity);
         $this->assertSame(0, CouponUsage::where('order_id', $order->id)->count());
+    }
+
+    public function test_order_total_includes_active_design_option_price_adjustments_per_quantity(): void
+    {
+        $buyer = $this->makeCustomer('order-pricing-buyer');
+        $seller = $this->makeCustomer('order-pricing-seller');
+        $address = $this->makeAddress($buyer);
+
+        $size = Size::create([
+            'name' => ['en' => 'Medium'],
+            'code' => 'M-' . Str::upper(Str::random(6)),
+        ]);
+
+        $design = Design::create([
+            'customer_id' => $seller->id,
+            'size_id' => $size->id,
+            'name' => ['en' => 'Pricing Test Kandura'],
+            'description' => ['en' => 'Pricing test'],
+            'total_price' => 100,
+            'is_active' => true,
+        ]);
+
+        $option = DesignOption::create([
+            'name' => ['en' => 'Premium Cuff'],
+            'type' => DesignOptionType::BUTTON,
+            'price_adjustment' => 12.50,
+            'is_active' => true,
+        ]);
+
+        $design->options()->attach($option->id);
+
+        $result = app(OrderService::class)->handleOrderCreation([
+            'address_id' => $address->id,
+            'payment_method' => PaymentMethod::CASH->value,
+            'items' => [[
+                'design_id' => $design->id,
+                'quantity' => 2,
+                'options' => [$option->id],
+            ]],
+        ], $buyer);
+
+        $order = $result['order'];
+        $item = $order->items()->firstOrFail();
+
+        $this->assertSame(112.5, (float) $item->unit_price);
+        $this->assertSame(225.0, (float) $item->subtotal);
+        $this->assertSame(225.0, (float) $order->designs_total);
+        $this->assertSame(
+            225.0 + (float) config('shop.shipping_cost'),
+            (float) $order->grand_total
+        );
+        $this->assertSame(
+            [$option->id],
+            $item->selectedOptions()->pluck('design_options.id')->all()
+        );
     }
 
     public function test_wallet_payment_is_atomic_and_idempotent(): void

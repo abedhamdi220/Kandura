@@ -2,9 +2,7 @@
 
 namespace App\Http\Requests\Order;
 
-use App\Enums\PaymentMethod;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rules\Enum;
 use Illuminate\Validation\Rule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -47,8 +45,10 @@ class UpdateOrderRequest extends FormRequest
                     }
 
                     $validCount = DB::table('design_design_option')
-                        ->where('design_id', $designId)
-                        ->whereIn('design_option_id', $value)
+                        ->join('design_options', 'design_options.id', '=', 'design_design_option.design_option_id')
+                        ->where('design_design_option.design_id', $designId)
+                        ->where('design_options.is_active', true)
+                        ->whereIn('design_design_option.design_option_id', $value)
                         ->count();
 
                     if ($validCount !== count(array_unique($value))) {
@@ -56,8 +56,7 @@ class UpdateOrderRequest extends FormRequest
                     }
                 }
             ],
-            'items.*.options.*' => ['exists:design_options,id'],
-            'payment_method'    => ['nullable', new Enum(PaymentMethod::class)],
-        ];
+            'items.*.options.*' => [Rule::exists('design_options', 'id')->where('is_active', true)],
+                    ];
     }
 }
