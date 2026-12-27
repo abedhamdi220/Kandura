@@ -9,14 +9,12 @@ use Illuminate\Validation\Rules\Password;
 
 class UpdateCustomerProfileRequest extends FormRequest
 {
-
     protected function prepareForValidation()
     {
         if ($this->input('profile_image') === 'null' || $this->input('profile_image') === 'undefined') {
             $this->merge(['profile_image' => null]);
         }
     }
-
 
     public function authorize(): bool
     {
@@ -41,7 +39,8 @@ class UpdateCustomerProfileRequest extends FormRequest
                 'min:8',
                 Rule::unique('customers', 'phone')->ignore($customerId),
             ],
-            'profile_image' => ['sometimes', 'image', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:2048'],
+            // A null value is the frontend's explicit request to remove the current avatar.
+            'profile_image' => ['sometimes', 'nullable', 'image', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:2048'],
             'country_id' => ['sometimes', 'nullable', 'exists:countries,id'],
             'name.*' => ['sometimes', 'string', 'max:255'],
         ];
