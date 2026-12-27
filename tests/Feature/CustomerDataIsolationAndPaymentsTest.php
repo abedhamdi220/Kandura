@@ -390,6 +390,11 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
         app(OrderService::class)->deleteOrder($cancelled);
 
         $this->assertSoftDeleted('orders', ['id' => $order->id]);
+
+        // Stripe may retry an already-acknowledged expiry event after admin cleanup.
+        $replayedAfterDeletion = $service->expireUnpaidSession($session);
+        $this->assertNotNull($replayedAfterDeletion->stripe_session_expired_at);
+        $this->assertTrue($replayedAfterDeletion->trashed());
     }
 
     public function test_paid_order_cannot_be_deleted_or_cancelled_and_coupon_usage_is_preserved(): void

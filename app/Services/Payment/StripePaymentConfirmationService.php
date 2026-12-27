@@ -38,7 +38,7 @@ class StripePaymentConfirmationService
         }
 
         return DB::transaction(function () use ($sessionId, $orderId, $customerId) {
-            $order = Order::query()
+            $order = Order::withTrashed()
                 ->lockForUpdate()
                 ->findOrFail($orderId);
 
