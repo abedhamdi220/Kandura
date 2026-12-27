@@ -10,8 +10,8 @@ use Symfony\Component\HttpFoundation\Response;
 class SetLocale
 {
     /**
-     * Apply the browser-selected locale to API requests and preserve the
-     * session-selected locale for traditional web requests.
+     * Resolve a supported locale for every request so long-lived workers
+     * cannot leak a previous customer's locale into the next request.
      *
      * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
      */
@@ -23,20 +23,29 @@ class SetLocale
             $supportedLocales = ['en', 'ar'];
         }
 
+        $defaultLocale = (string) config('app.locale', 'en');
+
+        if (!in_array($defaultLocale, $supportedLocales, true)) {
+            $defaultLocale = (string) reset($supportedLocales);
+        }
+
+        $locale = $defaultLocale;
+
         if ($request->is('api/*')) {
             $preferredLocale = $request->getPreferredLanguage($supportedLocales);
-            $locale = in_array($preferredLocale, $supportedLocales, true)
-                ? $preferredLocale
-                : (string) config('app.locale', 'en');
 
-            App::setLocale($locale);
+            if (in_array($preferredLocale, $supportedLocales, true)) {
+                $locale = $preferredLocale;
+            }
         } elseif ($request->hasSession()) {
             $sessionLocale = $request->session()->get('locale');
 
             if (in_array($sessionLocale, $supportedLocales, true)) {
-                App::setLocale($sessionLocale);
+                $locale = $sessionLocale;
             }
         }
+
+        App::setLocale($locale);
 
         return $next($request);
     }
