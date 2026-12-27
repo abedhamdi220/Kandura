@@ -382,6 +382,13 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
             $this->assertSame(PaymentStatus::UNPAID, $order->fresh()->payment_status);
         }
 
+        try {
+            app(OrderService::class)->updateStatus($order, OrderStatus::PROCESSING);
+            $this->fail('An expired but unpaid card order was moved to processing.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('status', $exception->errors());
+        }
+
         $cancelled = app(OrderService::class)->updateStatus($order, OrderStatus::CANCELLED);
 
         $this->assertSame(OrderStatus::CANCELLED, $cancelled->status);

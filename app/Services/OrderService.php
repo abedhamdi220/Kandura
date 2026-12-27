@@ -205,6 +205,16 @@ class OrderService
             if (
                 $lockedOrder->payment_method === PaymentMethod::CARD
                 && $lockedOrder->payment_status === PaymentStatus::UNPAID
+                && in_array($status, [OrderStatus::PROCESSING, OrderStatus::COMPLETED], true)
+            ) {
+                throw ValidationException::withMessages([
+                    'status' => [__('An unpaid card order cannot be moved to processing or completed.')],
+                ]);
+            }
+
+            if (
+                $lockedOrder->payment_method === PaymentMethod::CARD
+                && $lockedOrder->payment_status === PaymentStatus::UNPAID
                 && filled($lockedOrder->session_id)
                 && $lockedOrder->stripe_session_expired_at === null
                 && !in_array($status, [OrderStatus::PENDING, OrderStatus::CONFIRMED], true)
