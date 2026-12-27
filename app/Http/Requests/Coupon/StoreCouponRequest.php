@@ -39,7 +39,7 @@ class StoreCouponRequest extends FormRequest
     protected function prepareForValidation()
     {
         $values = [
-            'is_enabled' => $this->has('is_enabled') ? 1 : 0,
+            'is_enabled' => $this->boolean('is_enabled'),
         ];
 
         if ($this->exists('min_purchase') && $this->input('min_purchase') === null) {
