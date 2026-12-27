@@ -81,7 +81,7 @@ class ApiCorsAndLocaleTest extends TestCase
             Request::create('/api/v1/general/checkout-config', 'GET')
         );
 
-        $this->assertContains(SetLocale::class, $route->gatherMiddleware());
+        $this->assertContains(SetLocale::class, app('router')->gatherRouteMiddleware($route));
     }
 
     public function test_api_locale_is_negotiated_from_the_accept_language_header(): void
