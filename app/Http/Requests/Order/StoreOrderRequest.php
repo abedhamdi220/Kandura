@@ -26,7 +26,14 @@ class StoreOrderRequest extends FormRequest
             'items'             => ['required', 'array', 'min:1'],
             'items.*.design_id' => [
                 'required',
-                Rule::exists('designs', 'id')->where('is_active', true),
+                Rule::exists('designs', 'id')
+                    ->where('is_active', true)
+                    ->where(function ($query) {
+                        $customerId = $this->user('customer')?->getAuthIdentifier();
+
+                        $query->where('is_public', true)
+                            ->orWhere('customer_id', $customerId);
+                    }),
             ],
             'items.*.quantity'  => ['nullable', 'integer', 'min:1'],
             'items.*.size_id'   => ['nullable', 'exists:sizes,id'],

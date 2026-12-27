@@ -16,7 +16,13 @@ class DesignService
      */
     public function getDesigns(array $filters, ?Customer $customer = null, bool $includeInactive = false)
     {
-        $query = Design::with(['size', 'options.media', 'media', 'customer.profile', 'reviews'])
+        $query = Design::with([
+            'size',
+            'options' => fn ($query) => $query->where('design_options.is_active', true)->with('media'),
+            'media',
+            'customer.profile',
+            'reviews',
+        ])
             ->withAvg('reviews', 'rating');
 
         if ($customer) {
@@ -34,7 +40,13 @@ class DesignService
     {
         return Design::query()
             ->publiclyVisible()
-            ->with(['size', 'options.media', 'media', 'customer.profile', 'reviews'])
+            ->with([
+                'size',
+                'options' => fn ($query) => $query->where('design_options.is_active', true)->with('media'),
+                'media',
+                'customer.profile',
+                'reviews',
+            ])
             ->withAvg('reviews', 'rating')
             ->filter($filters)
             ->latest()

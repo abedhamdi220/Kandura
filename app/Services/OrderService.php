@@ -309,6 +309,11 @@ class OrderService
 
         $designs = Design::active()
             ->whereIn('id', $designIds)
+            ->where(function ($visibilityQuery) use ($order) {
+                $visibilityQuery
+                    ->where('is_public', true)
+                    ->orWhere('customer_id', $order->customer_id);
+            })
             ->get()
             ->keyBy('id');
 
@@ -325,17 +330,25 @@ class OrderService
             $optionsQuery = $design->options()
                 ->where('design_options.is_active', true);
 
-            if ($requestedOptionIds !== []) {
-                $selectedOptions = $optionsQuery
-                    ->whereIn('design_options.id', $requestedOptionIds)
-                    ->get();
+            if (array_key_exists('options', $itemData)) {
+                $requestedOptionIds = array_values(array_unique($itemData['options'] ?? []));
 
-                if ($selectedOptions->count() !== count($requestedOptionIds)) {
-                    throw ValidationException::withMessages([
-                        'items' => [__('The selected options are not available for this design.')],
-                    ]);
+                if ($requestedOptionIds === []) {
+                    $selectedOptions = collect();
+                } else {
+                    $selectedOptions = $optionsQuery
+                        ->whereIn('design_options.id', $requestedOptionIds)
+                        ->get();
+
+                    if ($selectedOptions->count() !== count($requestedOptionIds)) {
+                        throw ValidationException::withMessages([
+                            'items' => [__('The selected options are not available for this design.')],
+                        ]);
+                    }
                 }
             } else {
+                // Backward compatibility: old clients that omit "options"
+                // continue to receive the previous default of all active options.
                 $selectedOptions = $optionsQuery->get();
             }
 

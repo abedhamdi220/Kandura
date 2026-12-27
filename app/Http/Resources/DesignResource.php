@@ -15,16 +15,27 @@ class DesignResource extends JsonResource
             $averageRating = $this->reviews->avg('rating');
         }
 
+        // total_price remains the stored base price. Active design options
+        // are included only in the displayed price; checkout adds them once.
+        $optionAdjustment = $this->relationLoaded('options')
+            ? $this->options->where('is_active', true)->sum('price_adjustment')
+            : 0;
+
+        $displayTotalPrice = round(
+            (float) $this->total_price + (float) $optionAdjustment,
+            2
+        );
+
         return [
             'id' => $this->id,
             'name' => $this->name,
             'description' => $this->description,
-            'total_price' => (float) $this->total_price,
+            'base_price' => (float) $this->total_price,
+            'total_price' => $displayTotalPrice,
             'average_rating' => round((float) ($averageRating ?? 0), 2),
             'reviews_avg_rating' => round((float) ($averageRating ?? 0), 2),
-            // Keep the old nested price shape for existing API consumers.
             'price' => [
-                'amount' => (float) $this->total_price,
+                'amount' => $displayTotalPrice,
                 'currency' => 'AED',
             ],
             'is_active' => (bool) $this->is_active,
@@ -34,6 +45,7 @@ class DesignResource extends JsonResource
                 return $this->size?->type ?? $this->size?->name;
             }),
             'size_id' => $this->size_id,
+            'size_code' => $this->whenLoaded('size', fn () => $this->size?->code),
             'customer' => new CustomerPublicResource($this->whenLoaded('customer')),
             'options' => DesignOptionResource::collection($this->whenLoaded('options')),
             'media' => MediaResource::collection($this->whenLoaded('media')),

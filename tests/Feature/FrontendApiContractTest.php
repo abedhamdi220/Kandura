@@ -4,7 +4,9 @@ namespace Tests\Feature;
 
 use App\Enums\CouponType;
 use App\Enums\DesignOptionType;
+use App\Enums\PaymentMethod;
 use App\Events\DesignCreated;
+use App\Models\Address;
 use App\Models\City;
 use App\Models\Coupon;
 use App\Models\Country;
@@ -78,6 +80,59 @@ class FrontendApiContractTest extends TestCase
         ]);
         $response->assertJsonMissing(['id' => $inactive->id]);
         $response->assertJsonStructure(['data' => [['id', 'name', 'type', 'price_adjustment', 'image_url']]]);
+    }
+
+    public function test_customer_cannot_order_another_customers_private_design(): void
+    {
+        $designOwner = $this->makeCustomer('private-order-design-owner');
+        $customer = $this->makeCustomer('private-order-customer');
+        $privateDesign = $this->makeDesign($designOwner, true, false);
+        $address = $this->makeAddress($customer);
+
+        $this->grantPermissions($customer, ['orders.create']);
+        Passport::actingAs($customer, [], 'customer');
+
+        $this->postJson('/api/v1/shop/orders', [
+            'address_id' => $address->id,
+            'payment_method' => PaymentMethod::CASH->value,
+            'items' => [
+                ['design_id' => $privateDesign->id, 'quantity' => 1, 'options' => []],
+            ],
+        ])->assertUnprocessable();
+
+        $this->assertDatabaseCount('orders', 0);
+    }
+
+    public function test_explicit_empty_design_options_do_not_add_all_active_options_to_order(): void
+    {
+        $customer = $this->makeCustomer('empty-design-options-order');
+        $size = $this->makeSize('EMPTY');
+        $design = $this->makeDesign($customer, true, false, $size);
+        $option = DesignOption::create([
+            'type' => DesignOptionType::BUTTON,
+            'name' => ['ar' => 'زر اختياري', 'en' => 'Optional Button'],
+            'price_adjustment' => 25,
+            'is_active' => true,
+        ]);
+        $design->options()->attach($option->id);
+        $address = $this->makeAddress($customer);
+
+        $this->grantPermissions($customer, ['orders.create']);
+        Passport::actingAs($customer, [], 'customer');
+
+        $this->postJson('/api/v1/shop/orders', [
+            'address_id' => $address->id,
+            'payment_method' => PaymentMethod::CASH->value,
+            'items' => [
+                ['design_id' => $design->id, 'quantity' => 1, 'options' => []],
+            ],
+        ])->assertCreated();
+
+        $this->assertDatabaseHas('items', [
+            'design_id' => $design->id,
+            'unit_price' => '125.00',
+            'subtotal' => '125.00',
+        ]);
     }
 
     public function test_public_showcase_excludes_private_and_inactive_designs(): void
@@ -157,6 +212,12 @@ class FrontendApiContractTest extends TestCase
         Event::fake([DesignCreated::class]);
 
         $customer = $this->makeCustomer('custom-measurement-design');
+        $option = DesignOption::create([
+            'type' => DesignOptionType::BUTTON,
+            'name' => ['ar' => 'زر فاخر', 'en' => 'Premium Button'],
+            'price_adjustment' => 15,
+            'is_active' => true,
+        ]);
         $this->grantPermissions($customer, ['designs.create']);
         Passport::actingAs($customer, [], 'customer');
 
@@ -172,10 +233,13 @@ class FrontendApiContractTest extends TestCase
             ],
             'total_price' => 150,
             'is_public' => true,
-            'options' => [],
+            'options' => [$option->id],
         ])->assertCreated();
 
         $designId = $response->json('data.id');
+
+        $this->assertSame(165.0, $response->json('data.total_price'));
+        $this->assertSame(150.0, $response->json('data.base_price'));
 
         $this->assertDatabaseHas('designs', [
             'id' => $designId,
@@ -189,6 +253,10 @@ class FrontendApiContractTest extends TestCase
             110,
             (int) DB::table('designs')->where('id', $designId)->value('measurements->chest')
         );
+        $this->assertDatabaseHas('design_design_option', [
+            'design_id' => $designId,
+            'design_option_id' => $option->id,
+        ]);
     }
 
     public function test_customer_can_validate_coupon_and_receive_discount_amount(): void
@@ -221,6 +289,36 @@ class FrontendApiContractTest extends TestCase
         return Customer::create([
             'phone' => '09' . substr(hash('sha256', $suffix . Str::uuid()->toString()), 0, 20),
             'password' => 'test-password',
+        ]);
+    }
+
+    private function makeAddress(Customer $customer): Address
+    {
+        $now = now();
+
+        $countryId = DB::table('countries')->insertGetId([
+            'name' => json_encode(['ar' => 'الإمارات', 'en' => 'United Arab Emirates']),
+            'code' => 'AE',
+            'is_default' => false,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+
+        $cityId = DB::table('cities')->insertGetId([
+            'name' => json_encode(['ar' => 'دبي', 'en' => 'Dubai']),
+            'country_id' => $countryId,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+
+        return Address::create([
+            'customer_id' => $customer->id,
+            'country_id' => $countryId,
+            'city_id' => $cityId,
+            'house_number' => '12A',
+            'street' => ['ar' => 'شارع الاختبار', 'en' => 'Test Street'],
+            'details' => ['ar' => 'تفاصيل', 'en' => 'Details'],
+            'is_default' => true,
         ]);
     }
 

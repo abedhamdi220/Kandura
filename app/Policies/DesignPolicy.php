@@ -10,6 +10,7 @@ class DesignPolicy
     public function review(Customer $customer, Design $design, ?string $orderNumber = null): bool
     {
         return $design->is_active === true
+            && $design->is_public === true
             && $design->customer_id !== $customer->id;
     }
 
