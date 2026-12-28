@@ -182,6 +182,26 @@ This dedicated seeder is safe to run repeatedly and does not create demo users o
 
 Report a potential vulnerability privately to the repository maintainer. Do not disclose it in a public issue before a fix and coordinated disclosure plan exist.
 
+### Passport signing keys on ephemeral hosting
+
+The customer API uses Laravel Passport 13 personal-access grant clients. The
+application filesystem on the current EthioDeploy service is not persistent,
+so Passport must not depend on `storage/oauth-private.key` or
+`storage/oauth-public.key` surviving a deployment.
+
+The `passport_signing_keys` migration generates one 4096-bit RSA key pair and
+stores both PEM values encrypted with Laravel's application encryption key
+(`APP_KEY`). The application loads and validates the matching pair only when
+Passport constructs its authorization or resource server. Keep `APP_KEY`
+stable: rotating it without a planned re-encryption/Passport-key rotation will
+make the stored signing keys unreadable and invalidate Passport authentication.
+
+A second migration ensures one active personal-access grant client exists for
+the `customers` provider. Passport 13 stores this client in `oauth_clients`;
+the legacy `oauth_personal_access_clients` table is not used by this version.
+Both migrations are idempotent and intentionally retain signing keys and the
+client on rollback so existing customer tokens are not invalidated.
+
 ## Documentation index
 
 | Document | Description |
