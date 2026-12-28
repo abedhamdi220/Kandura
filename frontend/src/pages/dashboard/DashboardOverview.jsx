@@ -77,7 +77,7 @@ export const DashboardOverview = () => {
       setLoadErrors({
         recentOrders: recentOrdersFailed,
         designs: designsFailed,
-        wallet: walletFailed || !walletBalance,
+        wallet: walletFailed,
         activeOrders: activeOrdersFailed,
       });
       setIsLoading(false);
