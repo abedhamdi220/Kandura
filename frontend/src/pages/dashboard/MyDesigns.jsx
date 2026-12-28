@@ -55,7 +55,7 @@ export const MyDesigns = () => {
       design_id: design.id,
       name: getLocalizedValue(design.name, i18n.resolvedLanguage || i18n.language),
       price: Number(design.total_price),
-      displayDetails: `${t('myDesigns.card.sizePrefix')} ${design.size?.code || t('myDesigns.card.customSize')}`,
+      displayDetails: `${t('myDesigns.card.sizePrefix')} ${design.size_code || design.size?.code || t('myDesigns.card.customSize')}`,
       quantity: 1,
       size_id: design.size_id || null,
       // The checkout API charges only explicitly selected options. Pass the same active options used in the displayed price.
@@ -116,6 +116,8 @@ export const MyDesigns = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
           {designs.map((design, idx) => {
             const designName = getLocalizedValue(design.name, i18n.resolvedLanguage || i18n.language);
+            const sizeCode = design.size_code || design.size?.code;
+            const sizeLabel = sizeCode || t('myDesigns.card.customSize');
             return (
               <div key={design.id} className="bg-white rounded-[2.5rem] border border-white shadow-[0_15px_30px_-10px_rgba(62,39,35,0.05)] hover:shadow-[0_30px_60px_-15px_rgba(212,175,55,0.15)] flex flex-col overflow-hidden group transition-all duration-700 animate-in fade-in slide-in-from-bottom-8 fill-mode-both hover:-translate-y-2" style={{ animationDelay: `${idx * 150}ms` }}>
 
@@ -152,7 +154,7 @@ export const MyDesigns = () => {
                   <div className="mb-6 flex-1">
                     <div className="flex justify-between items-start mb-3">
                       <span className="text-[10px] text-kandura-gold font-bold tracking-widest uppercase bg-kandura-gold/10 px-3 py-1.5 rounded-lg border border-kandura-gold/20">
-                        {t('myDesigns.card.sizePrefix')} {design.size?.code || t('myDesigns.card.customSize')}
+                        {t('myDesigns.card.sizePrefix')} {sizeLabel}
                       </span>
                       {(design.reviews_avg_rating > 0 || design.average_rating > 0) && (
                         <div className="flex items-center gap-1.5 bg-[#FDFCFB] px-2 py-1 rounded-lg border border-gray-100">
