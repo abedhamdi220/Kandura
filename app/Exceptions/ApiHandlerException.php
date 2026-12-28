@@ -1,20 +1,20 @@
 <?php
 
-namespace App\\Exceptions;
+namespace App\Exceptions;
 
 use Exception;
-use Illuminate\\Auth\\Access\\AuthorizationException;
-use Illuminate\\Auth\\AuthenticationException;
-use Illuminate\\Database\\Eloquent\\ModelNotFoundException;
-use Illuminate\\Database\\QueryException;
-use Illuminate\\Http\\Exceptions\\ThrottleRequestsException;
-use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Facades\\Log;
-use Illuminate\\Validation\\ValidationException;
-use Spatie\\Permission\\Exceptions\\UnauthorizedException as SpatieUnauthorizedException;
-use Symfony\\Component\\HttpKernel\\Exception\\AccessDeniedHttpException;
-use Symfony\\Component\\HttpKernel\\Exception\\MethodNotAllowedHttpException;
-use Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Auth\AuthenticationException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Database\QueryException;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
+use Spatie\Permission\Exceptions\UnauthorizedException as SpatieUnauthorizedException;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Throwable;
 
 class ApiHandlerException extends Exception
