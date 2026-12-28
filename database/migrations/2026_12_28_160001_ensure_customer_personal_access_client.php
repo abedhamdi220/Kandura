@@ -2,7 +2,6 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Laravel\Passport\ClientRepository;
-use RuntimeException;
 
 return new class extends Migration
 {
