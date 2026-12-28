@@ -5,6 +5,7 @@ import { useCart } from '../../contexts/CartContext';
 import { addressService, orderService, cityService, checkoutService, couponService } from '../../services/api';
 import { useTranslation } from 'react-i18next'; // 🚀 استدعاء الترجمة
 import { calculateCheckoutTotals } from '../../utils/checkoutPricing';
+import { getLocalizedValue } from '../../utils/localizedValue';
 
 // --- المكون الجديد: شاشة الشهادة والختم الذهبي ---
 const OrderSuccessState = ({ deliveryDate }) => {
@@ -65,7 +66,7 @@ const ButtonLoader = () => (
 );
 
 export const CartAndCheckout = () => {
-  const { t } = useTranslation(); // 🚀 تعريف الترجمة للمكون الأساسي
+  const { t, i18n } = useTranslation(); // 🚀 تعريف الترجمة للمكون الأساسي
   const { cartItems, removeFromCart, updateQuantity, clearCart, subtotal } = useCart();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -219,7 +220,12 @@ export const CartAndCheckout = () => {
     setIsSubmitting(true);
     const payload = {
       ...checkoutData,
-      items: cartItems.map(item => ({ design_id: item.design_id, quantity: item.quantity, size_id: item.size_id || null, options: item.options || [] })),
+      items: cartItems.map(item => ({
+        design_id: item.design_id,
+        quantity: item.quantity,
+        // Optional add-ons selected for this design are validated and priced by Laravel.
+        options: item.options || [],
+      })),
     };
     if (!payload.coupon_code) delete payload.coupon_code;
 
@@ -253,8 +259,12 @@ export const CartAndCheckout = () => {
     }
   };
 
-  const getCityName = (addr) => { const cityObj = addr.city || cities.find(c => c.id === Number(addr.city_id)); return cityObj?.name?.ar || cityObj?.name || t('cart.common.noCity'); };
-  const getStreetName = (addr) => typeof addr.street === 'object' ? (addr.street?.ar || addr.street?.en) : addr.street;
+  const currentLocale = i18n.resolvedLanguage || i18n.language;
+  const getCityName = (addr) => {
+    const cityObj = addr.city || cities.find(c => c.id === Number(addr.city_id));
+    return getLocalizedValue(cityObj?.name, currentLocale) || t('cart.common.noCity');
+  };
+  const getStreetName = (addr) => getLocalizedValue(addr.street, currentLocale);
 
   // 🚀 إظهار الشهادة السينمائية
   if (showSuccess) return <OrderSuccessState deliveryDate={null} />;
@@ -299,14 +309,16 @@ export const CartAndCheckout = () => {
           <div className="bg-white/80 backdrop-blur-xl rounded-[2.5rem] shadow-[0_15px_40px_-15px_rgba(62,39,35,0.05)] border border-white p-8 sm:p-10">
             <h2 className="text-3xl font-serif font-bold text-kandura-brownDark mb-8 flex items-center gap-4"><div className="w-12 h-12 rounded-full bg-[#F5F0E8] flex items-center justify-center"><ShoppingBag className="w-5 h-5 text-kandura-gold" strokeWidth={1.5} /></div>{t('cart.items.title')}</h2>
             <div className="space-y-6">
-              {cartItems.map((item, idx) => (
+              {cartItems.map((item, idx) => {
+                const itemName = getLocalizedValue(item.name, i18n.resolvedLanguage || i18n.language);
+                return (
                 <div key={item.design_id} className="group flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 py-6 border-b border-gray-100 border-dashed last:border-0 last:pb-0 animate-in fade-in slide-in-from-right-4 fill-mode-both" style={{ animationDelay: `${idx * 150}ms` }}>
                   <div className="flex items-center gap-6 flex-1">
                     <div className="w-24 h-32 bg-[#F5F0E8] rounded-2xl flex items-center justify-center shrink-0 border border-white shadow-sm overflow-hidden relative group-hover:shadow-md transition-all duration-500">
-                      {item.image ? <img src={item.image} alt={item.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" /> : <Shirt className="w-10 h-10 text-kandura-brownDark/20" strokeWidth={1} />}
+                      {item.image ? <img src={item.image} alt={itemName} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" /> : <Shirt className="w-10 h-10 text-kandura-brownDark/20" strokeWidth={1} />}
                     </div>
                     <div>
-                      <h3 className="font-serif font-bold text-kandura-brownDark text-2xl leading-tight mb-2 line-clamp-1">{item.name}</h3>
+                      <h3 className="font-serif font-bold text-kandura-brownDark text-2xl leading-tight mb-2 line-clamp-1">{itemName}</h3>
                       <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">{item.displayDetails}</p>
                       <div className="text-kandura-gold font-bold text-lg">{item.price} <span className="text-xs text-gray-400 font-sans">{t('cart.common.currency')}</span></div>
                     </div>
@@ -320,7 +332,8 @@ export const CartAndCheckout = () => {
                     <button onClick={() => removeFromCart(item.design_id)} className="p-3 bg-gray-50 text-gray-400 hover:text-red-500 hover:bg-red-50 hover:shadow-sm rounded-2xl transition-all" title={t('cart.items.removeTooltip')}><Trash2 className="w-5 h-5" /></button>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </div>

@@ -351,15 +351,16 @@ class OrderService
                 ]);
             }
 
+            // Explicit option selections are optional add-ons. Validate that each
+            // selected option belongs to this design; an explicit empty array means
+            // the customer chose the base design without add-ons.
             $requestedOptionIds = array_values(array_unique($itemData['options'] ?? []));
             $optionsQuery = $design->options()
                 ->where('design_options.is_active', true);
 
             if (array_key_exists('options', $itemData)) {
-                $requestedOptionIds = array_values(array_unique($itemData['options'] ?? []));
-
                 if ($requestedOptionIds === []) {
-                    $selectedOptions = new \Illuminate\Database\Eloquent\Collection();
+                    $selectedOptions = $optionsQuery->whereRaw('1 = 0')->get();
                 } else {
                     $selectedOptions = $optionsQuery
                         ->whereIn('design_options.id', $requestedOptionIds)
@@ -372,8 +373,8 @@ class OrderService
                     }
                 }
             } else {
-                // Backward compatibility: old clients that omit "options"
-                // continue to receive the previous default of all active options.
+                // Backward compatibility: clients that omit "options" retain the
+                // previous default of all active options attached to the design.
                 $selectedOptions = $optionsQuery->get();
             }
 
@@ -399,7 +400,8 @@ class OrderService
             $item = Item::create([
                 'order_id'   => $order->id,
                 'design_id'  => $design->id,
-                'size_id'    => $itemData['size_id'] ?? $design->size_id,
+                // A design's persisted size is authoritative; never trust a client-supplied size override.
+                'size_id'    => $design->size_id,
                 'quantity'   => $quantity,
                 'unit_price' => $unitPrice,
                 'subtotal'   => $lineSubtotal,

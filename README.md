@@ -48,7 +48,7 @@ For design and operational detail, consult the [architecture guide](./docs/ARCHI
 | --- | --- | --- |
 | PHP | 8.2 or later | Laravel application runtime. |
 | Composer | 2.x | PHP dependency management. |
-| Node.js | 20 LTS or later | Asset compilation and React workspace. |
+| Node.js | 22.12 or later | Required by the current Vite toolchain. |
 | npm | 10.x or later | JavaScript dependency management. |
 | MySQL | 8.0 or later | Primary relational database. |
 
@@ -97,14 +97,13 @@ The customer application is intentionally isolated in [`frontend/`](./frontend).
 cd frontend
 npm install
 cat > .env.local <<'EOF'
-REACT_APP_API_URL=http://localhost:8000/api
-REACT_APP_BACKEND_URL=http://localhost:8000
-REACT_APP_GOOGLE_CLIENT_ID=replace-with-your-client-id
+VITE_API_URL=http://localhost:8000/api/v1
+VITE_GOOGLE_CLIENT_ID=replace-with-your-client-id
 EOF
 npm start
 ```
 
-The development server normally listens on port `3000`. Ensure its API URL ends in `/api`; requests are then routed to `/api/v1/...` by the application.
+The Vite development server normally listens on port `5173`. Set `VITE_API_URL` to the Laravel API root including `/api/v1`.
 
 ## Environment configuration
 
@@ -120,7 +119,7 @@ The checked-in [`.env.example`](./.env.example) contains safe Laravel defaults. 
 | Firebase | `FIREBASE_CREDENTIALS` or `GOOGLE_APPLICATION_CREDENTIALS`, `FIREBASE_DATABASE_URL` | Firebase integration and FCM credentials. |
 | Messaging | `ULTRAMSG_INSTANCE_ID`, `ULTRAMSG_TOKEN` | UltraMsg service integration. |
 | Passport | `PASSPORT_PRIVATE_KEY`, `PASSPORT_PUBLIC_KEY` | Explicit Passport key configuration when not using the default key files. |
-| Customer app | `REACT_APP_API_URL`, `REACT_APP_BACKEND_URL`, `REACT_APP_GOOGLE_CLIENT_ID` | React API connectivity and Google sign-in client configuration. |
+| Customer app | `VITE_API_URL`, `VITE_BACKEND_URL` (legacy fallback), `VITE_GOOGLE_CLIENT_ID` | React API connectivity and Google sign-in client configuration. |
 
 > Keep all secret values outside version control. Use a managed secret store for staging and production, grant least-privilege access, and rotate a secret immediately if it has been exposed.
 

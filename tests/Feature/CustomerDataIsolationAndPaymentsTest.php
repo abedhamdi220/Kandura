@@ -953,6 +953,50 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
         }
     }
 
+    public function test_order_item_size_is_taken_from_the_saved_design_not_the_client_payload(): void
+    {
+        $buyer = $this->makeCustomer('order-size-buyer');
+        $seller = $this->makeCustomer('order-size-seller');
+        $address = $this->makeAddress($buyer);
+
+        $designSize = Size::create([
+            'name' => ['en' => 'Design Medium'],
+            'code' => 'DM-' . Str::upper(Str::random(6)),
+        ]);
+        $untrustedSize = Size::create([
+            'name' => ['en' => 'Unrequested Large'],
+            'code' => 'UL-' . Str::upper(Str::random(6)),
+        ]);
+
+        $design = Design::create([
+            'customer_id' => $seller->id,
+            'size_id' => $designSize->id,
+            'name' => ['en' => 'Saved Size Kandura'],
+            'description' => ['en' => 'Size integrity test'],
+            'total_price' => 100,
+            'is_active' => true,
+            'is_public' => true,
+        ]);
+
+        $result = app(OrderService::class)->handleOrderCreation([
+            'address_id' => $address->id,
+            'payment_method' => PaymentMethod::CASH->value,
+            'items' => [[
+                'design_id' => $design->id,
+                'quantity' => 1,
+                // Simulate a client attempting to substitute the saved design size.
+                'size_id' => $untrustedSize->id,
+                'options' => [],
+            ]],
+        ], $buyer);
+
+        $item = $result['order']->items()->firstOrFail();
+
+        $this->assertSame((int) $designSize->id, (int) $item->size_id);
+        $this->assertNotSame((int) $untrustedSize->id, (int) $item->size_id);
+    }
+
+
     public function test_order_total_includes_active_design_option_price_adjustments_per_quantity(): void
     {
         $buyer = $this->makeCustomer('order-pricing-buyer');
@@ -1044,7 +1088,7 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
         $result = app(OrderService::class)->handleOrderCreation([
             'address_id' => $address->id,
             'payment_method' => PaymentMethod::CASH->value,
-            'coupon_code' => $coupon->code,
+            'coupon_code' => '  ' . $coupon->code . '  ',
             'items' => [[
                 'design_id' => $design->id,
                 'quantity' => 1,

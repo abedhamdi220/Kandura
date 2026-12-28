@@ -14,6 +14,15 @@ class StoreOrderRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        if (is_string($this->input('coupon_code'))) {
+            $this->merge([
+                'coupon_code' => trim($this->input('coupon_code')),
+            ]);
+        }
+    }
+
     public function rules(): array
     {
         return [

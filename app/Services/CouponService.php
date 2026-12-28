@@ -21,6 +21,8 @@ class CouponService
     }
     public function validate(?string $code, Customer $customer)
     {
+        $code = is_string($code) ? trim($code) : $code;
+
         if (empty($code)) {
             return null;
         }
