@@ -103,7 +103,7 @@ EOF
 npm start
 ```
 
-The Vite development server normally listens on port `5173`. Set `VITE_API_URL` to the Laravel API root including `/api/v1`.
+The Vite development server listens on port `3000` in this repository's `frontend/vite.config.mjs`. Set `VITE_API_URL` to the Laravel API root including `/api/v1`.
 
 ## Environment configuration
 
@@ -112,6 +112,7 @@ The checked-in [`.env.example`](./.env.example) contains safe Laravel defaults. 
 | Variable group | Examples | Used for |
 | --- | --- | --- |
 | Application | `APP_NAME`, `APP_URL`, `APP_ENV`, `APP_KEY` | Laravel application identity and encryption. |
+| Storefront integration | `FRONTEND_URL`, `CORS_ALLOWED_ORIGINS` | Set both to the deployed React storefront origin; keep them aligned with the frontend's `VITE_API_URL` API host. |
 | Database | `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | MySQL connectivity. |
 | Sessions, cache, queues | `SESSION_DRIVER`, `CACHE_STORE`, `QUEUE_CONNECTION`, `REDIS_*` | Stateful workloads, background jobs, and caching. |
 | Mail | `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | Delivery of application email. |
