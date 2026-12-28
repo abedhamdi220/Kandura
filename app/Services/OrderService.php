@@ -399,7 +399,8 @@ class OrderService
             $item = Item::create([
                 'order_id'   => $order->id,
                 'design_id'  => $design->id,
-                'size_id'    => $itemData['size_id'] ?? $design->size_id,
+                // A design's persisted size is authoritative; never trust a client-supplied size override.
+                'size_id'    => $design->size_id,
                 'quantity'   => $quantity,
                 'unit_price' => $unitPrice,
                 'subtotal'   => $lineSubtotal,
