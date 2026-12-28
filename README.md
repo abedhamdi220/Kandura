@@ -97,9 +97,8 @@ The customer application is intentionally isolated in [`frontend/`](./frontend).
 cd frontend
 npm install
 cat > .env.local <<'EOF'
-REACT_APP_API_URL=http://localhost:8000/api
-REACT_APP_BACKEND_URL=http://localhost:8000
-REACT_APP_GOOGLE_CLIENT_ID=replace-with-your-client-id
+VITE_API_URL=http://localhost:8000/api/v1
+VITE_GOOGLE_CLIENT_ID=replace-with-your-client-id
 EOF
 npm start
 ```
