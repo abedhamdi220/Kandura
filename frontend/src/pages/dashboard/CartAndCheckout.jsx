@@ -220,7 +220,7 @@ export const CartAndCheckout = () => {
     setIsSubmitting(true);
     const payload = {
       ...checkoutData,
-      items: cartItems.map(item => ({ design_id: item.design_id, quantity: item.quantity, size_id: item.size_id || null, options: item.options || [] })),
+      items: cartItems.map(item => ({ design_id: item.design_id, quantity: item.quantity, options: item.options || [] })),
     };
     if (!payload.coupon_code) delete payload.coupon_code;
 
