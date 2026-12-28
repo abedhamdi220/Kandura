@@ -351,31 +351,12 @@ class OrderService
                 ]);
             }
 
-            $requestedOptionIds = array_values(array_unique($itemData['options'] ?? []));
-            $optionsQuery = $design->options()
-                ->where('design_options.is_active', true);
-
-            if (array_key_exists('options', $itemData)) {
-                $requestedOptionIds = array_values(array_unique($itemData['options'] ?? []));
-
-                if ($requestedOptionIds === []) {
-                    $selectedOptions = new \Illuminate\Database\Eloquent\Collection();
-                } else {
-                    $selectedOptions = $optionsQuery
-                        ->whereIn('design_options.id', $requestedOptionIds)
-                        ->get();
-
-                    if ($selectedOptions->count() !== count($requestedOptionIds)) {
-                        throw ValidationException::withMessages([
-                            'items' => [__('The selected options are not available for this design.')],
-                        ]);
-                    }
-                }
-            } else {
-                // Backward compatibility: old clients that omit "options"
-                // continue to receive the previous default of all active options.
-                $selectedOptions = $optionsQuery->get();
-            }
+            // The saved design is the source of truth for its selected options.
+            // Never let a checkout payload remove price-bearing options by sending
+            // an empty or partial "options" array.
+            $selectedOptions = $design->options()
+                ->where('design_options.is_active', true)
+                ->get();
 
             $optionAdjustment = (float) $selectedOptions->sum('price_adjustment');
             $unitPrice = round((float) $design->total_price + $optionAdjustment, 2);
