@@ -61,8 +61,8 @@ For design and operational detail, consult the [architecture guide](./docs/ARCHI
 Clone the repository, install server and build dependencies, then create the local environment file.
 
 ```bash
-git clone https://github.com/abedhamdi220/Kandura-Final-Project.git
-cd Kandura-Final-Project
+git clone https://github.com/abedhamdi220/Kandura.git
+cd Kandura
 composer install
 npm install
 cp .env.example .env
@@ -171,6 +171,14 @@ The public authentication surface begins at `/api/v1/auth`. Customer operations 
 ## Security and operational notes
 
 Kandura handles customer data, payments-adjacent workflows, and administrative capabilities. In production, set `APP_ENV=production` and `APP_DEBUG=false`, enforce HTTPS, restrict database and storage access, run queues under a supervised process manager, and configure webhooks with vendor-provided signature verification. Treat signed invoice links as sensitive URLs and avoid logging tokens, payment data, or secrets.
+
+For a production database whose storefront lookup endpoints return empty city, size, or design-option lists, seed only the required reference data after confirming the current records:
+
+```bash
+php artisan db:seed --class=Database\\Seeders\\StorefrontMasterDataSeeder
+```
+
+This dedicated seeder is safe to run repeatedly and does not create demo users or reset existing data. Do not run `migrate:fresh` or the full `DatabaseSeeder` against production as a shortcut; the full seeder also creates role/permission and user records.
 
 Report a potential vulnerability privately to the repository maintainer. Do not disclose it in a public issue before a fix and coordinated disclosure plan exist.
 

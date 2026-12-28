@@ -11,10 +11,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RolesAndPermissionsSeeder::class,
             UserSeeder::class,
-            CountrySeeder::class,
-            CitySeeders::class,
-            SizeSeeder::class,
-            DesignOptionSeeder::class
+            StorefrontMasterDataSeeder::class
         ]);
     }
 }
