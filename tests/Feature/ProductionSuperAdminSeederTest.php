@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Enums\PermissionsEnum;
 use App\Models\Admin;
 use Database\Seeders\ProductionSuperAdminSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
