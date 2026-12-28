@@ -107,6 +107,8 @@ class ProductionSuperAdminSeederTest extends TestCase
             'password' => 'Existing-Password-Not-To-Be-Changed!',
             'is_super_admin' => false,
         ]);
+        $originalPasswordHash = $existingAdmin->getRawOriginal('password');
+        $originalRoleCount = Role::query()->count();
 
         try {
             app(ProductionSuperAdminSeeder::class)->run();
@@ -118,8 +120,10 @@ class ProductionSuperAdminSeederTest extends TestCase
         $existingAdmin->refresh();
 
         $this->assertFalse($existingAdmin->is_super_admin);
+        $this->assertSame($originalPasswordHash, $existingAdmin->getRawOriginal('password'));
+        $this->assertFalse($existingAdmin->hasRole('super_admin', 'admin'));
         $this->assertSame(1, Admin::query()->count());
-        $this->assertSame(0, Role::query()->count());
+        $this->assertSame($originalRoleCount, Role::query()->count());
     }
 
     public function test_it_requires_the_explicit_one_time_provisioning_switch(): void
