@@ -58,7 +58,7 @@ export const MyDesigns = () => {
       displayDetails: `${t('myDesigns.card.sizePrefix')} ${design.size_code || design.size?.code || t('myDesigns.card.customSize')}`,
       quantity: 1,
       size_id: design.size_id || null,
-      // The checkout API charges only explicitly selected options. Pass the same active options used in the displayed price.
+      // The backend derives all price-bearing options from the saved design; this list is retained only for cart display.
       options: Array.isArray(design.options) ? design.options.map(option => Number(option.id)) : [],
       image: design.media?.[0]?.file_url || design.media?.[0]?.url || null,
     });
