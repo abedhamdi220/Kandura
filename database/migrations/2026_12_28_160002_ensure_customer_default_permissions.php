@@ -1,11 +1,11 @@
 <?php
 
-use App\\Enums\\PermissionsEnum;
-use App\\Models\\Customer;
-use Illuminate\\Database\\Migrations\\Migration;
-use Spatie\\Permission\\Models\\Permission;
-use Spatie\\Permission\\Models\\Role;
-use Spatie\\Permission\\PermissionRegistrar;
+use App\Enums\PermissionsEnum;
+use App\Models\Customer;
+use Illuminate\Database\Migrations\Migration;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 
 return new class extends Migration
 {
