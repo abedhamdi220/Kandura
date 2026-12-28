@@ -203,7 +203,7 @@ export const CommunityPage = () => {
                     </button>
                   ))}
                 </div>
-                {selectedSize && <p className="text-center text-xs font-bold text-kandura-gold mt-3 animate-in fade-in">{t('community.modal.selectedSize')}: {t(`community.sizes.${selectedSize.code}`, { defaultValue: selectedSize.name?.ar || selectedSize.code })}</p>}
+                {selectedSize && <p className="text-center text-xs font-bold text-kandura-gold mt-3 animate-in fade-in">{t('community.modal.selectedSize')}: {t(`community.sizes.${selectedSize.code}`, { defaultValue: getLocalizedValue(selectedSize.name, i18n.resolvedLanguage || i18n.language) || selectedSize.code })}</p>}
               </div>
 
               <div>
