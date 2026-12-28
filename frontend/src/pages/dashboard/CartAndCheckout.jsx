@@ -259,8 +259,12 @@ export const CartAndCheckout = () => {
     }
   };
 
-  const getCityName = (addr) => { const cityObj = addr.city || cities.find(c => c.id === Number(addr.city_id)); return cityObj?.name?.ar || cityObj?.name || t('cart.common.noCity'); };
-  const getStreetName = (addr) => typeof addr.street === 'object' ? (addr.street?.ar || addr.street?.en) : addr.street;
+  const currentLocale = i18n.resolvedLanguage || i18n.language;
+  const getCityName = (addr) => {
+    const cityObj = addr.city || cities.find(c => c.id === Number(addr.city_id));
+    return getLocalizedValue(cityObj?.name, currentLocale) || t('cart.common.noCity');
+  };
+  const getStreetName = (addr) => getLocalizedValue(addr.street, currentLocale);
 
   // 🚀 إظهار الشهادة السينمائية
   if (showSuccess) return <OrderSuccessState deliveryDate={null} />;
