@@ -7,6 +7,7 @@ const AuthContext = createContext(null);
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [authVerificationError, setAuthVerificationError] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
   const fetchUserProfile = useCallback(async () => {
@@ -15,6 +16,7 @@ export const AuthProvider = ({ children }) => {
       const userData = response.data || response;
       setUser(userData);
       setIsAuthenticated(true);
+      setAuthVerificationError(false);
       return userData;
     } catch (error) {
       // Only an authentication failure proves that the stored credential is
@@ -23,6 +25,7 @@ export const AuthProvider = ({ children }) => {
         clearAuthToken();
         setIsAuthenticated(false);
         setUser(null);
+        setAuthVerificationError(false);
       }
 
       throw error;
@@ -39,8 +42,12 @@ export const AuthProvider = ({ children }) => {
         try {
           await fetchUserProfile();
         } catch (error) {
-          // Keep a token after temporary network/5xx failures so a later
-          // request or reload can retry profile verification.
+          // Keep the credential after temporary network/5xx failures, but do
+          // not treat an unverified session as authenticated. Protected routes
+          // can offer a retry instead of redirecting the customer to login.
+          if (error?.status !== 401 && isActive) {
+            setAuthVerificationError(true);
+          }
         }
       } else {
         clearAuthToken();
@@ -58,6 +65,7 @@ export const AuthProvider = ({ children }) => {
 
     const handleUnauthorized = () => {
       setIsAuthenticated(false);
+      setAuthVerificationError(false);
       setUser(null);
     };
 
@@ -118,11 +126,12 @@ export const AuthProvider = ({ children }) => {
       clearAuthToken();
       setUser(null);
       setIsAuthenticated(false);
+      setAuthVerificationError(false);
     }
   };
 
   return (
-    <AuthContext.Provider value={{ user, isAuthenticated, isLoading, login, register, logout, fetchUserProfile }}>
+    <AuthContext.Provider value={{ user, isAuthenticated, authVerificationError, isLoading, login, register, logout, fetchUserProfile }}>
       {!isLoading ? children : (
         /* The existing branded loading screen */
         <div className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#F5F0E8] font-sans overflow-hidden">
