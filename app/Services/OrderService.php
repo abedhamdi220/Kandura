@@ -351,12 +351,32 @@ class OrderService
                 ]);
             }
 
-            // The saved design is the source of truth for its selected options.
-            // Never let a checkout payload remove price-bearing options by sending
-            // an empty or partial "options" array.
-            $selectedOptions = $design->options()
-                ->where('design_options.is_active', true)
-                ->get();
+            // Explicit option selections are optional add-ons. Validate that each
+            // selected option belongs to this design; an explicit empty array means
+            // the customer chose the base design without add-ons.
+            $requestedOptionIds = array_values(array_unique($itemData['options'] ?? []));
+            $optionsQuery = $design->options()
+                ->where('design_options.is_active', true);
+
+            if (array_key_exists('options', $itemData)) {
+                if ($requestedOptionIds === []) {
+                    $selectedOptions = new \\Illuminate\\Database\\Eloquent\\Collection();
+                } else {
+                    $selectedOptions = $optionsQuery
+                        ->whereIn('design_options.id', $requestedOptionIds)
+                        ->get();
+
+                    if ($selectedOptions->count() !== count($requestedOptionIds)) {
+                        throw ValidationException::withMessages([
+                            'items' => [__('The selected options are not available for this design.')],
+                        ]);
+                    }
+                }
+            } else {
+                // Backward compatibility: clients that omit "options" retain the
+                // previous default of all active options attached to the design.
+                $selectedOptions = $optionsQuery->get();
+            }
 
             $optionAdjustment = (float) $selectedOptions->sum('price_adjustment');
             $unitPrice = round((float) $design->total_price + $optionAdjustment, 2);
