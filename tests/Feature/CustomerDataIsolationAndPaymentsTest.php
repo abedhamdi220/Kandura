@@ -1090,7 +1090,7 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
         $result = app(OrderService::class)->handleOrderCreation([
             'address_id' => $address->id,
             'payment_method' => PaymentMethod::CASH->value,
-            'coupon_code' => $coupon->code,
+            'coupon_code' => '  ' . $coupon->code . '  ',
             'items' => [[
                 'design_id' => $design->id,
                 'quantity' => 1,
