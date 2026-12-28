@@ -24,7 +24,15 @@ class CountrySeeder extends Seeder
         ];
 
         foreach ($countries as $country) {
-            Country::create($country);
+            // Safe to run during a controlled production master-data seed:
+            // do not create duplicate country rows on repeated executions.
+            Country::firstOrCreate(
+                ['code' => $country['code']],
+                [
+                    'name' => $country['name'],
+                    'is_default' => $country['is_default'],
+                ]
+            );
         }
     }
 }
