@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { LanguageSwitcher } from '../components/ui/LanguageSwitcher'; // 🚀 استدعاء الزر
 
 export const ProtectedLayout = () => {
-  const { user, isAuthenticated, isLoading, logout } = useAuth();
+  const { user, isAuthenticated, authVerificationError, isLoading, logout, fetchUserProfile } = useAuth();
   const { cartItems } = useCart();
   const location = useLocation();
   const { t, i18n } = useTranslation();
@@ -32,6 +32,38 @@ export const ProtectedLayout = () => {
   }, []);
 
   if (isLoading) return null;
+
+  if (authVerificationError) {
+    return (
+      <div className="min-h-[70vh] flex items-center justify-center px-4">
+        <div role="alert" className="w-full max-w-lg rounded-[2rem] border border-amber-200 bg-white p-8 text-center shadow-xl">
+          <h2 className="mb-3 text-xl font-bold text-kandura-brownDark">
+            {t('auth.sessionVerification.title', 'We could not verify your session')}
+          </h2>
+          <p className="mb-6 text-sm leading-6 text-gray-600">
+            {t('auth.sessionVerification.description', 'Your saved sign-in token is still available. Check your connection and try again.')}
+          </p>
+          <div className="flex flex-col justify-center gap-3 sm:flex-row">
+            <button
+              type="button"
+              onClick={() => fetchUserProfile().catch(() => {})}
+              className="rounded-xl bg-kandura-brownDark px-6 py-3 font-bold text-white"
+            >
+              {t('common.retry', 'Try again')}
+            </button>
+            <button
+              type="button"
+              onClick={logout}
+              className="rounded-xl border border-gray-200 px-6 py-3 font-bold text-gray-600"
+            >
+              {t('auth.signInAgain', 'Sign in again')}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (!isAuthenticated) return <Navigate to="/login" replace state={{ from: location }} />;
 
   const MainNavLink = ({ to, label, end = false }) => (
