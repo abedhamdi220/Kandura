@@ -23,26 +23,71 @@ const LuxuryOrderTag = () => (
 export const DashboardOverview = () => {
   const { t } = useTranslation(); // 🚀 تعريف دالة الترجمة
   const { user } = useAuth();
-  const [stats, setStats] = useState({ recentOrders: [], designsCount: 0, walletBalance: '0.00' });
+  const [stats, setStats] = useState({ recentOrders: [], designsCount: null, walletBalance: null, activeOrdersCount: null });
+  const [loadErrors, setLoadErrors] = useState({});
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    let isActive = true;
+
     const fetchDashboardData = async () => {
       setIsLoading(true);
-      try {
-        const [ordersRes, designsRes, walletRes] = await Promise.all([
-          orderService.getOrders({ per_page: 3 }).catch(() => ({ data: { data: [] } })),
-          designService.getDesigns().catch(() => ({ data: { data: [] } })),
-          walletService.getBalance().catch(() => ({ data: { formatted_balance: '0.00 AED' } }))
-        ]);
-        setStats({
-          recentOrders: ordersRes.data?.data || ordersRes.data || [],
-          designsCount: (designsRes.data?.data || designsRes.data || []).length,
-          walletBalance: walletRes.data?.formatted_balance || walletRes.data || '0.00 AED'
-        });
-      } catch (err) {} finally { setIsLoading(false); }
+      const results = await Promise.allSettled([
+        orderService.getOrders({ per_page: 3 }),
+        designService.getDesigns({ per_page: 1 }),
+        walletService.getBalance(),
+        orderService.getOrders({ per_page: 1, status: 'pending' }),
+        orderService.getOrders({ per_page: 1, status: 'confirmed' }),
+        orderService.getOrders({ per_page: 1, status: 'processing' }),
+      ]);
+
+      if (!isActive) return;
+
+      const [recentOrdersResult, designsResult, walletResult, pendingResult, confirmedResult, processingResult] = results;
+      const recentOrdersFailed = recentOrdersResult.status === 'rejected';
+      const designsFailed = designsResult.status === 'rejected';
+      const walletFailed = walletResult.status === 'rejected';
+      const activeOrdersFailed = [pendingResult, confirmedResult, processingResult]
+        .some((result) => result.status === 'rejected');
+
+      if (recentOrdersFailed) console.error('Error fetching recent orders:', recentOrdersResult.reason);
+      if (designsFailed) console.error('Error fetching design count:', designsResult.reason);
+      if (walletFailed) console.error('Error fetching wallet balance:', walletResult.reason);
+      if (activeOrdersFailed) {
+        console.error('Error fetching active order counts:', [pendingResult, confirmedResult, processingResult]
+          .filter((result) => result.status === 'rejected')
+          .map((result) => result.reason));
+      }
+
+      const recentOrders = recentOrdersFailed
+        ? []
+        : (Array.isArray(recentOrdersResult.value?.data) ? recentOrdersResult.value.data : []);
+      const designsCount = designsFailed
+        ? null
+        : Number(designsResult.value?.meta?.total ?? designsResult.value?.data?.length ?? 0);
+      const walletData = walletFailed ? null : walletResult.value?.data;
+      const walletBalance = walletData?.formatted_balance
+        || (walletData?.balance != null ? String(walletData.balance) : null);
+      const activeOrdersCount = activeOrdersFailed
+        ? null
+        : [pendingResult, confirmedResult, processingResult]
+          .reduce((total, result) => total + Number(result.value?.meta?.total ?? 0), 0);
+
+      setStats({ recentOrders, designsCount, walletBalance, activeOrdersCount });
+      setLoadErrors({
+        recentOrders: recentOrdersFailed,
+        designs: designsFailed,
+        wallet: walletFailed || !walletBalance,
+        activeOrders: activeOrdersFailed,
+      });
+      setIsLoading(false);
     };
+
     fetchDashboardData();
+
+    return () => {
+      isActive = false;
+    };
   }, []);
 
   if (isLoading) {
@@ -79,6 +124,11 @@ export const DashboardOverview = () => {
 
   return (
     <div className="space-y-8">
+      {Object.values(loadErrors).some(Boolean) && (
+        <div role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+          {t('dashboard.overview.loadError', 'Some dashboard information could not be loaded. Please refresh and try again.')}
+        </div>
+      )}
       <div className="bg-kandura-brownDark rounded-[2.5rem] shadow-2xl p-10 sm:p-12 text-white relative overflow-hidden group animate-in fade-in slide-in-from-top-4 duration-700">
         <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/10 to-transparent group-hover:animate-[shimmer_2s_infinite] skew-x-12"></div>
         <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-kandura-gold/20 via-transparent to-transparent opacity-60"></div>
@@ -100,9 +150,9 @@ export const DashboardOverview = () => {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <StatCard title={t('dashboard.overview.stats.designsTitle')} value={stats.designsCount} icon={Shirt} linkTo="/dashboard/designs" linkText={t('dashboard.overview.stats.designsLink')} delay="100ms" />
-        <StatCard title={t('dashboard.overview.stats.walletTitle')} value={stats.walletBalance} icon={Wallet} linkTo="/dashboard/wallet" linkText={t('dashboard.overview.stats.walletLink')} delay="200ms" />
-        <StatCard title={t('dashboard.overview.stats.ordersTitle')} value={stats.recentOrders.filter(o => o.status !== 'completed' && o.status !== 'cancelled').length} icon={Bookmark} linkTo="/dashboard/orders" linkText={t('dashboard.overview.stats.ordersLink')} delay="300ms" />
+        <StatCard title={t('dashboard.overview.stats.designsTitle')} value={stats.designsCount ?? '—'} icon={Shirt} linkTo="/dashboard/designs" linkText={t('dashboard.overview.stats.designsLink')} delay="100ms" />
+        <StatCard title={t('dashboard.overview.stats.walletTitle')} value={stats.walletBalance ?? '—'} icon={Wallet} linkTo="/dashboard/wallet" linkText={t('dashboard.overview.stats.walletLink')} delay="200ms" />
+        <StatCard title={t('dashboard.overview.stats.ordersTitle')} value={stats.activeOrdersCount ?? '—'} icon={Bookmark} linkTo="/dashboard/orders" linkText={t('dashboard.overview.stats.ordersLink')} delay="300ms" />
       </div>
 
       <div className="bg-white rounded-[2.5rem] shadow-[0_10px_30px_-15px_rgba(62,39,35,0.05)] border border-white p-8 sm:p-10 animate-in fade-in slide-in-from-bottom-8 duration-700 delay-300 fill-mode-both">
@@ -111,7 +161,9 @@ export const DashboardOverview = () => {
           <Link to="/dashboard/orders" className="text-sm font-bold text-kandura-gold hover:text-kandura-goldDark transition-colors">{t('dashboard.overview.recentOrders.viewAll')}</Link>
         </div>
 
-        {stats.recentOrders.length === 0 ? (
+        {loadErrors.recentOrders ? (
+          <div role="alert" className="py-12 text-center text-red-600">{t('dashboard.overview.recentOrders.loadError', 'Unable to load recent orders.')}</div>
+        ) : stats.recentOrders.length === 0 ? (
           <div className="text-center py-16 bg-[#FDFCFB] rounded-[2rem] border border-dashed border-gray-200">
             <div className="w-16 h-16 bg-[#F5F0E8] rounded-full mx-auto mb-6 flex items-center justify-center"><Bookmark className="w-8 h-8 text-kandura-brownDark/30" strokeWidth={1.5} /></div>
             <p className="text-gray-500 font-medium text-lg">{t('dashboard.overview.recentOrders.empty')}</p>
