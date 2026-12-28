@@ -5,6 +5,7 @@ import { designService, reviewService, sizeService } from '../../services/api';
 import { useCart } from '../../contexts/CartContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTranslation } from 'react-i18next'; // 🚀 استدعاء الترجمة
+import { getLocalizedValue } from '../../utils/localizedValue';
 
 
 
@@ -13,7 +14,7 @@ const getCommentText = (commentData) => {
 };
 
 export const CommunityPage = () => {
-  const { t } = useTranslation(); // 🚀 تعريف دالة الترجمة
+  const { t, i18n } = useTranslation(); // 🚀 تعريف دالة الترجمة
   const [designs, setDesigns] = useState([]);
   const [sizes, setSizes] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -67,7 +68,7 @@ export const CommunityPage = () => {
     if (actionType === 'clone') {
       setSelectedDesign(design);
       setSelectedSize(null);
-      setNewName(t('community.clonePrefix', { name: design.name })); // 🚀 ترجمة متغيرة
+      setNewName(t('community.clonePrefix', { name: getLocalizedValue(design.name, i18n.resolvedLanguage || i18n.language) })); // 🚀 ترجمة متغيرة
     }
     else if (actionType === 'favorite') {
       showFeedback(t('community.feedback.favoriteSuccess'), 'success');
@@ -87,9 +88,9 @@ export const CommunityPage = () => {
 
       addToCart({
         design_id: clonedDesign.id,
-        name: clonedDesign.name || newName,
+        name: getLocalizedValue(clonedDesign.name, i18n.resolvedLanguage || i18n.language) || newName,
         price: Number(clonedDesign.total_price ?? clonedDesign.price?.amount ?? selectedDesign.total_price),
-        displayDetails: t('community.displayDetails', { name: selectedDesign.name }), // 🚀 ترجمة متغيرة
+        displayDetails: t('community.displayDetails', { name: getLocalizedValue(selectedDesign.name, i18n.resolvedLanguage || i18n.language) }), // 🚀 ترجمة متغيرة
         quantity: 1,
         size_id: selectedSize.id,
         options: Array.isArray(clonedDesign.options) ? clonedDesign.options.map(opt => opt.id) : [],
@@ -129,6 +130,7 @@ export const CommunityPage = () => {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-10">
           {designs.map((design, idx) => {
+            const designName = getLocalizedValue(design.name, i18n.resolvedLanguage || i18n.language);
             const reviews = Array.isArray(design.reviews) ? design.reviews.filter(r => r.comment) : [];
             return (
               <div key={design.id} className="bg-white rounded-[2.5rem] border border-white shadow-[0_15px_30px_-10px_rgba(62,39,35,0.05)] hover:shadow-[0_30px_60px_-15px_rgba(212,175,55,0.15)] hover:-translate-y-2 transition-all duration-500 flex flex-col overflow-hidden group animate-in fade-in slide-in-from-bottom-8 fill-mode-both" style={{ animationDelay: `${idx * 150}ms` }}>
@@ -140,7 +142,7 @@ export const CommunityPage = () => {
                     </button>
                   </div>
                   {design.media?.length > 0 ? (
-                    <img src={design.media[0].file_url || design.media[0].url} alt={design.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out" />
+                    <img src={design.media[0].file_url || design.media[0].url} alt={designName} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out" />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center bg-gradient-to-tr from-[#F5F0E8] to-white"><Shirt className="w-24 h-24 text-kandura-brownDark/5" strokeWidth={1} /></div>
                   )}
@@ -150,7 +152,7 @@ export const CommunityPage = () => {
 
                 <div className="p-8 flex-1 flex flex-col bg-white relative z-20 -mt-6 rounded-t-[2.5rem]">
                   <div className="mb-6">
-                    <h3 className="font-serif font-bold text-kandura-brownDark text-2xl leading-tight mb-3 line-clamp-2">{design.name}</h3>
+                    <h3 className="font-serif font-bold text-kandura-brownDark text-2xl leading-tight mb-3 line-clamp-2">{designName}</h3>
                     <div className="flex items-center gap-2">
                       <Star className="w-4 h-4 text-kandura-gold fill-current" />
                       <span className="font-bold text-kandura-brownDark">{Number(design.average_rating || 0).toFixed(1)}</span>
