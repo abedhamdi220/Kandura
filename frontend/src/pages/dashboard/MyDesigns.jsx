@@ -4,10 +4,11 @@ import { useNavigate } from 'react-router-dom';
 import { designService } from '../../services/api';
 import { useCart } from '../../contexts/CartContext';
 import { useTranslation } from 'react-i18next'; // 🚀 استدعاء الترجمة
+import { getLocalizedValue } from '../../utils/localizedValue';
 
 // Modal التقييم - الزجاجي الفاخر
 export const MyDesigns = () => {
-  const { t } = useTranslation(); // 🚀 تعريف الترجمة للمكون الرئيسي
+  const { t, i18n } = useTranslation(); // 🚀 تعريف الترجمة للمكون الرئيسي
   const [designs, setDesigns] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isDeleting, setIsDeleting] = useState(null);
@@ -52,7 +53,7 @@ export const MyDesigns = () => {
   const handleAddToCart = (design) => {
     addToCart({
       design_id: design.id,
-      name: design.name,
+      name: getLocalizedValue(design.name, i18n.resolvedLanguage || i18n.language),
       price: Number(design.total_price),
       displayDetails: `${t('myDesigns.card.sizePrefix')} ${design.size?.code || t('myDesigns.card.customSize')}`,
       quantity: 1,
@@ -114,7 +115,8 @@ export const MyDesigns = () => {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
           {designs.map((design, idx) => {
-             return (
+            const designName = getLocalizedValue(design.name, i18n.resolvedLanguage || i18n.language);
+            return (
               <div key={design.id} className="bg-white rounded-[2.5rem] border border-white shadow-[0_15px_30px_-10px_rgba(62,39,35,0.05)] hover:shadow-[0_30px_60px_-15px_rgba(212,175,55,0.15)] flex flex-col overflow-hidden group transition-all duration-700 animate-in fade-in slide-in-from-bottom-8 fill-mode-both hover:-translate-y-2" style={{ animationDelay: `${idx * 150}ms` }}>
 
                 {/* Visual Header (Lookbook Format) */}
@@ -134,7 +136,7 @@ export const MyDesigns = () => {
                   </div>
 
                   {design.media?.length > 0 ? (
-                    <img src={design.media[0].file_url || design.media[0].url} alt={design.name} className="w-full h-full object-cover transition-transform group-hover:scale-110 duration-1000 ease-out" />
+                    <img src={design.media[0].file_url || design.media[0].url} alt={designName} className="w-full h-full object-cover transition-transform group-hover:scale-110 duration-1000 ease-out" />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center bg-gradient-to-tr from-[#F5F0E8] to-white">
                        <Shirt className="w-32 h-32 text-kandura-brownDark/10" strokeWidth={1} />
@@ -160,7 +162,7 @@ export const MyDesigns = () => {
                       )}
                     </div>
 
-                    <h3 className="font-serif font-bold text-kandura-brownDark text-2xl leading-tight mb-2 line-clamp-2">{design.name}</h3>
+                    <h3 className="font-serif font-bold text-kandura-brownDark text-2xl leading-tight mb-2 line-clamp-2">{designName}</h3>
                     <p className="text-xs text-gray-400 font-light">{design.created_at?.split(' ')[0]}</p>
                   </div>
 
