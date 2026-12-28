@@ -1,16 +1,15 @@
 <?php
 
-namespace Tests\\Feature;
+namespace Tests\Feature;
 
-use App\\Enums\\PermissionsEnum;
-use App\\Models\\Admin;
-use Database\\Seeders\\ProductionSuperAdminSeeder;
-use Illuminate\\Foundation\\Testing\\RefreshDatabase;
-use Illuminate\\Support\\Facades\\Hash;
-use ReflectionClass;
+use App\Enums\PermissionsEnum;
+use App\Models\Admin;
+use Database\Seeders\ProductionSuperAdminSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use RuntimeException;
-use Spatie\\Permission\\Models\\Role;
-use Tests\\TestCase;
+use Spatie\Permission\Models\Role;
+use Tests\TestCase;
 
 class ProductionSuperAdminSeederTest extends TestCase
 {
