@@ -103,7 +103,7 @@ EOF
 npm start
 ```
 
-The Vite development server normally listens on port `5173`. Set `VITE_API_URL` to the Laravel API root including `/api/v1`.
+The Vite development server listens on port `3000` in this repository's `frontend/vite.config.mjs`. Set `VITE_API_URL` to the Laravel API root including `/api/v1`.
 
 ## Environment configuration
 
