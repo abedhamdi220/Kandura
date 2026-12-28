@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Laravel\Passport\ClientRepository;
+use phpseclib3\Crypt\RSA;
 use League\OAuth2\Server\ResourceServer;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -58,6 +59,45 @@ class PassportProductionReadinessTest extends TestCase
 
         $this->assertTrue(openssl_pkey_get_private(config('passport.private_key')) !== false);
         $this->assertTrue(openssl_pkey_get_public(config('passport.public_key')) !== false);
+    }
+
+    public function test_invalid_configured_environment_key_pair_falls_back_to_persistent_keys(): void
+    {
+        $storedKeys = DB::table('passport_signing_keys')
+            ->where('id', 1)
+            ->first();
+
+        $this->assertNotNull($storedKeys);
+
+        $expectedPrivateKey = Crypt::decryptString($storedKeys->private_key);
+        $expectedPublicKey = Crypt::decryptString($storedKeys->public_key);
+
+        // Supply a separately valid RSA private key with the production
+        // public key. Each PEM is parseable, but the pair does not match.
+        $differentPrivateKey = RSA::createKey(2048);
+
+        config([
+            'passport.private_key' => (string) $differentPrivateKey,
+            'passport.public_key' => $expectedPublicKey,
+        ]);
+
+        app(PassportSigningKeyLoader::class)->load();
+
+        $loadedPrivateDetails = openssl_pkey_get_details(
+            openssl_pkey_get_private(config('passport.private_key'))
+        );
+        $expectedPrivateDetails = openssl_pkey_get_details(
+            openssl_pkey_get_private($expectedPrivateKey)
+        );
+
+        $this->assertSame(
+            trim($expectedPrivateDetails['key']),
+            trim($loadedPrivateDetails['key'])
+        );
+        $this->assertSame(
+            trim($expectedPublicKey),
+            trim(config('passport.public_key'))
+        );
     }
 
     public function test_customer_personal_access_client_exists_and_is_reused_without_duplicates(): void
