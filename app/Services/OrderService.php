@@ -360,7 +360,7 @@ class OrderService
 
             if (array_key_exists('options', $itemData)) {
                 if ($requestedOptionIds === []) {
-                    $selectedOptions = new \\Illuminate\\Database\\Eloquent\\Collection();
+                    $selectedOptions = $optionsQuery->whereRaw('1 = 0')->get();
                 } else {
                     $selectedOptions = $optionsQuery
                         ->whereIn('design_options.id', $requestedOptionIds)
