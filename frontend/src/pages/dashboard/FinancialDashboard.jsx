@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Loader2, Wallet, Banknote, FileText, ArrowDownLeft, ArrowUpRight, Clock, Download, Shield } from 'lucide-react';
 import { walletService, invoiceService } from '../../services/api';
-import { API_BASE_URL, getAuthToken } from '../../api/apiClient';
+import { API_BASE_URL, getAuthToken, clearAuthToken } from '../../api/apiClient';
 import { useTranslation } from 'react-i18next'; // 🚀 استدعاء الترجمة
 
 export const FinancialDashboard = () => {
@@ -10,29 +10,51 @@ export const FinancialDashboard = () => {
   const [transactions, setTransactions] = useState([]);
   const [invoices, setInvoices] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [walletLoadError, setWalletLoadError] = useState(false);
+  const [invoiceLoadError, setInvoiceLoadError] = useState(false);
   const [activeSubTab, setActiveSubTab] = useState('wallet');
 
   useEffect(() => {
     const fetchFinancialData = async () => {
       setIsLoading(true);
       try {
-        const [walletRes, transRes, invRes] = await Promise.all([
-          walletService.getBalance().catch(() => ({ data: { formatted_balance: '0.00 AED' }})),
-          walletService.getTransactions().catch(() => ({ data: { data: [] } })),
-          invoiceService.getInvoices().catch(() => ({ data: { data: [] } }))
+        const [walletResult, transResult, invoiceResult] = await Promise.allSettled([
+          walletService.getBalance(),
+          walletService.getTransactions(),
+          invoiceService.getInvoices(),
         ]);
 
-        const walletData = walletRes?.data?.data || walletRes?.data || walletRes;
-        setWallet(walletData);
+        if (walletResult.status === 'fulfilled') {
+          const walletData = walletResult.value?.data?.data || walletResult.value?.data || walletResult.value;
+          setWallet(walletData);
+          setWalletLoadError(false);
+        } else {
+          console.error('Error fetching wallet balance:', walletResult.reason);
+          setWallet(null);
+          setWalletLoadError(true);
+        }
 
-        const transData = transRes?.data?.data || transRes?.data || [];
-        setTransactions(Array.isArray(transData) ? transData : (transData.data || []));
+        if (transResult.status === 'fulfilled') {
+          const transData = transResult.value?.data?.data || transResult.value?.data || [];
+          setTransactions(Array.isArray(transData) ? transData : (transData.data || []));
+        } else {
+          console.error('Error fetching wallet transactions:', transResult.reason);
+          setTransactions([]);
+        }
 
-        const invData = invRes?.data?.data || invRes?.data || [];
-        setInvoices(Array.isArray(invData) ? invData : (invData.data || []));
-
+        if (invoiceResult.status === 'fulfilled') {
+          const invoiceData = invoiceResult.value?.data?.data || invoiceResult.value?.data || [];
+          setInvoices(Array.isArray(invoiceData) ? invoiceData : (invoiceData.data || []));
+          setInvoiceLoadError(false);
+        } else {
+          console.error('Error fetching invoices:', invoiceResult.reason);
+          setInvoices([]);
+          setInvoiceLoadError(true);
+        }
       } catch (err) {
-        console.error("Error fetching financial data: ", err);
+        console.error('Error fetching financial data:', err);
+        setWalletLoadError(true);
+        setInvoiceLoadError(true);
       } finally {
         setIsLoading(false);
       }
@@ -49,7 +71,12 @@ export const FinancialDashboard = () => {
           'Accept': 'application/pdf'
         }
       });
-      if (!response.ok) throw new Error('Network response was not ok');
+      if (response.status === 401) {
+        clearAuthToken();
+        window.dispatchEvent(new Event('auth:unauthorized'));
+        throw new Error('Unauthorized');
+      }
+      if (!response.ok) throw new Error('Invoice download failed with status ' + response.status);
 
       const blob = await response.blob();
       const downloadUrl = window.URL.createObjectURL(blob);
@@ -89,6 +116,12 @@ export const FinancialDashboard = () => {
       </div>
 
       <div className="bg-white/80 backdrop-blur-xl rounded-[3rem] shadow-[0_15px_40px_-15px_rgba(62,39,35,0.05)] border border-white p-8 sm:p-12 min-h-[500px]">
+
+        {activeSubTab === 'wallet' && walletLoadError && (
+          <div role="alert" className="mx-auto max-w-2xl rounded-2xl border border-red-100 bg-red-50 p-6 text-center text-red-700">
+            {t('finance.feedback.loadError', 'تعذر تحميل رصيد المحفظة. يرجى المحاولة مجدداً.')}
+          </div>
+        )}
 
         {activeSubTab === 'wallet' && wallet && (
           <div className="space-y-12 animate-in fade-in slide-in-from-left-4 duration-500">
@@ -140,7 +173,11 @@ export const FinancialDashboard = () => {
 
         {activeSubTab === 'invoices' && (
           <div className="animate-in fade-in slide-in-from-right-4 duration-500 max-w-4xl mx-auto">
-            {invoices.length === 0 ? (
+            {invoiceLoadError ? (
+              <div role="alert" className="rounded-2xl border border-red-100 bg-red-50 p-6 text-center text-red-700">
+                {t('finance.feedback.invoiceLoadError', 'تعذر تحميل الفواتير. يرجى المحاولة مجدداً.')}
+              </div>
+            ) : invoices.length === 0 ? (
                 <div className="text-center py-20 bg-[#FDFCFB] rounded-[2.5rem] border border-dashed border-gray-200">
                   <div className="w-24 h-24 bg-[#F5F0E8] rounded-full flex items-center justify-center mx-auto mb-6">
                     <FileText className="w-10 h-10 text-kandura-brownDark/30" strokeWidth={1} />
