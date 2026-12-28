@@ -220,8 +220,12 @@ export const CartAndCheckout = () => {
     setIsSubmitting(true);
     const payload = {
       ...checkoutData,
-      // The backend loads selected options from the persisted design.
-      items: cartItems.map(item => ({ design_id: item.design_id, quantity: item.quantity })),
+      items: cartItems.map(item => ({
+        design_id: item.design_id,
+        quantity: item.quantity,
+        // Optional add-ons selected for this design are validated and priced by Laravel.
+        options: item.options || [],
+      })),
     };
     if (!payload.coupon_code) delete payload.coupon_code;
 
