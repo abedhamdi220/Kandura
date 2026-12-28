@@ -1,19 +1,19 @@
 <?php
 
-namespace Tests\\Feature;
+namespace Tests\Feature;
 
-use App\\Enums\\PermissionsEnum;
-use App\\Exceptions\\ApiHandlerException;
-use App\\Models\\Customer;
-use App\\Services\\AuthService;
-use Illuminate\\Foundation\\Testing\\RefreshDatabase;
-use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Facades\\Event;
-use Illuminate\\Support\\Str;
-use Spatie\\Permission\\Exceptions\\UnauthorizedException as SpatieUnauthorizedException;
-use Spatie\\Permission\\Models\\Permission;
-use Spatie\\Permission\\Models\\Role;
-use Tests\\TestCase;
+use App\Enums\PermissionsEnum;
+use App\Exceptions\ApiHandlerException;
+use App\Models\Customer;
+use App\Services\AuthService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Str;
+use Spatie\Permission\Exceptions\UnauthorizedException as SpatieUnauthorizedException;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+use Tests\TestCase;
 
 class CustomerDefaultPermissionsProductionTest extends TestCase
 {
@@ -80,6 +80,7 @@ class CustomerDefaultPermissionsProductionTest extends TestCase
             'password' => 'StrongPass123!',
         ]);
 
+        $accessToken = $customer->access_token;
         $customer->refresh();
 
         $this->assertTrue($customer->hasRole('customer', 'customer'));
@@ -87,7 +88,7 @@ class CustomerDefaultPermissionsProductionTest extends TestCase
             PermissionsEnum::CUST_PROFILE_VIEW,
             'customer'
         ));
-        $this->assertNotEmpty($customer->access_token);
+        $this->assertNotEmpty($accessToken);
     }
 
     public function test_spatie_permission_denial_is_returned_as_forbidden_not_server_error(): void
