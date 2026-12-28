@@ -220,7 +220,8 @@ export const CartAndCheckout = () => {
     setIsSubmitting(true);
     const payload = {
       ...checkoutData,
-      items: cartItems.map(item => ({ design_id: item.design_id, quantity: item.quantity, options: item.options || [] })),
+      // The backend loads selected options from the persisted design.
+      items: cartItems.map(item => ({ design_id: item.design_id, quantity: item.quantity })),
     };
     if (!payload.coupon_code) delete payload.coupon_code;
 
