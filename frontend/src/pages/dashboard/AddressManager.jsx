@@ -3,9 +3,10 @@ import { MapPin, Plus, Edit2, Trash2, Loader2, Home, Check, X, Sparkles, Chevron
 import { addressService, cityService } from '../../services/api';
 import { FieldError } from '../../components/ui/FieldError';
 import { useTranslation } from 'react-i18next'; // 🚀 استدعاء الترجمة
+import { getLocalizedValue } from '../../utils/localizedValue';
 
 export const Addresses = () => {
-  const { t } = useTranslation(); // 🚀 تعريف دالة الترجمة
+  const { t, i18n } = useTranslation(); // 🚀 تعريف دالة الترجمة
   const [addresses, setAddresses] = useState([]);
   const [cities, setCities] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -45,7 +46,7 @@ export const Addresses = () => {
       setEditingId(address.id);
       setFormData({
         city_id: address.city_id || address.city?.id || '',
-        street: typeof address.street === 'object' ? (address.street?.ar || address.street?.en) : (address.street || ''),
+        street: getLocalizedValue(address.street, i18n.resolvedLanguage || i18n.language),
         house_number: address.house_number || '',
         is_default: address.is_default || false
       });
@@ -103,12 +104,12 @@ export const Addresses = () => {
   };
 
   const getCityName = (address) => {
-    if (address.city) return address.city.name?.ar || address.city.name?.en || address.city.name || t('addresses.common.unspecified');
+    if (address.city) return getLocalizedValue(address.city.name, i18n.resolvedLanguage || i18n.language) || t('addresses.common.unspecified');
     const city = cities.find(c => c.id === Number(address.city_id));
-    return city?.name?.ar || city?.name?.en || city?.name || t('addresses.common.unspecified');
+    return getLocalizedValue(city?.name, i18n.resolvedLanguage || i18n.language) || t('addresses.common.unspecified');
   };
 
-  const getStreetName = (street) => typeof street === 'object' ? (street?.ar || street?.en) : street;
+  const getStreetName = (street) => getLocalizedValue(street, i18n.resolvedLanguage || i18n.language);
 
   return (
     <div className="space-y-10 animate-in fade-in duration-700 max-w-[1200px] mx-auto">
@@ -212,7 +213,7 @@ export const Addresses = () => {
                     onChange={e => setFormData({ ...formData, city_id: e.target.value })}
                   >
                     <option value="" disabled>{t('addresses.modal.cityPlaceholder')}</option>
-                    {cities.map(city => <option key={city.id} value={city.id}>{city.name?.ar || city.name}</option>)}
+                    {cities.map(city => <option key={city.id} value={city.id}>{getLocalizedValue(city.name, i18n.resolvedLanguage || i18n.language)}</option>)}
                   </select>
                   <ChevronRight className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-kandura-gold rotate-90 pointer-events-none" />
                 </div>
