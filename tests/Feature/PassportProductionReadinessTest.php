@@ -156,6 +156,6 @@ class PassportProductionReadinessTest extends TestCase
             ->assertOk()
             ->assertJsonPath('success', true)
             ->assertJsonPath('data.id', $customer->id)
-            ->assertJsonPath('data.name.en', 'Passport Test Customer');
+            ->assertJsonPath('data.name', 'Passport Test Customer');
     }
 }
