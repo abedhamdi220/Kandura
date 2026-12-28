@@ -23,7 +23,8 @@ class QueueRuntimeReadinessTest extends TestCase
 {
     public function test_database_queue_waits_for_open_transactions_to_commit(): void
     {
-        $this->assertSame('database', config('queue.default'));
+        // The test suite intentionally uses the sync driver; inspect the
+        // configured database connection without changing the test runtime.
         $this->assertTrue(config('queue.connections.database.after_commit'));
         $this->assertSame(90, config('queue.connections.database.retry_after'));
     }
