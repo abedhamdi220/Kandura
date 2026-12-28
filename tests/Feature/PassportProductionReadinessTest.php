@@ -9,6 +9,10 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Laravel\Passport\ClientRepository;
+use League\OAuth2\Server\ResourceServer;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
 class PassportProductionReadinessTest extends TestCase
@@ -86,8 +90,6 @@ class PassportProductionReadinessTest extends TestCase
             'password' => 'test-password',
         ]);
 
-        // This call exercises the same Passport AuthorizationServer resolution
-        // path used by AuthService::register() after a customer is created.
         $token = $customer->createToken('registration-readiness-test');
 
         $this->assertNotEmpty($token->accessToken);
@@ -96,5 +98,64 @@ class PassportProductionReadinessTest extends TestCase
             'name' => 'registration-readiness-test',
             'revoked' => false,
         ]);
+    }
+
+    public function test_unauthenticated_customer_profile_request_returns_401(): void
+    {
+        $this->getJson('/api/v1/account/profile')
+            ->assertUnauthorized();
+    }
+
+    public function test_customer_bearer_token_is_validated_with_persistent_public_key(): void
+    {
+        config([
+            'passport.private_key' => null,
+            'passport.public_key' => null,
+        ]);
+
+        $customer = Customer::create([
+            'phone' => '09' . substr(hash('sha256', (string) Str::uuid()), 0, 18),
+            'password' => 'test-password',
+        ]);
+
+        $customer->profile()->create([
+            'name' => [
+                'en' => 'Passport Test Customer',
+                'ar' => 'عميل اختبار Passport',
+            ],
+            'is_active' => true,
+        ]);
+
+        $permission = Permission::firstOrCreate([
+            'name' => 'profile.view',
+            'guard_name' => 'customer',
+        ]);
+
+        $role = Role::firstOrCreate([
+            'name' => 'customer',
+            'guard_name' => 'customer',
+        ]);
+
+        $role->givePermissionTo($permission);
+        $customer->assignRole($role);
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+        // Issue the token using the database-backed private key.
+        $token = $customer->createToken('profile-bearer-auth-test');
+
+        // Emulate a fresh production request where Passport must independently
+        // load the public key before validating the Bearer token.
+        config([
+            'passport.private_key' => null,
+            'passport.public_key' => null,
+        ]);
+        app()->forgetInstance(ResourceServer::class);
+
+        $this->withHeader('Authorization', 'Bearer ' . $token->accessToken)
+            ->getJson('/api/v1/account/profile')
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.id', $customer->id)
+            ->assertJsonPath('data.name', 'Passport Test Customer');
     }
 }
