@@ -1033,7 +1033,9 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
             'items' => [[
                 'design_id' => $design->id,
                 'quantity' => 2,
-                'options' => [$option->id],
+                // Simulate a tampered checkout payload attempting to drop
+                // the saved design's price-bearing option.
+                'options' => [],
             ]],
         ], $buyer);
 
