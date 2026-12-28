@@ -1,19 +1,19 @@
 <?php
 
-namespace Tests\\Feature;
+namespace Tests\Feature;
 
-use App\\Models\\Customer;
-use App\\Services\\PassportSigningKeyLoader;
-use Illuminate\\Foundation\\Testing\\RefreshDatabase;
-use Illuminate\\Support\\Facades\\Crypt;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Support\\Str;
-use Laravel\\Passport\\ClientRepository;
-use League\\OAuth2\\Server\\ResourceServer;
-use Spatie\\Permission\\Models\\Permission;
-use Spatie\\Permission\\Models\\Role;
-use Spatie\\Permission\\PermissionRegistrar;
-use Tests\\TestCase;
+use App\Models\Customer;
+use App\Services\PassportSigningKeyLoader;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Laravel\Passport\ClientRepository;
+use League\OAuth2\Server\ResourceServer;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
+use Tests\TestCase;
 
 class PassportProductionReadinessTest extends TestCase
 {
@@ -90,8 +90,6 @@ class PassportProductionReadinessTest extends TestCase
             'password' => 'test-password',
         ]);
 
-        // This call exercises the same Passport AuthorizationServer resolution
-        // path used by AuthService::register() after a customer is created.
         $token = $customer->createToken('registration-readiness-test');
 
         $this->assertNotEmpty($token->accessToken);
@@ -142,12 +140,11 @@ class PassportProductionReadinessTest extends TestCase
         $customer->assignRole($role);
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
-        // Issue the token after the signing-key loader has populated the
-        // private key for this application instance.
+        // Issue the token using the database-backed private key.
         $token = $customer->createToken('profile-bearer-auth-test');
 
-        // Simulate a fresh production request: config starts empty and the
-        // ResourceServer must independently load the public key from storage.
+        // Emulate a fresh production request where Passport must independently
+        // load the public key before validating the Bearer token.
         config([
             'passport.private_key' => null,
             'passport.public_key' => null,
