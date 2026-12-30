@@ -1212,3 +1212,22 @@ body.dark.kandura-admin-shell .card-img-top-placeholder {
 body.kandura-admin-shell .rating-stars i {
     font-size: .8rem;
 }
+
+
+/* Avatar fallback when an admin has not uploaded a profile image. */
+body.kandura-admin-shell .kandura-user-avatar-fallback {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    overflow: hidden;
+    border: 1px solid rgba(212, 175, 55, .55);
+    border-radius: 50%;
+    background: linear-gradient(145deg, #2a1a17, #49332a);
+    color: #f5f0e8;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1;
+}
