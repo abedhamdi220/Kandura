@@ -4174,3 +4174,148 @@ body.dark.kandura-admin-shell .ka-design-option-form .switch {
     }
 }
 
+/* Phase 16 — Admin user create/edit forms. */
+body.kandura-admin-shell .ka-admin-user-form > .row.layout-top-spacing > .col-xl-12 {
+    max-width: 980px;
+    margin-inline: auto;
+}
+
+body.kandura-admin-shell .ka-admin-user-form .widget-content.widget-content-area {
+    padding: clamp(20px, 3vw, 34px);
+    border: 1px solid var(--ka-border);
+    border-radius: 22px;
+    background: var(--ka-paper);
+    box-shadow: var(--ka-shadow);
+}
+
+body.kandura-admin-shell .ka-admin-user-form .widget-content > h3 {
+    margin: 0 0 24px;
+    padding-bottom: 17px;
+    border-bottom: 1px solid var(--ka-border);
+    color: var(--ka-espresso);
+    font-family: 'Playfair Display', 'Tajawal', serif;
+    font-size: clamp(22px, 2.1vw, 28px);
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+body.kandura-admin-shell .ka-admin-user-form form .row.mb-4 {
+    row-gap: 8px;
+    margin-bottom: 18px !important;
+}
+
+body.kandura-admin-shell .ka-admin-user-form form label {
+    display: inline-block;
+    margin-bottom: 8px;
+    color: var(--ka-espresso);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+body.kandura-admin-shell .ka-admin-user-form form .form-control {
+    min-height: 46px;
+    padding: 10px 14px;
+    border: 1px solid rgba(42, 26, 23, .14);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--ka-ink);
+    font-size: 13px;
+    box-shadow: none;
+    transition: border-color .18s ease, box-shadow .18s ease;
+}
+
+body.kandura-admin-shell .ka-admin-user-form form .form-control:focus {
+    border-color: var(--ka-gold-muted);
+    background: #fff;
+    color: var(--ka-ink);
+    box-shadow: var(--ka-focus);
+}
+
+body.kandura-admin-shell .ka-admin-user-form form .form-control::placeholder {
+    color: #a79a90;
+}
+
+body.kandura-admin-shell .ka-admin-user-form form .text-danger {
+    display: block;
+    margin-top: 7px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+body.kandura-admin-shell .ka-admin-user-form form > button[type="submit"],
+body.kandura-admin-shell .ka-admin-user-form form > a.btn {
+    min-height: 42px;
+    padding: 10px 22px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+body.kandura-admin-shell .ka-admin-user-form form > button[type="submit"] {
+    border-color: var(--ka-espresso);
+    background: var(--ka-espresso);
+    color: #fff;
+}
+
+body.kandura-admin-shell .ka-admin-user-form form > button[type="submit"]:hover {
+    border-color: var(--ka-espresso-soft);
+    background: var(--ka-espresso-soft);
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+body.kandura-admin-shell .ka-admin-user-form form > a.btn-dark {
+    border: 1px solid var(--ka-border);
+    background: var(--ka-ivory);
+    color: var(--ka-espresso);
+}
+
+body.kandura-admin-shell .ka-admin-user-form form > a.btn-dark:hover {
+    border-color: var(--ka-espresso);
+    background: var(--ka-espresso);
+    color: #fff;
+}
+
+body.dark.kandura-admin-shell .ka-admin-user-form .widget-content.widget-content-area {
+    border-color: rgba(255, 255, 255, .09);
+    background: #251b17;
+    box-shadow: 0 14px 38px rgba(0, 0, 0, .18);
+}
+
+body.dark.kandura-admin-shell .ka-admin-user-form .widget-content > h3 {
+    border-bottom-color: rgba(255, 255, 255, .08);
+    color: #f1e7da;
+}
+
+body.dark.kandura-admin-shell .ka-admin-user-form form label {
+    color: #f1e7da;
+}
+
+body.dark.kandura-admin-shell .ka-admin-user-form form .form-control {
+    border-color: rgba(255, 255, 255, .13);
+    background: #1d1512;
+    color: #f1e7da;
+}
+
+body.dark.kandura-admin-shell .ka-admin-user-form form .form-control::placeholder {
+    color: #a99a8c;
+}
+
+body.dark.kandura-admin-shell .ka-admin-user-form form > a.btn-dark {
+    border-color: rgba(255, 255, 255, .12);
+    background: #30231e;
+    color: #f1e7da;
+}
+
+@media (max-width: 767px) {
+    body.kandura-admin-shell .ka-admin-user-form .widget-content.widget-content-area {
+        padding: 18px;
+        border-radius: 18px;
+    }
+
+    body.kandura-admin-shell .ka-admin-user-form form > button[type="submit"],
+    body.kandura-admin-shell .ka-admin-user-form form > a.btn {
+        margin-top: 8px !important;
+    }
+}
+
