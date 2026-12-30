@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded', function() {
         xaxis: {
             categories: data.revenueLabels,
         },
-        colors: ['#1b55e2'],
+        colors: ['#3e2723'],
         yaxis: {
             labels: {
                 formatter: function(value) { return value >= 1000 ? (value / 1000).toFixed(1) + "k" : value; }
@@ -43,6 +43,7 @@ document.addEventListener('DOMContentLoaded', function() {
             type: 'donut',
             height: 350,
         },
+        colors: ['#3e2723', '#d4af37', '#b8941f', '#c8bba7', '#8a6f4d'],
         responsive: [{
             breakpoint: 480,
             options: { chart: { width: 200 }, legend: { position: 'bottom' } }
@@ -63,7 +64,7 @@ document.addEventListener('DOMContentLoaded', function() {
             height: 100,
             sparkline: { enabled: true },
         },
-        colors: ['#e2a03f'],
+        colors: ['#d4af37'],
         plotOptions: { bar: { columnWidth: '50%', borderRadius: 4 } },
         labels: data.dailySalesLabels,
         tooltip: {
