@@ -9,7 +9,7 @@
 @section('content')
 <div class="row layout-top-spacing">
     <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
-        <div class="doc-container">
+        <div class="doc-container kandura-coupon-form">
             <form action="{{ route('admin.coupons.store') }}" method="POST">
                 @csrf
                 <div class="row">
