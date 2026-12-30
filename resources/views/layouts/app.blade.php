@@ -46,7 +46,7 @@
     @vite(['resources/scss/layouts/horizontal-light-menu/dark/structure.scss'])
 
     <link rel="stylesheet" href="{{ asset('plugins/src/highlight/styles/monokai-sublime.css') }}">
-    <link href="{{ asset('assets/css/ux-enhancements.css') }}" rel="stylesheet">
+    <link href="{{ asset('assets/css/kandura-admin.css') }}" rel="stylesheet">
     <!-- AOS & SweetAlert -->
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
