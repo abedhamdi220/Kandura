@@ -8,12 +8,9 @@
 
 @section('content')
 
-
 <div class="login-card-wrapper">
 
-
     <div class="card-form-side">
-
 
         <div class="floating-lang">
             @if(app()->getLocale() == 'en')
@@ -24,7 +21,6 @@
         </div>
 
         <div class="brand-header">
-
             <div class="kandura-auth-brand" aria-label="Kandura Atelier Admin Studio">
                 <span class="kandura-auth-mark" aria-hidden="true">K</span>
                 <span class="kandura-auth-wordmark">
@@ -36,28 +32,27 @@
             <p class="brand-subtitle">{{ __('messages.login_subtitle') ?? 'لوحة الإدارة المركزية لنظام كندورة' }}</p>
         </div>
 
-        <form method="POST" action="{{ route('boxedSignIn') }}">
+        <form method="POST" action="{{ route('boxedSignIn') }}" action="{{ route('boxedSignIn') }}">
             @csrf
             <input type="hidden" name="device_name" value="{{ $device_name ?? request()->header('User-Agent') ?? 'web' }}">
 
-
             <div class="modern-input-group">
-                <input type="email" name="email" class="modern-input" placeholder="{{ __('messages.email_address') }}" value="{{ old('email') }}" required autofocus>
+                <label class="visually-hidden" for="admin-email">{{ __('messages.email_address') }}</label>
+                <input id="admin-email" type="email" name="email" class="modern-input" dir="ltr" autocomplete="username" inputmode="email" placeholder="{{ __('messages.email_address') }}" value="{{ old('email') }}" required autofocus>
                 <i class="fa-regular fa-envelope input-icon"></i>
                 @error('email')
                     <div class="text-danger small mt-1 ps-2">{{ $message }}</div>
                 @enderror
             </div>
 
-
             <div class="modern-input-group">
-                <input type="password" name="password" class="modern-input" placeholder="{{ __('messages.password') }}" required>
+                <label class="visually-hidden" for="admin-password">{{ __('messages.password') }}</label>
+                <input id="admin-password" type="password" name="password" class="modern-input" dir="ltr" autocomplete="current-password" placeholder="{{ __('messages.password') }}" required>
                 <i class="fa-solid fa-lock input-icon" aria-hidden="true"></i>
                 @error('password')
                     <div class="text-danger small mt-1 ps-2">{{ $message }}</div>
                 @enderror
             </div>
-
 
             <div class="extra-options">
                 <div class="form-check custom-checkbox">
@@ -66,20 +61,18 @@
                         {{ __('messages.remember_me') }}
                     </label>
                 </div>
-                <a href="#" class="forgot-link">{{ __('messages.forgot_password') }}</a>
+                <!-- Password reset is not currently implemented for admin accounts. -->
             </div>
-
 
             <button type="submit" class="btn-luxury">
                 {{ __('messages.sign_in') }} <i class="fa-solid fa-arrow-left ms-2 rtl-flip"></i>
             </button>
 
             <div class="text-center mt-4">
-                <span class="text-muted small" style="font-size: 12px;">© {{ date('Y') }} {{ __("messages.kandura_system") }}</span>
+                <span class="auth-footer text-muted small">© {{ date('Y') }} {{ __("messages.kandura_system") }}</span>
             </div>
         </form>
     </div>
-
 
     <div class="card-visual-side">
 
@@ -87,7 +80,7 @@
 
         <div class="visual-overlay">
             <div class="quote-box">
-                <h2 class="fw-bold text-white mb-2" style="font-size: 1.8rem;">{{ __("messages.heritage_authenticity") }}.<br><span style="color: var(--royal-gold);">{{ __("messages.modern_touch") }}.</span></h2>
+                <h2 class="auth-quote-title fw-bold text-white mb-2">{{ __("messages.heritage_authenticity") }}.<br><span class="auth-quote-accent">{{ __("messages.modern_touch") }}.</span></h2>
                 <p class="text-white-50 mb-0">{{ __("messages.auth_description") }}</p>
             </div>
         </div>
