@@ -2001,3 +2001,178 @@ body.dark.kandura-admin-shell .ka-orders-page .table .dropdown-item:hover {
     }
 }
 
+/* Phase 6 — Customers list: readable identity, access labels and row actions. */
+body.kandura-admin-shell .ka-customers-page .widget-content.widget-content-area {
+    padding: 22px;
+    border-radius: 22px;
+}
+
+body.kandura-admin-shell .ka-customers-page .filter-bar {
+    margin-bottom: 16px;
+}
+
+body.kandura-admin-shell .ka-customers-page .table-responsive {
+    overflow-x: auto;
+    border: 1px solid var(--ka-border);
+    border-radius: 16px;
+    background: var(--ka-paper);
+}
+
+body.kandura-admin-shell .ka-customers-page .table {
+    min-width: 900px;
+    background: transparent;
+}
+
+body.kandura-admin-shell .ka-customers-page .table thead th {
+    padding: 15px 16px;
+    border-bottom: 1px solid var(--ka-border);
+    background: var(--ka-ivory);
+    color: #74645a;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .045em;
+    white-space: nowrap;
+}
+
+body.kandura-admin-shell .ka-customers-page .table tbody td {
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(42, 26, 23, .065);
+    color: var(--ka-ink);
+    vertical-align: middle;
+}
+
+body.kandura-admin-shell .ka-customers-page .table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+body.kandura-admin-shell .ka-customers-page .table tbody tr {
+    transition: background-color .16s ease;
+}
+
+body.kandura-admin-shell .ka-customers-page .table tbody tr:hover {
+    background: rgba(212, 175, 55, .055);
+}
+
+body.kandura-admin-shell .ka-customers-page .usr-img-frame {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    overflow: hidden;
+    border: 2px solid rgba(212, 175, 55, .24);
+    border-radius: 50%;
+    background: var(--ka-ivory);
+}
+
+body.kandura-admin-shell .ka-customers-page .usr-img-frame img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+}
+
+body.kandura-admin-shell .ka-customers-page .table .text-dark {
+    color: var(--ka-espresso) !important;
+}
+
+body.kandura-admin-shell .ka-customers-page .badge-light-primary {
+    background: #f1ead8;
+    color: #80652e;
+}
+
+body.kandura-admin-shell .ka-customers-page .badge-light-success {
+    background: #eaf1e8;
+    color: #4f7355;
+}
+
+body.kandura-admin-shell .ka-customers-page .badge-light-secondary {
+    background: #f1eee8;
+    color: #756a5e;
+}
+
+body.kandura-admin-shell .ka-customers-page .table .dropdown > .dropdown-toggle {
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid transparent;
+    border-radius: 50%;
+    color: var(--ka-muted);
+    text-decoration: none;
+}
+
+body.kandura-admin-shell .ka-customers-page .table .dropdown > .dropdown-toggle:hover,
+body.kandura-admin-shell .ka-customers-page .table .dropdown.show > .dropdown-toggle {
+    border-color: rgba(212, 175, 55, .28);
+    background: rgba(212, 175, 55, .12);
+    color: var(--ka-espresso);
+}
+
+body.kandura-admin-shell .ka-customers-page .table .dropdown-menu {
+    min-width: 180px;
+    padding: 7px;
+    border: 1px solid var(--ka-border);
+    border-radius: 13px;
+    background: var(--ka-paper);
+    box-shadow: 0 12px 30px rgba(42, 26, 23, .12);
+}
+
+body.kandura-admin-shell .ka-customers-page .table .dropdown-item {
+    display: flex;
+    align-items: center;
+    min-height: 38px;
+    border-radius: 8px;
+    color: var(--ka-ink);
+    font-size: 12px;
+}
+
+body.kandura-admin-shell .ka-customers-page .table .dropdown-item:hover {
+    background: rgba(212, 175, 55, .12);
+    color: var(--ka-espresso);
+}
+
+body.dark.kandura-admin-shell .ka-customers-page .table-responsive {
+    border-color: rgba(255, 255, 255, .09);
+    background: #251b17;
+}
+
+body.dark.kandura-admin-shell .ka-customers-page .table thead th {
+    border-bottom-color: rgba(255, 255, 255, .09);
+    background: #30231e;
+    color: #d1c0ad;
+}
+
+body.dark.kandura-admin-shell .ka-customers-page .table tbody td {
+    border-bottom-color: rgba(255, 255, 255, .07);
+    color: #eee4d6;
+}
+
+body.dark.kandura-admin-shell .ka-customers-page .table .text-dark {
+    color: #f1e7da !important;
+}
+
+body.dark.kandura-admin-shell .ka-customers-page .table .dropdown-menu {
+    border-color: rgba(255, 255, 255, .10);
+    background: #2b201b;
+}
+
+body.dark.kandura-admin-shell .ka-customers-page .table .dropdown-item {
+    color: #eee4d6;
+}
+
+body.dark.kandura-admin-shell .ka-customers-page .table .dropdown-item:hover {
+    background: rgba(212, 175, 55, .14);
+    color: #f1e7da;
+}
+
+@media (max-width: 767px) {
+    body.kandura-admin-shell .ka-customers-page .widget-content.widget-content-area {
+        padding: 14px;
+    }
+
+    body.kandura-admin-shell .ka-customers-page .table thead th,
+    body.kandura-admin-shell .ka-customers-page .table tbody td {
+        padding: 12px;
+    }
+}
+
