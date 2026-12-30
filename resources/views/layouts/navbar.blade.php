@@ -1,3 +1,10 @@
+@php
+    $adminUser = Auth::guard('admin')->user();
+    $adminHomeUrl = $adminUser?->can('dashboard.view_analytics')
+        ? route('dashboard.analytics')
+        : ($adminUser?->can('dashboard.view_sales') ? route('dashboard.sales') : route('user.profile'));
+@endphp
+
 <div class="header-container container-xxl">
     <header class="header navbar navbar-expand-sm expand-header">
 
@@ -5,18 +12,17 @@
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-menu"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
         </a>
 
-        <ul class="navbar-item theme-brand flex-row text-center">
+        <ul class="navbar-item theme-brand flex-row text-center kandura-topbar-brand">
             <li class="nav-item theme-logo">
-                <div class="nav-item theme-logo">
-                    {{-- Check if user has permission to view dashboard analytics, otherwise default to home or void --}}
-                    <a href="{{ auth()->user()->can('dashboard.view_analytics') ? route('dashboard.analytics') : '#' }}">
-                        <img src="{{Vite::asset('resources/images/auth-cover.svg')}}" class="logo-light navbar-logo-g" alt="logo">
-                        <img src="{{Vite::asset('resources/images/auth-cover.svg')}}" class="logo-dark navbar-logo-g" alt="logo">
-                    </a>
-                </div>
+                <a href="{{ $adminHomeUrl }}" aria-label="Kandura Atelier home">
+                    <span class="kandura-brand-mark" aria-hidden="true">K</span>
+                </a>
             </li>
             <li class="nav-item theme-text">
-                <a href="{{ auth()->user()->can('dashboard.view_analytics') ? route('dashboard.analytics') : '#' }}" class="nav-link">{{ __('menu.Kandura_Store') }}</a>
+                <a href="{{ $adminHomeUrl }}" class="nav-link">
+                    <span class="kandura-brand-name">Kandura Atelier</span>
+                    <small class="kandura-brand-caption">ADMIN STUDIO</small>
+                </a>
             </li>
         </ul>
 
@@ -24,15 +30,11 @@
 
             <li class="nav-item dropdown language-dropdown">
                 <a href="javascript:void(0);" class="nav-link dropdown-toggle" id="language-dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                    @if(App::getLocale() == 'ar')
-                        <img src="{{Vite::asset('resources/images/1x1/qa.svg')}}" class="flag-width" alt="flag">
-                    @else
-                        <img src="{{Vite::asset('resources/images/1x1/us.svg')}}" class="flag-width" alt="flag">
-                    @endif
+                    <span class="kandura-language-pill">{{ strtoupper(App::getLocale()) }}</span>
                 </a>
                 <div class="dropdown-menu position-absolute" aria-labelledby="language-dropdown">
-                    <a class="dropdown-item d-flex" href="{{ route('language',['locale'=>'en']) }}"><img src="{{Vite::asset('resources/images/1x1/us.svg')}}" class="flag-width" alt="flag"> <span class="align-self-center">&nbsp;{{ __("menu.English") }}</span></a>
-                    <a class="dropdown-item d-flex" href="{{ route('language', ['locale'=>'ar']) }}"><img src="{{Vite::asset('resources/images/1x1/qa.svg')}}" class="flag-width" alt="flag"> <span class="align-self-center">&nbsp;{{ __("menu.Arabic") }}</span></a>
+                    <a class="dropdown-item d-flex" href="{{ route('language',['locale'=>'en']) }}"><span class="kandura-language-option-code">EN</span><span class="align-self-center">{{ __("menu.English") }}</span></a>
+                    <a class="dropdown-item d-flex" href="{{ route('language', ['locale'=>'ar']) }}"><span class="kandura-language-option-code">AR</span><span class="align-self-center">{{ __("menu.Arabic") }}</span></a>
                 </div>
             </li>
 
