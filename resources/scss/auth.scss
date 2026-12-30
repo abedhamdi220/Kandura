@@ -10,7 +10,7 @@
     --soft-gray: #f5f0e8;
 }
 
-body {
+body.form {
     min-height: 100vh;
     min-height: 100svh;
     margin: 0;
@@ -342,7 +342,7 @@ body :focus-visible {
 }
 
 @media (max-width: 900px) {
-    body {
+    body.form {
         min-height: 100vh;
         min-height: 100svh;
         padding: 0;
