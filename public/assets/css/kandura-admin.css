@@ -2820,3 +2820,37 @@ body.dark.kandura-admin-shell .kandura-admin-permissions-page .permission-footer
     background: #e4c568;
     color: #2a1a17;
 }
+
+
+/* Phase 23 — wallet preview financial display and transaction references. */
+body.kandura-admin-shell .kandura-admin-wallet-preview .ka-wallet-balance-value {
+    color: var(--ka-espresso);
+    font-size: 1.5rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+body.dark.kandura-admin-shell .kandura-admin-wallet-preview .ka-wallet-balance-value {
+    color: #f1e7da;
+}
+
+body.kandura-admin-shell .kandura-admin-wallet-preview .ka-wallet-reference-id {
+    color: var(--ka-espresso);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+body.dark.kandura-admin-shell .kandura-admin-wallet-preview .ka-wallet-reference-id {
+    color: #f1e7da;
+}
+
+body.kandura-admin-shell .kandura-admin-wallet-preview .ka-wallet-reference-description {
+    display: block;
+    max-width: 260px;
+    margin-top: 3px;
+    color: var(--ka-muted);
+    font-size: .78rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}

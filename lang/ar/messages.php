@@ -99,6 +99,7 @@ return [
     "Cash on Delivery"=> "الدفع عند الاستلام",
     "Wallet Balance"=> "رصيد المحفظة",
     "Credit Card"=> "بطاقة ائتمان",
+    "Admin Adjustment"=> "تسوية بواسطة المسؤول",
     "Paid"=> "مدفوع",
     "Unpaid"=> "غير مدفوع",
     "Failed"=> "فاشل",

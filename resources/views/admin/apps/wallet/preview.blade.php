@@ -6,7 +6,7 @@
 @endsection
 
 @section('content')
-<div class="row invoice layout-top-spacing layout-spacing">
+<div class="row invoice layout-top-spacing layout-spacing kandura-admin-wallet-preview">
     <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
         <div class="doc-container">
             <div class="row">
@@ -36,8 +36,8 @@
                                                     </p>
                                                     <p class="inv-created-date mt-sm-5 mt-3">
                                                         <span class="inv-title">{{ __('menu.current_balance') }} : </span>
-                                                        <span class="inv-date" style="font-size: 1.5em; font-weight: bold;">
-                                                            ${{ number_format($wallet->balance, 2) }}
+                                                        <span class="inv-date ka-wallet-balance-value">
+                                                            {{ number_format($wallet->balance, 2) }} {{ __('menu.AED') }}
                                                         </span>
                                                     </p>
                                                 </div>
@@ -60,28 +60,33 @@
                                                     </thead>
                                                     <tbody>
                                                         @forelse($transactions as $transaction)
+                                                        @php
+                                                            $isCredit = in_array($transaction->type->value, ['deposit', 'refund'], true);
+                                                        @endphp
                                                         <tr>
                                                             <td>{{ $transaction->created_at->format('d M Y, h:i A') }}</td>
                                                             <td>
-                                                                {{-- FIX: Access ->value because type is an Enum object --}}
-                                                                @if($transaction->type->value === 'deposit')
-                                                                    <span class="badge badge-light-success">{{ __('menu.deposit') }}</span>
-                                                                @elseif($transaction->type->value === 'withdraw')
-                                                                    <span class="badge badge-light-danger">{{ __('menu.withdraw') }}</span>
-                                                                @elseif($transaction->type->value === 'payment')
-                                                                    <span class="badge badge-light-warning">{{ __('menu.payment') }}</span>
+                                                                <span class="badge {{ $isCredit ? 'badge-light-success' : 'badge-light-danger' }}">
+                                                                    {{ $transaction->type->label() }}
+                                                                </span>
+                                                            </td>
+                                                            <td>{{ $transaction->method->label() }}</td>
+                                                            <td>
+                                                                @if($transaction->reference_id !== null)
+                                                                    <span class="ka-wallet-reference-id">#{{ $transaction->reference_id }}</span>
                                                                 @else
-                                                                    <span class="badge badge-light-info">{{ ucfirst($transaction->type->value) }}</span>
+                                                                    <span class="text-muted">{{ __('menu.na') }}</span>
+                                                                @endif
+                                                                @if(filled($transaction->meta['description'] ?? null))
+                                                                    <small class="ka-wallet-reference-description">{{ $transaction->meta['description'] }}</small>
                                                                 @endif
                                                             </td>
-                                                            <td>{{ $transaction->method }}</td>
-                                                            <td>{{ $transaction->meta['descriptions'] ?? ($transaction->meta['description'] ?? __('menu.na')) }}</td>
                                                             <td class="text-end">
 
-                                                                @if($transaction->type->value === 'deposit')
-                                                                    <span class="text-success">+ ${{ number_format($transaction->amount, 2) }}</span>
+                                                                @if($isCredit)
+                                                                    <span class="text-success">+ {{ number_format($transaction->amount, 2) }} {{ __('menu.AED') }}</span>
                                                                 @else
-                                                                    <span class="text-danger">- ${{ number_format($transaction->amount, 2) }}</span>
+                                                                    <span class="text-danger">- {{ number_format($transaction->amount, 2) }} {{ __('menu.AED') }}</span>
                                                                 @endif
                                                             </td>
                                                         </tr>
