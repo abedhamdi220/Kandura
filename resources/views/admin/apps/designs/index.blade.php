@@ -7,7 +7,7 @@
     @vite(['resources/scss/dark/assets/pages/customer-list.scss'])
 @endsection
 @section('content')
-<div class="layout-px-spacing">
+<div class="layout-px-spacing ka-designs-list-page">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h4 class="mb-0">{{ __('menu.Designs Managament') }}</h4>
     </div>
