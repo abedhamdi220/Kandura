@@ -227,7 +227,7 @@ class PrivateDesignMediaTest extends TestCase
                 UploadedFile::fake()->image('showcase-design.png', 20, 20),
             ],
         ], $customer->id);
-        app(DesignService::class)->createDesign([
+        $hiddenDesign = app(DesignService::class)->createDesign([
             'name' => ['en' => 'Hidden design'],
             'is_public' => false,
             'images' => [
@@ -240,7 +240,7 @@ class PrivateDesignMediaTest extends TestCase
 
         $entries = collect($response->json('data'));
         $this->assertTrue($entries->contains('id', $publicDesign->id));
-        $this->assertFalse($entries->contains('name.en', 'Hidden design'));
+        $this->assertFalse($entries->contains('id', $hiddenDesign->id));
 
         $publicEntry = $entries->firstWhere('id', $publicDesign->id);
         $mediaUrl = $publicEntry['media'][0]['url'] ?? null;
