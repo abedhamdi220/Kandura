@@ -18,7 +18,7 @@
 
                     {{-- عرض رسائل الخطأ من السيرفر --}}
                     @if(session('error'))
-                        <div class="alert alert-danger mb-4">
+                        <div class="alert alert-danger mb-4" role="alert">
                             {{ session('error') }}
                         </div>
                     @endif
@@ -38,7 +38,7 @@
                                         <div class="withdraw-card mb-4">
                                             <div class="d-flex align-items-center">
                                                 <div class="avatar avatar-xl me-3">
-                                                    <img src="{{ $customer->profile?->avatar_url?? Vite::asset('resources/images/profile-12.jpeg') }}" class="rounded-circle border border-danger p-1">
+                                                    <img src="{{ $customer->profile?->avatar_url?? Vite::asset('resources/images/profile-12.jpeg') }}" alt="{{ $customer->profile?->name ?? __('menu.Unknown') }}" class="rounded-circle border border-danger p-1">
                                                 </div>
                                                 <div>
                                                     <h5 class="mb-0 fw-bold">{{ $customer->profile?->name ?? __('menu.Unknown') }}</h5>
@@ -53,18 +53,18 @@
                                                     <div class="form-group">
                                                         <label for="amount" class="form-label fw-bold">{{ __('menu.withdraw_amount') }}</label>
                                                         <div class="input-group">
-                                                            <span class="input-group-text bg-danger text-white border-0 ka-wallet-currency-label">{{ __('menu.currency_code') }}</span>
-                                                            <input type="number" step="0.01" min="0.01" class="form-control" id="amount" name="amount" placeholder="0.00" required>
+                                                            <span class="input-group-text bg-danger text-white border-0 ka-wallet-currency-label" aria-hidden="true">{{ __('menu.currency_code') }}</span>
+                                                            <input type="number" step="0.01" min="0.01" class="form-control" id="amount" name="amount" placeholder="0.00" required @error('amount') aria-describedby="amount-error" @enderror>
                                                         </div>
-                                                        @error('amount') <div class="text-danger mt-1 small">{{ $message }}</div> @enderror
+                                                        @error('amount') <div id="amount-error" class="text-danger mt-1 small" role="alert">{{ $message }}</div> @enderror
                                                     </div>
                                                 </div>
 
                                                 <div class="col-md-6">
                                                     <div class="form-group">
                                                         <label for="description" class="form-label fw-bold">{{ __('menu.description_optional') }}</label>
-                                                        <input type="text" class="form-control" id="description" name="description" placeholder="{{ __('menu.reason_for_withdrawal') }}">
-                                                        @error('description') <div class="text-danger mt-1 small">{{ $message }}</div> @enderror
+                                                        <input type="text" class="form-control" id="description" name="description" placeholder="{{ __('menu.reason_for_withdrawal') }}" @error('description') aria-describedby="description-error" @enderror>
+                                                        @error('description') <div id="description-error" class="text-danger mt-1 small" role="alert">{{ $message }}</div> @enderror
                                                     </div>
                                                 </div>
                                             </div>
