@@ -4171,3 +4171,24 @@ body.dark.kandura-admin-shell .text-info,
 body.dark.kandura-admin-shell .text-primary-emphasis {
     color: #e4c568 !important;
 }
+
+
+/* Phase 34 — use espresso surfaces for legacy dark secondary actions. */
+body.kandura-admin-shell .btn-dark {
+    border-color: var(--ka-espresso) !important;
+    background: var(--ka-espresso) !important;
+    color: #fff !important;
+}
+
+body.kandura-admin-shell .btn-dark:hover,
+body.kandura-admin-shell .btn-dark:focus {
+    border-color: var(--ka-espresso-soft) !important;
+    background: var(--ka-espresso-soft) !important;
+    color: #fff !important;
+}
+
+body.dark.kandura-admin-shell .btn-dark {
+    border-color: rgba(212, 175, 55, .28) !important;
+    background: #30221d !important;
+    color: #f1e7da !important;
+}
