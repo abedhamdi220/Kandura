@@ -6,8 +6,8 @@
     @vite(['resources/scss/dark/plugins/table/datatable/dt-global_style.scss'])
     @vite(['resources/scss/light/assets/pages/customer-list.scss'])
     @vite(['resources/scss/dark/assets/pages/customer-list.scss'])
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+
+
 @endsection
 
 @section('content')
@@ -143,32 +143,41 @@
 
 @section('scripts')
 <script type="module" src="{{ asset('plugins/src/global/vendors.min.js') }}"></script>
-<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        AOS.init();
+        if (window.AOS) window.AOS.init();
         if(typeof feather !== 'undefined') { feather.replace(); }
 
         const successMsg = @json(session('success'));
-        if(successMsg) {
-            Swal.fire({ icon: 'success', title: 'Success', text: successMsg });
+        if (successMsg && window.Swal) {
+            window.Swal.fire({ icon: 'success', title: 'Success', text: successMsg });
         }
         document.querySelectorAll('.confirm-delete').forEach(button => {
             button.addEventListener('click', function() {
-                Swal.fire({
-                    title: 'Are you sure?',
-                    text: "You won't be able to revert this!",
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonColor: '#3085d6',
-                    cancelButtonColor: '#d33',
-                    confirmButtonText: 'Yes, delete it!'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        this.closest('form').submit();
-                    }
-                });
+                const deleteForm = this.closest('form');
+                if (!deleteForm) return;
+
+                if (window.Swal) {
+                    window.Swal.fire({
+                        title: 'Are you sure?',
+                        text: "You won't be able to revert this!",
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#2a1a17',
+                        cancelButtonColor: '#83756c',
+                        confirmButtonText: 'Yes, delete it!'
+                    }).then((result) => {
+                        if (result.isConfirmed) deleteForm.submit();
+                    });
+                    return;
+                }
+
+                // Keep the confirmation step if an extension blocks SweetAlert.
+                if (window.confirm("You won't be able to revert this. Continue?")) {
+                    deleteForm.submit();
+                }
             });
         });
     });
