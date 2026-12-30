@@ -56,6 +56,36 @@ body.kandura-admin-shell :focus-visible {
     box-shadow: var(--ka-focus);
 }
 
+body.dark.kandura-admin-shell {
+    font-weight: 500;
+}
+
+body.kandura-admin-shell .logo-light,
+body:not(.dark) .kandura-admin-shell .logo-light {
+    display: block;
+}
+
+body.kandura-admin-shell .logo-dark,
+body:not(.dark) .kandura-admin-shell .logo-dark {
+    display: none;
+}
+
+body.dark.kandura-admin-shell .logo-light {
+    display: none;
+}
+
+body.dark.kandura-admin-shell .logo-dark {
+    display: block;
+}
+
+body.rtl.kandura-admin-shell .ms-0 {
+    margin-right: 0 !important;
+}
+
+body.rtl.kandura-admin-shell .me-0 {
+    margin-left: 0 !important;
+}
+
 /* Header */
 body.kandura-admin-shell .header-container {
     min-height: var(--ka-header-height);
@@ -742,6 +772,14 @@ body.rtl.kandura-admin-shell .sidebar-wrapper #sidebar .theme-brand .nav-logo {
 
 body.rtl.kandura-admin-shell #sidebar ul.menu-categories li.menu > .dropdown-toggle {
     text-align: right;
+}
+
+body.rtl.kandura-admin-shell #sidebar ul.menu-categories li.menu > .dropdown-toggle svg.feather-chevron-right {
+    transform: rotate(180deg);
+}
+
+body.rtl.kandura-admin-shell #sidebar ul.menu-categories li.menu > .dropdown-toggle[aria-expanded="true"] svg.feather-chevron-right {
+    transform: rotate(270deg);
 }
 
 body.rtl.kandura-admin-shell .action-area {
