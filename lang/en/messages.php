@@ -99,6 +99,7 @@ return [
     "Cash on Delivery"=> "Cash on Delivery",
     "Wallet Balance"=> "Wallet Balance",
     "Credit Card"=> "Credit Card",
+    "Admin Adjustment"=> "Admin Adjustment",
     "Paid"=> "Paid",
     "Unpaid"=> "Unpaid",
     "Failed"=> "Failed",
