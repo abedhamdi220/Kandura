@@ -1,0 +1,1112 @@
+/* Kandura Atelier — Admin design system
+   Shared shell overrides only. Keep page-specific behaviour in its own view. */
+
+:root {
+    --ka-espresso: #2a1a17;
+    --ka-espresso-soft: #3a2924;
+    --ka-gold: #d4af37;
+    --ka-gold-muted: #b88f45;
+    --ka-ivory: #f5f0e8;
+    --ka-paper: #fdfcfb;
+    --ka-ink: #34231e;
+    --ka-muted: #83756c;
+    --ka-border: rgba(42, 26, 23, 0.10);
+    --ka-shadow: 0 14px 38px rgba(42, 26, 23, 0.07);
+    --ka-radius: 18px;
+    --ka-sidebar-width: 272px;
+    --ka-sidebar-collapsed: 82px;
+    --ka-header-height: 76px;
+    --ka-focus: 0 0 0 3px rgba(212, 175, 55, 0.24);
+}
+
+html {
+    min-height: 100%;
+}
+
+body.kandura-admin-shell {
+    background: var(--ka-ivory);
+    color: var(--ka-ink);
+    font-family: 'Cairo', 'Nunito', 'Segoe UI', Tahoma, sans-serif;
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body.kandura-admin-shell h1,
+body.kandura-admin-shell h2,
+body.kandura-admin-shell h3,
+body.kandura-admin-shell h4,
+body.kandura-admin-shell h5,
+body.kandura-admin-shell h6 {
+    color: var(--ka-espresso);
+    font-family: 'Cairo', 'Nunito', sans-serif;
+    font-weight: 700;
+}
+
+body.kandura-admin-shell p {
+    color: var(--ka-muted);
+}
+
+body.kandura-admin-shell a {
+    transition: color .18s ease, background-color .18s ease, border-color .18s ease;
+}
+
+body.kandura-admin-shell :focus-visible {
+    outline: none;
+    box-shadow: var(--ka-focus);
+}
+
+body.dark.kandura-admin-shell {
+    font-weight: 500;
+}
+
+body.kandura-admin-shell .logo-light,
+body:not(.dark) .kandura-admin-shell .logo-light {
+    display: block;
+}
+
+body.kandura-admin-shell .logo-dark,
+body:not(.dark) .kandura-admin-shell .logo-dark {
+    display: none;
+}
+
+body.dark.kandura-admin-shell .logo-light {
+    display: none;
+}
+
+body.dark.kandura-admin-shell .logo-dark {
+    display: block;
+}
+
+body.rtl.kandura-admin-shell .ms-0 {
+    margin-right: 0 !important;
+}
+
+body.rtl.kandura-admin-shell .me-0 {
+    margin-left: 0 !important;
+}
+
+/* Header */
+body.kandura-admin-shell .header-container {
+    min-height: var(--ka-header-height);
+    padding: 10px 0;
+    background: rgba(253, 252, 251, .94);
+    border-bottom: 1px solid var(--ka-border);
+    box-shadow: 0 4px 20px rgba(42, 26, 23, .035);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+
+body.kandura-admin-shell .header-container .navbar {
+    min-height: 54px;
+    margin-inline: 26px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+body.kandura-admin-shell .navbar-expand-sm .navbar-item {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+}
+
+body.kandura-admin-shell .navbar-expand-sm .navbar-item .nav-item {
+    align-self: center;
+}
+
+body.kandura-admin-shell .navbar-expand-sm .navbar-item .nav-link {
+    color: var(--ka-espresso);
+}
+
+body.kandura-admin-shell .navbar-expand-sm .navbar-item .nav-link:hover,
+body.kandura-admin-shell .navbar-expand-sm .navbar-item .nav-link:focus {
+    color: var(--ka-gold-muted);
+}
+
+body.kandura-admin-shell .kandura-topbar-brand {
+    display: flex;
+    flex-direction: row !important;
+    align-items: center;
+    gap: 10px;
+    margin: 0 auto 0 0;
+    padding: 0;
+}
+
+body.rtl.kandura-admin-shell .kandura-topbar-brand {
+    margin: 0 0 0 auto;
+}
+
+.kandura-brand-mark {
+    width: 42px;
+    height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 42px;
+    border-radius: 14px;
+    color: #fff !important;
+    background: linear-gradient(145deg, var(--ka-espresso), #49332a);
+    border: 1px solid rgba(212, 175, 55, .48);
+    box-shadow: 0 7px 16px rgba(42, 26, 23, .16);
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.kandura-topbar-brand .theme-logo a,
+.kandura-sidebar-brand .theme-logo a {
+    display: inline-flex;
+    text-decoration: none;
+}
+
+.kandura-topbar-brand .theme-text a,
+.kandura-sidebar-brand .theme-text a {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    padding: 0 !important;
+    color: var(--ka-espresso) !important;
+    font-size: 17px !important;
+    font-weight: 700 !important;
+    line-height: 1.25 !important;
+    text-decoration: none;
+}
+
+.kandura-brand-name {
+    color: inherit;
+    letter-spacing: -.02em;
+}
+
+.kandura-brand-caption {
+    display: block;
+    margin-top: 3px;
+    color: var(--ka-gold-muted);
+    font-family: 'Nunito', sans-serif;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .18em;
+    line-height: 1.2;
+}
+
+body.kandura-admin-shell .action-area {
+    margin-inline-start: auto;
+}
+
+body.kandura-admin-shell .action-area .nav-item {
+    margin-inline: 4px !important;
+}
+
+body.kandura-admin-shell .action-area .nav-link {
+    min-width: 38px;
+    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+}
+
+body.kandura-admin-shell .action-area .nav-link:hover {
+    background: rgba(212, 175, 55, .12);
+}
+
+.kandura-language-pill,
+.kandura-language-option-code {
+    min-width: 30px;
+    height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--ka-border);
+    border-radius: 8px;
+    background: var(--ka-ivory);
+    color: var(--ka-espresso);
+    font: 800 10px/1 'Nunito', sans-serif;
+    letter-spacing: .04em;
+}
+
+.kandura-language-option-code {
+    margin-inline-end: 10px;
+}
+
+body.kandura-admin-shell .navbar .sidebarCollapse {
+    color: var(--ka-espresso);
+}
+
+body.kandura-admin-shell .navbar .sidebarCollapse svg {
+    stroke: currentColor;
+}
+
+/* Vertical administration navigation */
+body.kandura-admin-shell .sidebar-wrapper {
+    position: fixed;
+    z-index: 1030;
+    top: 92px;
+    bottom: 18px;
+    left: 22px;
+    right: auto;
+    width: var(--ka-sidebar-width);
+    max-width: var(--ka-sidebar-width);
+    margin: 0;
+    padding: 0 !important;
+    background: transparent;
+    border: 0;
+    transition: width .22s ease, left .22s ease, right .22s ease;
+}
+
+body.rtl.kandura-admin-shell .sidebar-wrapper {
+    left: auto;
+    right: 22px;
+}
+
+body.kandura-admin-shell .sidebar-wrapper #sidebar {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid rgba(212, 175, 55, .17);
+    border-radius: 22px;
+    background: var(--ka-espresso);
+    box-shadow: 0 18px 42px rgba(42, 26, 23, .16);
+}
+
+body.kandura-admin-shell #sidebar .theme-brand {
+    flex: 0 0 auto;
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 18px 16px;
+    border: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, .10);
+    border-radius: 0;
+    background: transparent;
+}
+
+body.kandura-admin-shell .sidebar-wrapper.sidebar-theme .theme-brand .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+body.kandura-admin-shell #sidebar .theme-brand .theme-logo img {
+    width: 40px;
+    height: 40px;
+}
+
+body.kandura-admin-shell #sidebar .theme-brand .theme-text a {
+    color: #fff !important;
+    font-size: 17px !important;
+}
+
+body.kandura-admin-shell #sidebar .theme-brand .kandura-brand-caption {
+    color: #d9bd78;
+}
+
+body.kandura-admin-shell .sidebar-wrapper .sidebar-toggle {
+    display: flex;
+    align-items: center;
+}
+
+body.kandura-admin-shell .sidebar-wrapper .sidebar-toggle .sidebarCollapse {
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, .15);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, .06);
+    color: #f8f1e4;
+}
+
+body.kandura-admin-shell .sidebar-wrapper .sidebar-toggle .sidebarCollapse:hover {
+    border-color: rgba(212, 175, 55, .55);
+    background: rgba(212, 175, 55, .12);
+}
+
+body.kandura-admin-shell .sidebar-wrapper .sidebar-toggle .sidebarCollapse svg {
+    width: 18px;
+    height: 18px;
+    color: inherit;
+}
+
+body.kandura-admin-shell #sidebar ul.menu-categories {
+    flex: 1 1 auto;
+    display: block !important;
+    width: 100%;
+    height: auto !important;
+    max-height: none;
+    margin: 0;
+    padding: 12px 12px 24px;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+}
+
+body.kandura-admin-shell #sidebar ul.menu-categories li.menu {
+    width: 100%;
+    height: auto;
+    margin: 0 !important;
+    padding: 3px 0;
+}
+
+body.kandura-admin-shell #sidebar ul.menu-categories li.menu.menu-heading {
+    display: block !important;
+    height: auto;
+    margin-top: 8px !important;
+    padding: 7px 0 3px;
+}
+
+body.kandura-admin-shell #sidebar ul.menu-categories li.menu.menu-heading > .heading {
+    display: block;
+    padding: 10px 12px 5px;
+    color: #d5b66c;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .14em;
+    line-height: 1.4;
+    text-transform: uppercase;
+}
+
+body.kandura-admin-shell #sidebar ul.menu-categories li.menu.menu-heading .feather-minus {
+    display: none !important;
+}
+
+body.kandura-admin-shell #sidebar ul.menu-categories li.menu > .dropdown-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0;
+    padding: 11px 12px;
+    border: 1px solid transparent !important;
+    border-radius: 12px;
+    background: transparent;
+    color: rgba(255, 250, 242, .82);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.45;
+    text-decoration: none;
+}
+
+body.kandura-admin-shell #sidebar ul.menu-categories li.menu > .dropdown-toggle > div:first-child {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+}
+
+body.kandura-admin-shell #sidebar ul.menu-categories li.menu > .dropdown-toggle svg:not(.badge-icon) {
+    width: 19px;
+    height: 19px;
+    flex: 0 0 19px;
+    margin: 0;
+    color: #d7c7ad;
+    stroke-width: 1.7px;
+}
+
+body.kandura-admin-shell #sidebar ul.menu-categories li.menu > .dropdown-toggle svg.feather-chevron-right {
+    display: block !important;
+    width: 15px;
+    height: 15px;
+    color: rgba(255, 250, 242, .50);
+}
+
+body.kandura-admin-shell #sidebar ul.menu-categories li.menu > .dropdown-toggle:hover {
+    background: rgba(255, 255, 255, .075);
+    color: #fff;
+}
+
+body.kandura-admin-shell #sidebar ul.menu-categories li.menu > .dropdown-toggle:hover svg {
+    color: #e6c875;
+}
+
+body.kandura-admin-shell #sidebar ul.menu-categories li.menu.active > .dropdown-toggle,
+body.kandura-admin-shell #sidebar ul.menu-categories li.menu > .dropdown-toggle[aria-expanded="true"] {
+    border-color: rgba(212, 175, 55, .16) !important;
+    background: rgba(212, 175, 55, .13);
+    color: #f1d994;
+}
+
+body.kandura-admin-shell #sidebar ul.menu-categories li.menu.active > .dropdown-toggle svg,
+body.kandura-admin-shell #sidebar ul.menu-categories li.menu > .dropdown-toggle[aria-expanded="true"] svg {
+    color: #e2c16d;
+}
+
+body.kandura-admin-shell #sidebar ul.menu-categories li.menu ul.submenu {
+    position: static !important;
+    inset: auto !important;
+    width: 100%;
+    max-width: none;
+    margin: 3px 0 5px !important;
+    padding: 4px 0 4px;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+body.kandura-admin-shell #sidebar ul.menu-categories li.menu ul.submenu > li {
+    padding: 1px 0;
+    overflow: visible;
+}
+
+body.kandura-admin-shell #sidebar ul.menu-categories li.menu ul.submenu > li > a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 36px;
+    margin: 0;
+    padding: 8px 12px 8px 42px;
+    border-radius: 9px;
+    color: rgba(255, 250, 242, .62);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.5;
+    white-space: normal;
+}
+
+body.rtl.kandura-admin-shell #sidebar ul.menu-categories li.menu ul.submenu > li > a {
+    padding: 8px 42px 8px 12px;
+}
+
+body.kandura-admin-shell #sidebar ul.menu-categories li.menu ul.submenu > li > a::before {
+    position: absolute;
+    top: 50%;
+    left: 24px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .32);
+    content: "";
+    transform: translateY(-50%);
+}
+
+body.rtl.kandura-admin-shell #sidebar ul.menu-categories li.menu ul.submenu > li > a::before {
+    right: 24px;
+    left: auto;
+}
+
+body.kandura-admin-shell #sidebar ul.menu-categories li.menu ul.submenu > li > a:hover,
+body.kandura-admin-shell #sidebar ul.menu-categories li.menu ul.submenu > li.active > a {
+    background: rgba(255, 255, 255, .07);
+    color: #f0d58d !important;
+}
+
+body.kandura-admin-shell #sidebar ul.menu-categories li.menu ul.submenu > li > a:hover::before,
+body.kandura-admin-shell #sidebar ul.menu-categories li.menu ul.submenu > li.active > a::before {
+    background: var(--ka-gold);
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, .13);
+}
+
+/* Content canvas */
+body.kandura-admin-shell #content {
+    width: auto;
+    min-width: 0;
+    flex: 1 1 auto;
+    margin-top: 96px;
+    margin-right: 24px;
+    margin-left: calc(var(--ka-sidebar-width) + 48px);
+    transition: margin .22s ease;
+}
+
+body.rtl.kandura-admin-shell #content {
+    margin-right: calc(var(--ka-sidebar-width) + 48px);
+    margin-left: 24px;
+}
+
+body.kandura-admin-shell #content .middle-content {
+    padding: 0 !important;
+}
+
+body.kandura-admin-shell .layout-px-spacing {
+    min-height: calc(100vh - 150px) !important;
+    padding: 0 !important;
+}
+
+body.kandura-admin-shell .layout-top-spacing {
+    margin-top: 14px;
+}
+
+body.kandura-admin-shell .layout-spacing {
+    padding-bottom: 20px;
+}
+
+body.kandura-admin-shell .page-meta {
+    margin-top: 12px;
+}
+
+body.kandura-admin-shell .page-title h3,
+body.kandura-admin-shell .page-header h3 {
+    color: var(--ka-espresso);
+    font-size: clamp(20px, 2vw, 27px);
+    font-weight: 800;
+    letter-spacing: -.025em;
+}
+
+/* Shared surfaces */
+body.kandura-admin-shell .widget,
+body.kandura-admin-shell .widget-content-area,
+body.kandura-admin-shell .statbox,
+body.kandura-admin-shell .card,
+body.kandura-admin-shell .widget-chart-one,
+body.kandura-admin-shell .widget-chart-two,
+body.kandura-admin-shell .widget-chart-three,
+body.kandura-admin-shell .widget-table-two,
+body.kandura-admin-shell .widget-table-three {
+    border: 1px solid var(--ka-border);
+    border-radius: var(--ka-radius);
+    background: var(--ka-paper);
+    box-shadow: var(--ka-shadow);
+}
+
+body.kandura-admin-shell .widget {
+    overflow: hidden;
+}
+
+body.kandura-admin-shell .widget-content-area,
+body.kandura-admin-shell .card-body {
+    color: var(--ka-ink);
+}
+
+body.kandura-admin-shell .widget-heading {
+    padding: 18px 20px 12px;
+}
+
+body.kandura-admin-shell .widget-heading h5,
+body.kandura-admin-shell .widget-heading h6,
+body.kandura-admin-shell .card-title {
+    color: var(--ka-espresso);
+    font-weight: 700;
+}
+
+body.kandura-admin-shell .widget-content {
+    color: var(--ka-ink);
+}
+
+body.kandura-admin-shell .text-muted {
+    color: var(--ka-muted) !important;
+}
+
+/* Forms and actions */
+body.kandura-admin-shell .form-control,
+body.kandura-admin-shell .form-select,
+body.kandura-admin-shell .custom-select {
+    min-height: 42px;
+    border: 1px solid rgba(42, 26, 23, .15);
+    border-radius: 11px;
+    background-color: #fff;
+    color: var(--ka-ink);
+    box-shadow: none;
+}
+
+body.kandura-admin-shell textarea.form-control {
+    min-height: 100px;
+}
+
+body.kandura-admin-shell .form-control:focus,
+body.kandura-admin-shell .form-select:focus,
+body.kandura-admin-shell .custom-select:focus {
+    border-color: var(--ka-gold-muted);
+    background-color: #fff;
+    color: var(--ka-ink);
+    box-shadow: var(--ka-focus);
+}
+
+body.kandura-admin-shell .form-control::placeholder {
+    color: #a79a90;
+}
+
+body.kandura-admin-shell .btn {
+    border-radius: 10px;
+    font-weight: 600;
+    transition: transform .16s ease, background-color .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+
+body.kandura-admin-shell .btn-primary {
+    border-color: var(--ka-espresso);
+    background: var(--ka-espresso);
+    color: #fff;
+}
+
+body.kandura-admin-shell .btn-primary:hover,
+body.kandura-admin-shell .btn-primary:focus {
+    border-color: var(--ka-espresso-soft);
+    background: var(--ka-espresso-soft);
+    color: #fff;
+    box-shadow: 0 8px 18px rgba(42, 26, 23, .15);
+    transform: translateY(-1px);
+}
+
+body.kandura-admin-shell .btn-outline-primary {
+    border-color: rgba(42, 26, 23, .28);
+    color: var(--ka-espresso);
+}
+
+body.kandura-admin-shell .btn-outline-primary:hover {
+    border-color: var(--ka-espresso);
+    background: var(--ka-espresso);
+    color: #fff;
+}
+
+body.kandura-admin-shell .btn-link,
+body.kandura-admin-shell a:not(.dropdown-toggle):not(.nav-link) {
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+}
+
+body.kandura-admin-shell .btn-link {
+    color: var(--ka-gold-muted);
+}
+
+/* Tables */
+body.kandura-admin-shell .table {
+    --bs-table-color: var(--ka-ink);
+    --bs-table-bg: transparent;
+    margin-bottom: 0;
+    color: var(--ka-ink);
+}
+
+body.kandura-admin-shell .table thead th {
+    border-bottom: 1px solid var(--ka-border);
+    background: rgba(245, 240, 232, .7);
+    color: #74645a;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+body.kandura-admin-shell .table > :not(caption) > * > * {
+    padding: 13px 14px;
+    border-bottom-color: rgba(42, 26, 23, .08);
+    vertical-align: middle;
+}
+
+body.kandura-admin-shell .table tbody tr:hover {
+    background: rgba(212, 175, 55, .055);
+}
+
+/* Status labels and pagination */
+body.kandura-admin-shell .badge {
+    border-radius: 999px;
+    font-weight: 700;
+    letter-spacing: .01em;
+    padding: .45em .72em;
+}
+
+body.kandura-admin-shell .pagination .page-link {
+    margin: 0 2px;
+    border: 1px solid var(--ka-border);
+    border-radius: 9px !important;
+    background: var(--ka-paper);
+    color: var(--ka-espresso);
+}
+
+body.kandura-admin-shell .pagination .page-item.active .page-link {
+    border-color: var(--ka-espresso);
+    background: var(--ka-espresso);
+    color: #fff;
+}
+
+/* Footer */
+body.kandura-admin-shell .footer-wrapper.kandura-admin-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 28px;
+    padding: 16px 4px 20px;
+    border-top: 1px solid var(--ka-border);
+    background: transparent;
+}
+
+body.kandura-admin-shell .footer-wrapper.kandura-admin-footer p {
+    margin: 0;
+    color: var(--ka-muted);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0;
+}
+
+/* Loader and scrollbars */
+body.kandura-admin-shell #load_screen {
+    background: var(--ka-ivory);
+}
+
+body.kandura-admin-shell #load_screen .spinner-grow {
+    color: var(--ka-gold-muted);
+}
+
+body.kandura-admin-shell ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+body.kandura-admin-shell ::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+body.kandura-admin-shell ::-webkit-scrollbar-thumb {
+    border-radius: 20px;
+    background: rgba(131, 117, 108, .42);
+}
+
+body.kandura-admin-shell .sidebar-wrapper #sidebar::-webkit-scrollbar-thumb,
+body.kandura-admin-shell #sidebar ul.menu-categories::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, .22);
+}
+
+/* RTL alignment */
+body.rtl.kandura-admin-shell .sidebar-wrapper #sidebar .theme-brand .nav-logo {
+    flex-direction: row;
+}
+
+body.rtl.kandura-admin-shell #sidebar ul.menu-categories li.menu > .dropdown-toggle {
+    text-align: right;
+}
+
+body.rtl.kandura-admin-shell #sidebar ul.menu-categories li.menu > .dropdown-toggle svg.feather-chevron-right {
+    transform: rotate(180deg);
+}
+
+body.rtl.kandura-admin-shell #sidebar ul.menu-categories li.menu > .dropdown-toggle[aria-expanded="true"] svg.feather-chevron-right {
+    transform: rotate(270deg);
+}
+
+body.rtl.kandura-admin-shell .action-area {
+    margin-inline-start: 0;
+    margin-inline-end: auto;
+}
+
+body.rtl.kandura-admin-shell .action-area .nav-item {
+    margin-inline: 4px !important;
+}
+
+body.rtl.kandura-admin-shell .header-container .navbar {
+    direction: rtl;
+}
+
+body.rtl.kandura-admin-shell .kandura-topbar-brand {
+    margin-inline-start: 0;
+    margin-inline-end: 0;
+}
+
+body.rtl.kandura-admin-shell .kandura-language-option-code {
+    margin-right: 0;
+    margin-left: 10px;
+}
+
+body.rtl.kandura-admin-shell .ms-auto {
+    margin-right: auto !important;
+    margin-left: 0 !important;
+}
+
+body.rtl.kandura-admin-shell .me-auto {
+    margin-left: auto !important;
+    margin-right: 0 !important;
+}
+
+/* Desktop collapsed state remains controlled by the original Cork app.js. */
+@media (min-width: 992px) {
+    body.kandura-admin-shell #container.sidebar-closed .sidebar-wrapper {
+        left: 22px;
+        right: auto;
+        width: var(--ka-sidebar-collapsed);
+        max-width: var(--ka-sidebar-collapsed);
+    }
+
+    body.rtl.kandura-admin-shell #container.sidebar-closed .sidebar-wrapper {
+        right: 22px;
+        left: auto;
+    }
+
+    body.kandura-admin-shell #container.sidebar-closed #content {
+        margin-left: calc(var(--ka-sidebar-collapsed) + 48px);
+    }
+
+    body.rtl.kandura-admin-shell #container.sidebar-closed #content {
+        margin-right: calc(var(--ka-sidebar-collapsed) + 48px);
+        margin-left: 24px;
+    }
+
+    body.kandura-admin-shell #container.sidebar-closed #sidebar .theme-text,
+    body.kandura-admin-shell #container.sidebar-closed #sidebar .menu-heading span,
+    body.kandura-admin-shell #container.sidebar-closed #sidebar .menu-title,
+    body.kandura-admin-shell #container.sidebar-closed #sidebar .feather-chevron-right,
+    body.kandura-admin-shell #container.sidebar-closed #sidebar ul.submenu {
+        display: none !important;
+    }
+
+    body.kandura-admin-shell #container.sidebar-closed #sidebar .theme-brand {
+        justify-content: center;
+        padding-inline: 10px;
+    }
+
+    body.kandura-admin-shell #container.sidebar-closed #sidebar ul.menu-categories li.menu > .dropdown-toggle {
+        justify-content: center;
+        padding-inline: 8px;
+    }
+
+    body.kandura-admin-shell #container.sidebar-closed #sidebar ul.menu-categories li.menu > .dropdown-toggle > div:first-child {
+        justify-content: center;
+    }
+
+    body.kandura-admin-shell #container.sidebar-closed .sidebar-wrapper:hover {
+        width: var(--ka-sidebar-width);
+        max-width: var(--ka-sidebar-width);
+    }
+
+    body.kandura-admin-shell #container.sidebar-closed .sidebar-wrapper:hover #sidebar .theme-text,
+    body.kandura-admin-shell #container.sidebar-closed .sidebar-wrapper:hover #sidebar .menu-heading span,
+    body.kandura-admin-shell #container.sidebar-closed .sidebar-wrapper:hover #sidebar .menu-title,
+    body.kandura-admin-shell #container.sidebar-closed .sidebar-wrapper:hover #sidebar .feather-chevron-right {
+        display: initial !important;
+    }
+}
+
+/* Mobile drawer */
+@media (max-width: 991px) {
+    body.kandura-admin-shell .header-container {
+        min-height: 66px;
+        padding: 7px 0;
+    }
+
+    body.kandura-admin-shell .header-container .navbar {
+        min-height: 50px;
+        margin-inline: 14px;
+        gap: 10px;
+    }
+
+    body.kandura-admin-shell .navbar .sidebarCollapse {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        margin: 0 6px 0 0;
+        padding: 7px;
+        border-radius: 10px;
+        background: rgba(212, 175, 55, .12);
+    }
+
+    body.rtl.kandura-admin-shell .navbar .sidebarCollapse {
+        margin: 0 0 0 6px;
+    }
+
+    body.kandura-admin-shell .sidebar-wrapper {
+        top: 0;
+        bottom: 0;
+        left: -300px;
+        right: auto;
+        width: 280px;
+        max-width: 280px;
+        z-index: 1040;
+        transition: left .24s ease, right .24s ease;
+    }
+
+    body.rtl.kandura-admin-shell .sidebar-wrapper {
+        right: -300px;
+        left: auto;
+    }
+
+    body.kandura-admin-shell #container:not(.sbar-open) .sidebar-wrapper {
+        left: -300px;
+        width: 280px;
+        max-width: 280px;
+    }
+
+    body.rtl.kandura-admin-shell #container:not(.sbar-open) .sidebar-wrapper {
+        right: -300px;
+        left: auto;
+    }
+
+    body.kandura-admin-shell #container.sbar-open .sidebar-wrapper {
+        left: 0;
+        width: 280px;
+        max-width: 280px;
+    }
+
+    body.rtl.kandura-admin-shell #container.sbar-open .sidebar-wrapper {
+        right: 0;
+        left: auto;
+    }
+
+    body.kandura-admin-shell .sidebar-wrapper #sidebar {
+        height: 100vh;
+        border-radius: 0 18px 18px 0;
+    }
+
+    body.rtl.kandura-admin-shell .sidebar-wrapper #sidebar {
+        border-radius: 18px 0 0 18px;
+    }
+
+    body.kandura-admin-shell #content,
+    body.rtl.kandura-admin-shell #content {
+        width: 100%;
+        margin: 82px 0 0 !important;
+        padding: 0 14px;
+    }
+
+    body.kandura-admin-shell #content .middle-content {
+        padding: 0 !important;
+    }
+
+    body.kandura-admin-shell .layout-px-spacing {
+        min-height: calc(100vh - 130px) !important;
+    }
+
+    body.kandura-admin-shell .header-container .theme-text {
+        display: block;
+    }
+
+    body.kandura-admin-shell .kandura-topbar-brand .theme-text a {
+        font-size: 14px !important;
+    }
+
+    body.kandura-admin-shell .kandura-brand-mark {
+        width: 36px;
+        height: 36px;
+        flex-basis: 36px;
+        border-radius: 11px;
+        font-size: 21px;
+    }
+
+    body.kandura-admin-shell .action-area .nav-item {
+        margin-inline: 1px !important;
+    }
+
+    body.kandura-admin-shell .action-area .nav-link {
+        min-width: 34px;
+        min-height: 34px;
+        padding: 5px;
+    }
+
+    body.kandura-admin-shell .footer-wrapper.kandura-admin-footer {
+        flex-wrap: wrap;
+        padding-inline: 0;
+    }
+}
+
+@media (max-width: 575px) {
+    body.kandura-admin-shell .header-container .navbar {
+        margin-inline: 10px;
+    }
+
+    body.kandura-admin-shell .kandura-topbar-brand .kandura-brand-caption {
+        display: none;
+    }
+
+    body.kandura-admin-shell .kandura-topbar-brand .theme-text a {
+        font-size: 13px !important;
+    }
+
+    body.kandura-admin-shell .action-area .nav-item.theme-toggle-item {
+        display: none;
+    }
+
+    body.kandura-admin-shell #content {
+        padding-inline: 10px;
+    }
+}
+
+/* Dark mode uses the same identity rather than the template's blue palette. */
+body.dark.kandura-admin-shell {
+    background: #17110f;
+    color: #eee4d6;
+}
+
+body.dark.kandura-admin-shell h1,
+body.dark.kandura-admin-shell h2,
+body.dark.kandura-admin-shell h3,
+body.dark.kandura-admin-shell h4,
+body.dark.kandura-admin-shell h5,
+body.dark.kandura-admin-shell h6 {
+    color: #f1e7da;
+}
+
+body.dark.kandura-admin-shell p,
+body.dark.kandura-admin-shell .text-muted {
+    color: #b8a99b !important;
+}
+
+body.dark.kandura-admin-shell .header-container {
+    background: rgba(35, 25, 21, .94);
+    border-bottom-color: rgba(255, 255, 255, .08);
+}
+
+body.dark.kandura-admin-shell .navbar-expand-sm .navbar-item .nav-link,
+body.dark.kandura-admin-shell .navbar .sidebarCollapse {
+    color: #f5ecdf;
+}
+
+body.dark.kandura-admin-shell .kandura-topbar-brand .theme-text a {
+    color: #f5ecdf !important;
+}
+
+body.dark.kandura-admin-shell .widget,
+body.dark.kandura-admin-shell .widget-content-area,
+body.dark.kandura-admin-shell .statbox,
+body.dark.kandura-admin-shell .card,
+body.dark.kandura-admin-shell .widget-chart-one,
+body.dark.kandura-admin-shell .widget-chart-two,
+body.dark.kandura-admin-shell .widget-chart-three,
+body.dark.kandura-admin-shell .widget-table-two,
+body.dark.kandura-admin-shell .widget-table-three {
+    border-color: rgba(255, 255, 255, .08);
+    background: #251b17;
+    color: #eee4d6;
+    box-shadow: 0 14px 38px rgba(0, 0, 0, .18);
+}
+
+body.dark.kandura-admin-shell .widget-heading h5,
+body.dark.kandura-admin-shell .widget-heading h6,
+body.dark.kandura-admin-shell .card-title {
+    color: #f1e7da;
+}
+
+body.dark.kandura-admin-shell .form-control,
+body.dark.kandura-admin-shell .form-select,
+body.dark.kandura-admin-shell .custom-select {
+    border-color: rgba(255, 255, 255, .14);
+    background-color: #1d1512;
+    color: #f1e7da;
+}
+
+body.dark.kandura-admin-shell .form-control:focus,
+body.dark.kandura-admin-shell .form-select:focus,
+body.dark.kandura-admin-shell .custom-select:focus {
+    border-color: var(--ka-gold-muted);
+    background-color: #1d1512;
+    color: #f1e7da;
+}
+
+body.dark.kandura-admin-shell .table thead th {
+    border-bottom-color: rgba(255, 255, 255, .10);
+    background: rgba(255, 255, 255, .035);
+    color: #d1c0ad;
+}
+
+body.dark.kandura-admin-shell .table > :not(caption) > * > * {
+    border-bottom-color: rgba(255, 255, 255, .08);
+}
+
+body.dark.kandura-admin-shell .table tbody tr:hover {
+    background: rgba(212, 175, 55, .07);
+}
+
+body.dark.kandura-admin-shell .pagination .page-link {
+    border-color: rgba(255, 255, 255, .12);
+    background: #251b17;
+    color: #f1e7da;
+}
+
+body.dark.kandura-admin-shell .footer-wrapper.kandura-admin-footer {
+    border-top-color: rgba(255, 255, 255, .08);
+}
