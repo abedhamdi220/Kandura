@@ -11,9 +11,9 @@
     <div class="col-12 mb-4 d-print-none">
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
             <div>
-                <h3 class="fw-bold mb-0">Order <span class="text-primary">#{{ $order->id }}</span></h3>
+                <h3 class="fw-bold mb-0">{{ __('menu.order') }} <span class="text-primary">{{ $order->formatted_order_number }}</span></h3>
                 <span class="text-muted small">
-                    <i class="bi bi-clock me-1"></i> {{ $order->created_at->format('Y-m-d h:i A') }}
+                    <i class="bi bi-clock me-1"></i> {{ $order->created_at->translatedFormat('Y-m-d h:i A') }}
                 </span>
             </div>
 
@@ -31,7 +31,7 @@
 
     {{-- Header for Print Only --}}
     <div class="d-none d-print-block mb-4 text-center">
-        <h2>Order Invoice #{{ $order->id }}</h2>
+        <h2>{{ __('menu.order_invoice') }} {{ $order->formatted_order_number }}</h2>
         <p>{{ config('app.name') }} - {{ date('Y-m-d') }}</p>
     </div>
 
@@ -159,12 +159,12 @@
             <div class="text-center mb-3">
                 {{-- Updated Avatar Logic --}}
                 <div class="avatar avatar-xl mb-2 mx-auto" style="width: 80px; height: 80px;">
-                    <img src="{{ $order->customer->profile->avatar_url }}"
-                         alt="avatar"
+                    <img src="{{ $order->customer?->profile?->avatar_url ?? asset('assets/kandura-mark.svg') }}"
+                         alt="{{ $order->customer?->profile?->name ?? __('menu.na') }}"
                          class="rounded-circle"
                          style="width: 100%; height: 100%; object-fit: cover; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
                 </div>
-                <h6 class="fw-bold">{{ $order->customer->profile->name ?? 'N/A' }}</h6>
+                <h6 class="fw-bold">{{ $order->customer?->profile?->name ?? __('menu.na') }}</h6>
             </div>
 
             <div class="customer-detail-row">
@@ -173,17 +173,27 @@
                 </div>
                 <div>
                     <small class="text-muted d-block">{{ __('menu.phone') }}</small>
-                    <span class="fw-bold">{{ $order->customer->phone }}</span>
+                    <span class="fw-bold">{{ $order->customer?->phone ?? __('menu.na') }}</span>
                 </div>
             </div>
 
+            @php
+                $orderAddress = $order->address;
+                $orderAddressSummary = collect([
+                    $orderAddress?->street,
+                    $orderAddress?->details,
+                    $orderAddress?->house_number,
+                    $orderAddress?->city?->name,
+                    $orderAddress?->country?->name,
+                ])->filter(fn ($value) => filled($value))->implode(', ');
+            @endphp
             <div class="customer-detail-row">
                 <div class="icon-wrapper me-3 text-center" style="width: 30px;">
                     <i class="bi bi-geo-alt text-primary fs-5"></i>
                 </div>
-                <div>
+                <div class="min-w-0">
                     <small class="text-muted d-block">{{ __('menu.address') }}</small>
-                    <span>{{ $order->address_id ?? 'No Address info' }}</span>
+                    <span class="d-block text-break">{{ $orderAddressSummary ?: __('menu.na') }}</span>
                 </div>
             </div>
         </div>
