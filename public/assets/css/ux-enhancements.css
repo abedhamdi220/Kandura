@@ -412,7 +412,6 @@ body.kandura-admin-shell #sidebar ul.menu-categories li.menu > .dropdown-toggle[
 body.kandura-admin-shell #sidebar ul.menu-categories li.menu ul.submenu {
     position: static !important;
     inset: auto !important;
-    display: block;
     width: 100%;
     max-width: none;
     margin: 3px 0 5px !important;
