@@ -50,9 +50,8 @@
     @vite(['resources/scss/layouts/horizontal-light-menu/dark/structure.scss'])
 
     <link rel="stylesheet" href="{{ asset('plugins/src/highlight/styles/monokai-sublime.css') }}">
-    <!-- AOS & SweetAlert -->
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+    <!-- Local SweetAlert assets. AOS is optional and intentionally not loaded from a third-party CDN. -->
+    <link rel="stylesheet" href="{{ asset('plugins/src/sweetalerts2/sweetalerts2.css') }}">
 
     @isset($scrollspy)
     @if ($scrollspy)
@@ -184,9 +183,8 @@
     @endisset
 <script type="module" src="{{ asset('js/firebase-notification.js') }}"></script>
 
-    <!-- AOS & SweetAlert JS -->
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- Local SweetAlert script; page actions keep native fallbacks when unavailable. -->
+    <script src="{{ asset('plugins/src/sweetalerts2/sweetalerts2.min.js') }}"></script>
     <!-- END GLOBAL MANDATORY SCRIPTS -->
 
     <!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM SCRIPTS -->
