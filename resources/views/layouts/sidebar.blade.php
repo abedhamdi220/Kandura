@@ -17,8 +17,7 @@
                 </div>
                 <div class="nav-item theme-text">
                     <a href="{{ $adminHomeUrl }}" class="nav-link">
-                        <span class="kandura-brand-name">Kandura</span>
-                        <small class="kandura-brand-caption">ATELIER</small>
+                        <span class="kandura-brand-name">{{ __('menu.brand_name') }}</span>
                     </a>
                 </div>
             </div>

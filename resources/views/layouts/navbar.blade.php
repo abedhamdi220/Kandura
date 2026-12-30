@@ -21,8 +21,7 @@
             </li>
             <li class="nav-item theme-text">
                 <a href="{{ $adminHomeUrl }}" class="nav-link">
-                    <span class="kandura-brand-name">Kandura Atelier</span>
-                    <small class="kandura-brand-caption">ADMIN STUDIO</small>
+                    <span class="kandura-brand-name">{{ __('menu.brand_name') }}</span>
                 </a>
             </li>
         </ul>

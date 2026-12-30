@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'brand_name' => 'Kandura Atelier',
     // Sidebar
     'kandura' => 'Kandura',
     'dashboard' => 'Dashboard',
