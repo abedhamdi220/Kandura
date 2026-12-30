@@ -6,7 +6,7 @@
 @endsection
 
 @section('content')
-<div class="row invoice layout-top-spacing layout-spacing">
+<div class="row invoice layout-top-spacing layout-spacing ka-wallet-preview-page">
     <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
         <div class="doc-container">
             <div class="row">
