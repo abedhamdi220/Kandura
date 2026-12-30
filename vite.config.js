@@ -14,8 +14,8 @@ export default defineConfig({
                 "resources/js/apps/mailbox.js",
                 'resources/js/apps/mailbox-custom.js',
                 'resources/js/laravel-app.js',
-'resources/scss/auth.scss',
-'resources/js/dashboard/analytics.js',
+                'resources/scss/auth.scss',
+                'resources/js/dashboard/analytics.js',
                 'resources/js/dashboard/sales.js',
                 /**
                  * ================================
