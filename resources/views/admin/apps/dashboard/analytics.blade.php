@@ -8,6 +8,18 @@
 @endsection
 
 @section('content')
+<section class="ka-admin-page-intro ka-admin-page-intro--analytics" aria-labelledby="ka-analytics-title">
+    <div class="ka-admin-page-intro__copy">
+        <span class="ka-admin-page-intro__eyebrow">KANDURA ATELIER <span aria-hidden="true">/</span> ADMIN STUDIO</span>
+        <h1 id="ka-analytics-title">{{ __('menu.statistics') }}</h1>
+        <p>{{ __('menu.new_customers_overview') }}</p>
+    </div>
+    <div class="ka-admin-page-intro__meta">
+        <span class="ka-admin-page-intro__meta-label">{{ app()->getLocale() === 'ar' ? 'التاريخ' : 'Date' }}</span>
+        <time datetime="{{ now()->toDateString() }}">{{ now()->translatedFormat('l، d F Y') }}</time>
+    </div>
+</section>
+
 <div class="row layout-top-spacing kandura-dashboard-analytics">
 
     {{-- Statistics Widget: Customers --}}
