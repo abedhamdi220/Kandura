@@ -264,33 +264,39 @@ class PrivateDesignMediaTest extends TestCase
     public function test_production_rejects_a_public_or_shared_s3_disk_for_private_designs(): void
     {
         $customer = $this->makeCustomer('private-design-production-disk-guard');
-        $this->app['env'] = 'production';
-
-        config([
-            'filesystems.private_design_media_enabled' => true,
-            'filesystems.private_media_disk' => 's3',
-            'filesystems.media_disk' => 's3',
-            'filesystems.disks.s3.driver' => 's3',
-            'filesystems.disks.s3.visibility' => 'public',
-            'filesystems.disks.s3.bucket' => 'kandura-public',
-        ]);
+        $originalEnvironment = $this->app['env'];
 
         try {
-            app(DesignService::class)->createDesign([
-                'name' => ['en' => 'Must not use public storage'],
-                'size_id' => $this->makeSize()->id,
-                'is_public' => false,
-                'images' => [
-                    UploadedFile::fake()->image('must-not-be-public.png', 20, 20),
-                ],
-            ], $customer->id);
+            $this->app['env'] = 'production';
 
-            $this->fail('Private design uploads must reject a public/shared production disk.');
-        } catch (\RuntimeException $exception) {
-            $this->assertSame(
-                'Private customer design media requires a dedicated S3 disk with private visibility and a separate bucket.',
-                $exception->getMessage()
-            );
+            config([
+                'filesystems.private_design_media_enabled' => true,
+                'filesystems.private_media_disk' => 's3',
+                'filesystems.media_disk' => 's3',
+                'filesystems.disks.s3.driver' => 's3',
+                'filesystems.disks.s3.visibility' => 'public',
+                'filesystems.disks.s3.bucket' => 'kandura-public',
+            ]);
+
+            try {
+                app(DesignService::class)->createDesign([
+                    'name' => ['en' => 'Must not use public storage'],
+                    'size_id' => $this->makeSize()->id,
+                    'is_public' => false,
+                    'images' => [
+                        UploadedFile::fake()->image('must-not-be-public.png', 20, 20),
+                    ],
+                ], $customer->id);
+
+                $this->fail('Private design uploads must reject a public/shared production disk.');
+            } catch (\RuntimeException $exception) {
+                $this->assertSame(
+                    'Private customer design media requires a dedicated S3 disk with private visibility and a separate bucket.',
+                    $exception->getMessage()
+                );
+            }
+        } finally {
+            $this->app['env'] = $originalEnvironment;
         }
 
         $this->assertDatabaseCount('designs', 0);
