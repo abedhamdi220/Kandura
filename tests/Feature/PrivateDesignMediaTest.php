@@ -264,11 +264,10 @@ class PrivateDesignMediaTest extends TestCase
     public function test_production_rejects_a_public_or_shared_s3_disk_for_private_designs(): void
     {
         $customer = $this->makeCustomer('private-design-production-disk-guard');
-        $originalEnvironment = $this->app['env'];
+        $originalEnvironment = $this->app->environment();
+        $this->app['env'] = 'production';
 
         try {
-            $this->app['env'] = 'production';
-
             config([
                 'filesystems.private_design_media_enabled' => true,
                 'filesystems.private_media_disk' => 's3',
