@@ -14,14 +14,14 @@
                     <div class="row mb-4">
                         <div class="col-md-6">
                             <label>{{ __('menu.Name') }}</label>
-                            <input type="text" name="name" class="form-control" value="{{ old( __('menu.Name') , $admin->profile->name) }}" required>
+                            <input type="text" name="name" class="form-control" value="{{ old('name', $admin->profile->name) }}" required>
                             @error('name')
                                 <div class="text-danger">{{ $message }}</div>
                             @enderror
                         </div>
                         <div class="col-md-6">
                             <label>{{ __('menu.Email') }}</label>
-                            <input type="email" name="email" class="form-control" value="{{ old( __('menu.Email') , $admin->email) }}" required>
+                            <input type="email" name="email" class="form-control" value="{{ old('email', $admin->email) }}" required>
                             @error('email')
                                 <div class="text-danger">{{ $message }}</div>
                             @enderror
@@ -41,7 +41,7 @@
                             <input type="password" name="password_confirmation" class="form-control">
                         </div>
                     </div>
-                    <button type="submit" class="btn btn-success mt-3">{{ __('menu.Update Admin') }}</button>
+                    <button type="submit" class="btn btn-primary mt-3">{{ __('menu.Update Admin') }}</button>
                     <a href="{{ route('admin.admins.index') }}" class="btn btn-dark mt-3">{{ __('menu.Cancel') }}</a>
                 </form>
             </div>
