@@ -15,6 +15,19 @@ if (! function_exists('resolve_media_disk')) {
     }
 }
 
+if (! function_exists('resolve_media_visibility')) {
+    function resolve_media_visibility(?string $visibility = null): string
+    {
+        $visibility = strtolower(trim((string) ($visibility ?? 'public')));
+
+        if (! in_array($visibility, ['public', 'private'], true)) {
+            throw new \InvalidArgumentException('Media visibility must be either public or private.');
+        }
+
+        return $visibility;
+    }
+}
+
 if (! function_exists('remove_media_object')) {
     /**
      * Best-effort object cleanup that must not mask a database exception.
@@ -41,7 +54,7 @@ if (! function_exists('store_media')) {
      * callback. Do not start a nested transaction here: Laravel associates
      * rollback callbacks with the current transaction level.
      */
-    function store_media(Model $model, $files, string $folder = 'uploads', ?string $disk = null)
+    function store_media(Model $model, $files, string $folder = 'uploads', ?string $disk = null, ?string $visibility = null)
     {
         if (empty($files) || ! method_exists($model, 'media')) {
             return null;
@@ -59,6 +72,7 @@ if (! function_exists('store_media')) {
         }
 
         $disk = resolve_media_disk($disk);
+        $visibility = resolve_media_visibility($visibility);
         $savedMedia = [];
         $storedObjects = [];
 
@@ -90,6 +104,7 @@ if (! function_exists('store_media')) {
                         : null,
                     'file_size' => $file->getSize() ?: null,
                     'disk' => $disk,
+                    'visibility' => $visibility,
                 ]);
             }
         } catch (\Throwable $exception) {
@@ -183,10 +198,11 @@ if (! function_exists('update_media')) {
         $files,
         string $folder = 'uploads',
         bool $replace = true,
-        ?string $disk = null
+        ?string $disk = null,
+        ?string $visibility = null
     ) {
         if (! $replace) {
-            return store_media($model, $files, $folder, $disk);
+            return store_media($model, $files, $folder, $disk, $visibility);
         }
 
         if (empty($files)) {
@@ -198,7 +214,7 @@ if (! function_exists('update_media')) {
         // Keep this method in the caller's transaction so new-file rollback
         // cleanup and old-file after-commit cleanup share the same boundary.
         $previousMedia = $model->media()->get();
-        $newMedia = store_media($model, $files, $folder, $disk);
+        $newMedia = store_media($model, $files, $folder, $disk, $visibility);
 
         if (! $newMedia) {
             return null;
