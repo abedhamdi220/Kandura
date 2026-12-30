@@ -153,8 +153,20 @@
             error: @json(session('error'))
         };
 
-        if (window.laravelData.success && window.Swal) {
-            Swal.fire({ icon: 'success', title: 'Success', text: window.laravelData.success, timer: 2000, showConfirmButton: false });
+        if (window.laravelData.success) {
+            if (window.Swal) {
+                window.Swal.fire({ icon: 'success', title: 'Success', text: window.laravelData.success, timer: 2000, showConfirmButton: false });
+            } else {
+                window.alert(window.laravelData.success);
+            }
+        }
+
+        if (window.laravelData.error) {
+            if (window.Swal) {
+                window.Swal.fire({ icon: 'error', title: 'Error', text: window.laravelData.error });
+            } else {
+                window.alert(window.laravelData.error);
+            }
         }
     });
 </script>
