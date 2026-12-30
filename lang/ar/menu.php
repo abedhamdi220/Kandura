@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'brand_name' => 'الخياط الراقي',
     // القائمة الجانبية (Sidebar)
     'kandura' => 'كندورة',
     'dashboard' => 'لوحة التحكم',
