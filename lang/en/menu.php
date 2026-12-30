@@ -21,6 +21,8 @@ return [
     'customers_overview' => 'Review customer records and permission assignments.',
     'wallets_overview' => 'Review wallet balances and transaction histories.',
     'orders_overview' => 'Track order progress and fulfillment details.',
+    'order' => 'Order',
+    'order_invoice' => 'Order Invoice',
     'configuration' => 'Configuration',
     'clear_filters' => 'Clear filters',
     'no_coupons_found' => 'No coupons found.',
