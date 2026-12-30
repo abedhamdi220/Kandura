@@ -1,5 +1,6 @@
 @php
     $adminUser = Auth::guard('admin')->user();
+    $adminAvatarUrl = $adminUser?->profile?->avatar_url;
     $adminHomeUrl = $adminUser?->can('dashboard.view_analytics')
         ? route('dashboard.analytics')
         : ($adminUser?->can('dashboard.view_sales') ? route('dashboard.sales') : route('user.profile'));
@@ -117,7 +118,13 @@
                 <a href="javascript:void(0);" class="nav-link dropdown-toggle user" id="userProfileDropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                     <div class="avatar-container">
                         <div class="avatar avatar-sm avatar-indicators avatar-online">
-                            <img alt="avatar" src="{{ Auth::guard('admin')->user()->profile->avatar_url ?? Vite::asset('resources/images/user-profile.jpeg') }}" class="rounded-circle">
+                            @if($adminAvatarUrl)
+                                <img alt="{{ $adminUser?->name ?? 'Admin' }}" src="{{ $adminAvatarUrl }}" class="rounded-circle">
+                            @else
+                                <span class="kandura-user-avatar-fallback" role="img" aria-label="{{ $adminUser?->name ?? 'Admin' }}">
+                                    {{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($adminUser?->name ?? 'K', 0, 1)) }}
+                                </span>
+                            @endif
                         </div>
                     </div>
                 </a>
