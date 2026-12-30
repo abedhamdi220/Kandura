@@ -237,9 +237,13 @@
 
 <script>
     window.mailboxRoutes = {
-        read: "{{ route('admin.notifications.read') }}"
-        , readAll: "{{ route('admin.notifications.readAll') }}"
-        , delete: "{{ route('admin.notifications.delete') }}"
+        read: "{{ route('admin.notifications.read') }}",
+        readAll: "{{ route('admin.notifications.readAll') }}",
+        delete: "{{ route('admin.notifications.delete') }}"
+    };
+    window.mailboxMessages = {
+        markedRead: @json(__('menu.notification_marked_read')),
+        allMarkedRead: @json(__('menu.notifications_marked_read'))
     };
 
 </script>
