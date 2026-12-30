@@ -12,7 +12,7 @@
 @endsection
 
 @section('content')
-<div class="layout-px-spacing admins-page">
+<div class="class="layout-px-spacing admins-page" layout-px-spacing admins-page ka-admin-management-list">
 
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h4 class="mb-0">{{ __('menu.Admin Management') }}</h4>
