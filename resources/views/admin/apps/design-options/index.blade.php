@@ -12,13 +12,18 @@
 <div class="layout-px-spacing kandura-design-options-catalogue">
     <div class="middle-content container-xxl p-0">
 
-        <!-- Header & Create Button -->
-        <div class="d-flex justify-content-between align-items-center mb-3 mt-3">
-            <h4 class="mb-0">{{ $title ?? __('menu.Design Options') }}</h4>
-            <div class="d-flex gap-2">
-                <a href="{{ route('admin.design-options.create') }}" class="btn btn-primary">{{ __('menu.Create New') }}</a>
-            </div>
+<section class="ka-admin-page-intro" aria-labelledby="ka-design-options-title">
+        <div class="ka-admin-page-intro__copy">
+            <span class="ka-admin-page-intro__eyebrow">KANDURA ATELIER <span aria-hidden="true">/</span> ADMIN STUDIO</span>
+            <h1 id="ka-design-options-title">{{ $title ?? __('menu.Design Options') }}</h1>
+            <p>{{ __('menu.design_options_overview') }}</p>
         </div>
+        <div class="ka-admin-page-intro__meta">
+            <span class="ka-admin-page-intro__meta-label">{{ app()->getLocale() === 'ar' ? 'التاريخ' : 'Date' }}</span>
+            <time datetime="{{ now()->toDateString() }}">{{ now()->translatedFormat('l، d F Y') }}</time>
+            <a href="{{ route('admin.design-options.create') }}" class="btn btn-primary btn-sm">{{ __('menu.Create New') }}</a>
+        </div>
+    </section>
 
         <!-- Filter Section (Unified Style) -->
         <div class="widget-content widget-content-area br-8 mb-4">
