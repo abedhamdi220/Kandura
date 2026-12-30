@@ -55,8 +55,8 @@
                                                         <label for="amount" class="form-label fw-bold">{{ __('menu.Deposit to') }}</label>
                                                         <div class="input-group">
                                                             <span class="input-group-text bg-success text-white border-0 ka-wallet-currency-label" aria-hidden="true">{{ __('menu.currency_code') }}</span>
-                                                            {{-- إضافة min="0.01" للتحقق من المتصفح --}}
-                                                            <input type="number" step="0.01" min="0.01" class="form-control" id="amount" name="amount" placeholder="0.00" required @error('amount') aria-describedby="amount-error" @enderror>
+                                                            {{-- Keep the browser minimum aligned with the server-side 1 AED rule. --}}
+                                                            <input type="number" step="0.01" min="1" class="form-control" id="amount" name="amount" placeholder="0.00" required @error('amount') aria-describedby="amount-error" @enderror>
                                                         </div>
                                                         @error('amount') <div id="amount-error" class="text-danger mt-1 small" role="alert">{{ $message }}</div> @enderror
                                                     </div>
