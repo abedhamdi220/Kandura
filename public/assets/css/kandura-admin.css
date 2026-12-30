@@ -5509,3 +5509,326 @@ body.dark.kandura-admin-shell .ka-invoice-preview-page .invoice-actions-btn {
     }
 }
 
+/* Phase 21 — Admin profile and account settings. */
+body.kandura-admin-shell .ka-admin-profile-page .user-profile {
+    max-width: 560px;
+    margin-inline: auto;
+}
+
+body.kandura-admin-shell .ka-admin-profile-page .user-profile .widget-content-area {
+    padding: 30px !important;
+    border: 1px solid var(--ka-border);
+    border-radius: 22px;
+    background: var(--ka-paper);
+    box-shadow: var(--ka-shadow);
+}
+
+body.kandura-admin-shell .ka-admin-profile-page .user-profile h3 {
+    margin: 0;
+    color: var(--ka-espresso);
+    font-family: 'Playfair Display', 'Tajawal', serif;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+body.kandura-admin-shell .ka-admin-profile-page .edit-profile {
+    width: 38px;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--ka-border);
+    border-radius: 50%;
+    background: var(--ka-ivory);
+    color: var(--ka-gold-muted);
+}
+
+body.kandura-admin-shell .ka-admin-profile-page .edit-profile:hover {
+    border-color: rgba(212, 175, 55, .45);
+    background: rgba(212, 175, 55, .12);
+    color: var(--ka-espresso);
+}
+
+body.kandura-admin-shell .ka-admin-profile-page .user-info {
+    padding: 24px 0 18px;
+}
+
+body.kandura-admin-shell .ka-admin-profile-page .user-info img {
+    width: 96px !important;
+    height: 96px !important;
+    border: 4px solid rgba(212, 175, 55, .25);
+    box-shadow: 0 8px 22px rgba(42, 26, 23, .09);
+}
+
+body.kandura-admin-shell .ka-admin-profile-page .user-info p {
+    margin: 12px 0 0;
+    color: var(--ka-espresso);
+    font-family: 'Playfair Display', 'Tajawal', serif;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+body.kandura-admin-shell .ka-admin-profile-page .contacts-block {
+    margin: 0;
+    padding: 0;
+}
+
+body.kandura-admin-shell .ka-admin-profile-page .contacts-block__item {
+    display: flex;
+    align-items: center;
+    min-height: 52px;
+    padding: 12px 14px;
+    border: 1px solid var(--ka-border);
+    border-radius: 13px;
+    background: rgba(245, 240, 232, .42);
+    color: var(--ka-ink);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+body.kandura-admin-shell .ka-admin-profile-page .contacts-block__item + .contacts-block__item {
+    margin-top: 9px;
+}
+
+body.kandura-admin-shell .ka-admin-profile-page .contacts-block__item svg {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    color: var(--ka-gold-muted);
+}
+
+body.kandura-admin-shell .ka-admin-profile-page .contacts-block__item a {
+    display: inline-flex;
+    align-items: center;
+    color: var(--ka-espresso);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+body.kandura-admin-shell .ka-admin-account-settings .account-content > .row h2 {
+    margin: 0 0 18px;
+    color: var(--ka-espresso);
+    font-family: 'Playfair Display', 'Tajawal', serif;
+    font-size: clamp(23px, 2.2vw, 30px);
+    font-weight: 700;
+}
+
+body.kandura-admin-shell .ka-admin-account-settings #animateLine {
+    gap: 8px;
+    border-bottom: 1px solid var(--ka-border);
+    padding-bottom: 12px;
+}
+
+body.kandura-admin-shell .ka-admin-account-settings #animateLine .nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 10px 17px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ka-muted);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+body.kandura-admin-shell .ka-admin-account-settings #animateLine .nav-link:hover {
+    border-color: rgba(212, 175, 55, .2);
+    background: rgba(212, 175, 55, .07);
+    color: var(--ka-espresso);
+}
+
+body.kandura-admin-shell .ka-admin-account-settings #animateLine .nav-link.active {
+    border-color: rgba(212, 175, 55, .25);
+    background: rgba(212, 175, 55, .14);
+    color: var(--ka-espresso);
+}
+
+body.kandura-admin-shell .ka-admin-account-settings #animateLine .nav-link svg {
+    width: 17px;
+    height: 17px;
+    color: var(--ka-gold-muted);
+}
+
+body.kandura-admin-shell .ka-admin-account-settings .section.general-info {
+    padding: clamp(20px, 3vw, 32px);
+    border: 1px solid var(--ka-border);
+    border-radius: 20px;
+    background: var(--ka-paper);
+    box-shadow: var(--ka-shadow);
+}
+
+body.kandura-admin-shell .ka-admin-account-settings .section.general-info .info > h6 {
+    margin-bottom: 22px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--ka-border);
+    color: var(--ka-espresso);
+    font-family: 'Playfair Display', 'Tajawal', serif;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+body.kandura-admin-shell .ka-admin-account-settings .section.general-info label {
+    display: inline-block;
+    margin-bottom: 8px;
+    color: var(--ka-espresso);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+body.kandura-admin-shell .ka-admin-account-settings .section.general-info .form-control,
+body.kandura-admin-shell .ka-admin-account-settings .section.general-info .form-select {
+    min-height: 44px;
+    padding: 10px 13px;
+    border: 1px solid rgba(42, 26, 23, .14);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--ka-ink);
+    font-size: 13px;
+    box-shadow: none;
+}
+
+body.kandura-admin-shell .ka-admin-account-settings .section.general-info .form-control:focus,
+body.kandura-admin-shell .ka-admin-account-settings .section.general-info .form-select:focus {
+    border-color: var(--ka-gold-muted);
+    box-shadow: var(--ka-focus);
+}
+
+body.kandura-admin-shell .ka-admin-account-settings .section.general-info .form-control[readonly],
+body.kandura-admin-shell .ka-admin-account-settings .section.general-info .form-select:disabled {
+    background: rgba(245, 240, 232, .65);
+    color: #756a5e;
+    cursor: default;
+}
+
+body.kandura-admin-shell .ka-admin-account-settings .section.general-info small.text-muted {
+    color: var(--ka-muted) !important;
+    font-size: 10px;
+}
+
+body.kandura-admin-shell .ka-admin-account-settings .section.general-info .btn {
+    min-height: 42px;
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+body.kandura-admin-shell .ka-admin-account-settings .section.general-info .btn-secondary {
+    border-color: var(--ka-espresso);
+    background: var(--ka-espresso);
+    color: #fff;
+}
+
+body.kandura-admin-shell .ka-admin-account-settings .section.general-info .btn-danger {
+    border-color: #96594f;
+    background: #96594f;
+    color: #fff;
+}
+
+body.kandura-admin-shell .ka-admin-account-settings .filepond--root {
+    margin-bottom: 0;
+}
+
+body.kandura-admin-shell .ka-admin-account-settings .filepond--panel-root {
+    border: 1px dashed rgba(184, 143, 69, .45);
+    border-radius: 14px;
+    background: rgba(245, 240, 232, .5);
+}
+
+body.kandura-admin-shell .ka-admin-account-settings .alert-warning {
+    border: 1px solid rgba(184, 143, 69, .24);
+    border-radius: 14px;
+    background: rgba(212, 175, 55, .10);
+    color: var(--ka-espresso);
+}
+
+body.dark.kandura-admin-shell .ka-admin-profile-page .user-profile .widget-content-area,
+body.dark.kandura-admin-shell .ka-admin-account-settings .section.general-info {
+    border-color: rgba(255, 255, 255, .09);
+    background: #251b17;
+    box-shadow: 0 14px 38px rgba(0, 0, 0, .18);
+}
+
+body.dark.kandura-admin-shell .ka-admin-profile-page .user-profile h3,
+body.dark.kandura-admin-shell .ka-admin-profile-page .user-info p,
+body.dark.kandura-admin-shell .ka-admin-account-settings .account-content > .row h2,
+body.dark.kandura-admin-shell .ka-admin-account-settings .section.general-info .info > h6,
+body.dark.kandura-admin-shell .ka-admin-account-settings .section.general-info label {
+    color: #f1e7da;
+}
+
+body.dark.kandura-admin-shell .ka-admin-profile-page .contacts-block__item {
+    border-color: rgba(255, 255, 255, .09);
+    background: rgba(255, 255, 255, .035);
+    color: #eee4d6;
+}
+
+body.dark.kandura-admin-shell .ka-admin-profile-page .contacts-block__item a {
+    color: #f1e7da;
+}
+
+body.dark.kandura-admin-shell .ka-admin-profile-page .edit-profile {
+    border-color: rgba(255, 255, 255, .10);
+    background: #30231e;
+    color: #e3c779;
+}
+
+body.dark.kandura-admin-shell .ka-admin-account-settings #animateLine {
+    border-bottom-color: rgba(255, 255, 255, .09);
+}
+
+body.dark.kandura-admin-shell .ka-admin-account-settings #animateLine .nav-link {
+    color: #b8a99b;
+}
+
+body.dark.kandura-admin-shell .ka-admin-account-settings #animateLine .nav-link.active {
+    border-color: rgba(212, 175, 55, .24);
+    background: rgba(212, 175, 55, .12);
+    color: #f1e7da;
+}
+
+body.dark.kandura-admin-shell .ka-admin-account-settings .section.general-info .info > h6 {
+    border-bottom-color: rgba(255, 255, 255, .08);
+}
+
+body.dark.kandura-admin-shell .ka-admin-account-settings .section.general-info .form-control,
+body.dark.kandura-admin-shell .ka-admin-account-settings .section.general-info .form-select {
+    border-color: rgba(255, 255, 255, .13);
+    background: #1d1512;
+    color: #f1e7da;
+}
+
+body.dark.kandura-admin-shell .ka-admin-account-settings .section.general-info .form-control[readonly],
+body.dark.kandura-admin-shell .ka-admin-account-settings .section.general-info .form-select:disabled {
+    background: rgba(255, 255, 255, .04);
+    color: #c2b5a8;
+}
+
+body.dark.kandura-admin-shell .ka-admin-account-settings .filepond--panel-root {
+    border-color: rgba(212, 175, 55, .34);
+    background: rgba(255, 255, 255, .035);
+}
+
+body.dark.kandura-admin-shell .ka-admin-account-settings .alert-warning {
+    border-color: rgba(212, 175, 55, .20);
+    background: rgba(212, 175, 55, .09);
+    color: #f1e7da;
+}
+
+@media (max-width: 767px) {
+    body.kandura-admin-shell .ka-admin-profile-page .user-profile .widget-content-area {
+        padding: 18px !important;
+    }
+
+    body.kandura-admin-shell .ka-admin-account-settings .section.general-info {
+        padding: 17px;
+    }
+
+    body.kandura-admin-shell .ka-admin-account-settings #animateLine .nav-link {
+        min-height: 40px;
+        padding: 9px 13px;
+    }
+}
+
