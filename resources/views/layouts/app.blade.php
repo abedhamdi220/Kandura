@@ -61,15 +61,14 @@
     @endisset
     <!-- END GLOBAL MANDATORY STYLES -->
 
-    <!-- BEGIN SHARED ADMIN THEME -->
-    @if (auth('admin')->check())
-        <link href="{{ asset('assets/css/kandura-admin.css') }}" rel="stylesheet">
-    @endif
-    <!-- END SHARED ADMIN THEME -->
-
     <!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM STYLES -->
     @yield('styles')
     <!-- END PAGE LEVEL PLUGINS/CUSTOM STYLES -->
+
+    <!-- Load the shared admin identity after page-level styles so it remains consistent. -->
+    @if (auth('admin')->check())
+        <link href="{{ asset('assets/css/kandura-admin.css') }}" rel="stylesheet">
+    @endif
 </head>
 <body class="
     {{ app()->getLocale() == 'ar' ? 'rtl' : '' }}
