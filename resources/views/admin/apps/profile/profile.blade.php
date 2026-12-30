@@ -9,7 +9,7 @@
 @endsection
 
 @section('content')
-<div class="row layout-spacing ">
+<div class="row layout-spacing ka-admin-profile-page">
 
     <!-- Content -->
     <div class="col-xl-5 col-lg-12 col-md-12 col-sm-12 layout-top-spacing mx-auto">
