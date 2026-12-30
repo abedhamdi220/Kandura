@@ -39,9 +39,8 @@ class AddressService
         return DB::transaction(function () use ($data) {
             $customerId = auth('customer')->id();
 
-            // Serialize address mutations per customer. Locking the owner row
-            // prevents concurrent first-address/default-address requests from
-            // both observing the same previous default state.
+            // Serialize address mutations per customer so concurrent create,
+            // update and delete requests share the same lock order.
             Customer::query()->lockForUpdate()->findOrFail($customerId);
 
             $data['customer_id'] = $customerId;
@@ -52,24 +51,28 @@ class AddressService
                     $data['country_id'] = $city->country_id;
                 }
             }
+
             $hasAddresses = Address::where('customer_id', $customerId)->exists();
             if (!$hasAddresses) {
                 $data['is_default'] = true;
             }
-            if (!empty($data['is_default']) && $data['is_default']) {
-                $this->resetDefaultAddress($customerId);
-            }
 
             $address = Address::create($data);
 
-            return $address->load(['country', 'city']);
-        });
+            $this->ensureSingleDefaultAddress(
+                $customerId,
+                !empty($data['is_default']) ? $address->id : null
+            );
+
+            return $address->fresh(['country', 'city']);
+        }, 3);
     }
 
     public function updateAddress(array $data, Address $address): Address
     {
         return DB::transaction(function () use ($data, $address) {
-            // Use the same lock order as createAddress: owner first, address second.
+            // Use the same lock order as createAddress and deleteAddress:
+            // lock the owner row before locking the address row.
             Customer::query()->lockForUpdate()->findOrFail($address->customer_id);
 
             $lockedAddress = Address::query()
@@ -84,28 +87,89 @@ class AddressService
                 }
             }
 
-            if (!empty($data['is_default']) && $data['is_default']) {
-                $this->resetDefaultAddress($lockedAddress->customer_id, $lockedAddress->id);
-            }
-
+            $wasDefault = (bool) $lockedAddress->is_default;
             $lockedAddress->update($data);
+
+            $isUnsettingCurrentDefault = $wasDefault
+                && array_key_exists('is_default', $data)
+                && !$data['is_default'];
+
+            $this->ensureSingleDefaultAddress(
+                $lockedAddress->customer_id,
+                !empty($data['is_default']) ? $lockedAddress->id : null,
+                $isUnsettingCurrentDefault ? $lockedAddress->id : null
+            );
+
             return $lockedAddress->fresh(['country', 'city']);
-        });
+        }, 3);
     }
 
-    public function deleteAddress(Address $address)
+    public function deleteAddress(Address $address): bool
     {
-        return $address->delete();
+        return DB::transaction(function () use ($address) {
+            Customer::query()->lockForUpdate()->findOrFail($address->customer_id);
+
+            $lockedAddress = Address::query()
+                ->where('customer_id', $address->customer_id)
+                ->lockForUpdate()
+                ->findOrFail($address->id);
+
+            $deleted = (bool) $lockedAddress->delete();
+
+            // If the deleted row was the only default, promote another active
+            // address. If none remain, there is intentionally no default.
+            $this->ensureSingleDefaultAddress($lockedAddress->customer_id);
+
+            return $deleted;
+        }, 3);
     }
 
-    protected function resetDefaultAddress($customerId, $exceptAddressId = null)
+    /**
+     * Maintain exactly one default address while active addresses exist.
+     *
+     * A preferred ID is used when a customer explicitly creates/selects a
+     * default. Otherwise preserve the current default, or select the oldest
+     * active address when legacy data has none.
+     */
+    protected function ensureSingleDefaultAddress($customerId, ?int $preferredAddressId = null, ?int $excludedAddressId = null): void
     {
-        $query = Address::where('customer_id', $customerId)->where('is_default', true);
+        $addresses = Address::query()
+            ->where('customer_id', $customerId)
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->get();
 
-        if ($exceptAddressId) {
-            $query->where('id', '!=', $exceptAddressId);
+        if ($addresses->isEmpty()) {
+            return;
         }
 
-        $query->update(['is_default' => false]);
+        $defaultAddress = $preferredAddressId
+            ? $addresses->firstWhere('id', $preferredAddressId)
+            : null;
+
+        $defaultAddress ??= $addresses->firstWhere('is_default', true);
+
+        if (!$defaultAddress && $excludedAddressId !== null) {
+            $defaultAddress = $addresses->first(
+                fn (Address $candidate) => $candidate->id !== $excludedAddressId
+            );
+        }
+
+        $defaultAddress ??= $addresses->first();
+
+        $defaultCount = $addresses->where('is_default', true)->count();
+
+        if ($defaultCount === 1 && $defaultAddress->is_default) {
+            return;
+        }
+
+        Address::query()
+            ->where('customer_id', $customerId)
+            ->update(['is_default' => false]);
+
+        Address::query()
+            ->where('customer_id', $customerId)
+            ->whereKey($defaultAddress->id)
+            ->update(['is_default' => true]);
     }
 }
