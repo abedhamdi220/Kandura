@@ -1787,3 +1787,38 @@ body.dark.kandura-admin-shell .table .dropdown-menu .dropdown-item:focus {
         padding: 11px 12px;
     }
 }
+
+body.dark.kandura-admin-shell .table .badge-light-primary {
+    background: rgba(212, 175, 55, .16);
+    color: #efd48a;
+}
+
+body.dark.kandura-admin-shell .table .badge-light-success {
+    background: rgba(82, 156, 92, .18);
+    color: #a8d7aa;
+}
+
+body.dark.kandura-admin-shell .table .badge-light-warning {
+    background: rgba(214, 165, 62, .18);
+    color: #f0d18c;
+}
+
+body.dark.kandura-admin-shell .table .badge-light-danger {
+    background: rgba(199, 82, 76, .18);
+    color: #efaaa5;
+}
+
+body.dark.kandura-admin-shell .table .badge-light-info {
+    background: rgba(76, 156, 178, .18);
+    color: #a8dce8;
+}
+
+body.dark.kandura-admin-shell .table .badge-light-secondary {
+    background: rgba(206, 193, 178, .12);
+    color: #d5c8ba;
+}
+
+body.dark.kandura-admin-shell .table .badge-light-purple {
+    background: rgba(153, 117, 196, .18);
+    color: #d0b8ef;
+}
