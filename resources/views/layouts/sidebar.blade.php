@@ -1,26 +1,34 @@
 <div class="sidebar-wrapper sidebar-theme">
     <nav id="sidebar">
 
-        {{-- ================= LOGO & BRAND ================= --}}
-        <div class="navbar-nav theme-brand flex-row text-center">
+        @php
+            $adminUser = auth('admin')->user();
+            $adminHomeUrl = $adminUser?->can('dashboard.view_analytics')
+                ? route('dashboard.analytics')
+                : ($adminUser?->can('dashboard.view_sales') ? route('dashboard.sales') : route('user.profile'));
+        @endphp
+
+        <div class="navbar-nav theme-brand flex-row text-center kandura-sidebar-brand">
             <div class="nav-logo">
                 <div class="nav-item theme-logo">
-                    <a href="{{ auth()->user()->can('dashboard.view_analytics') ? route('dashboard.analytics') : '#' }}">
-                        <img src="{{Vite::asset('resources/images/logo.svg')}}" class="logo-light navbar-logo-g" alt="logo">
-                        <img src="{{Vite::asset('resources/images/logo.svg')}}" class="logo-dark navbar-logo-g" alt="logo">
+                    <a href="{{ $adminHomeUrl }}" aria-label="Kandura Atelier home">
+                        <span class="kandura-brand-mark" aria-hidden="true">K</span>
                     </a>
                 </div>
                 <div class="nav-item theme-text">
-                    <a href="{{ auth()->user()->can('dashboard.view_analytics') ? route('dashboard.analytics') : '#' }}" class="nav-link"> {{ __('menu.Kandura_Store') }} </a>
+                    <a href="{{ $adminHomeUrl }}" class="nav-link">
+                        <span class="kandura-brand-name">Kandura</span>
+                        <small class="kandura-brand-caption">ATELIER</small>
+                    </a>
                 </div>
             </div>
             <div class="nav-item sidebar-toggle">
-                <div class="btn-toggle sidebarCollapse">
+                <button type="button" class="btn-toggle sidebarCollapse" aria-label="{{ app()->getLocale() === 'ar' ? 'طي القائمة الجانبية' : 'Collapse sidebar' }}">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-left">
                         <polyline points="11 17 6 12 11 7"></polyline>
                         <polyline points="18 17 13 12 18 7"></polyline>
                     </svg>
-                </div>
+                </button>
             </div>
         </div>
 

@@ -2,46 +2,10 @@
 
 @section('styles')
     {{-- استدعاء ملفات الستايل الخاصة بتصميم المتجر للحصول على شكل البطاقات --}}
-    @vite(['resources/scss/light/assets/apps/ecommerce-shop.scss'])
-    @vite(['resources/scss/dark/assets/apps/ecommerce-shop.scss'])
 
-    {{-- استدعاء ملفات الستايل الخاصة بالفلاتر لتطابق التصميم الموحد --}}
-    @vite(['resources/scss/light/assets/apps/invoice-list.scss'])
-    @vite(['resources/scss/dark/assets/apps/invoice-list.scss'])
     @vite(['resources/scss/light/assets/pages/customer-list.scss'])
     @vite(['resources/scss/dark/assets/pages/customer-list.scss'])
 
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
-
-    <style>
-        .card-img-top {
-            width: 100%;
-            height: 200px;
-            object-fit: cover;
-            background-color: #f1f2f3;
-        }
-        .card.style-6 {
-            border: 1px solid #e0e6ed;
-            transition: transform 0.3s ease;
-            position: relative;
-            overflow: hidden;
-        }
-        .card.style-6:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 20px -10px rgba(67, 97, 238, 0.36);
-        }
-        .card.style-6 .badge {
-            position: absolute;
-            top: 10px;
-            left: 10px;
-            z-index: 2;
-        }
-        body.dark .card.style-6 {
-            border: 1px solid #1b2e4b;
-            background: #191e3a;
-        }
-    </style>
 @endsection
 
 @section('content')
@@ -62,7 +26,7 @@
                 <div class="filter-bar d-flex align-items-center flex-wrap gap-2">
 
                     {{-- Search with Icon --}}
-                    <div class="filter-item input-with-icon flex-grow-1" style="min-width: 250px;">
+                    <div class="filter-item filter-item--search input-with-icon flex-grow-1">
                         <span class="search-icon">
                             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                         </span>
@@ -70,7 +34,7 @@
                     </div>
 
                     {{-- Type Filter --}}
-                    <div class="filter-item" style="min-width: 150px;">
+                    <div class="filter-item filter-item--type">
                         <select name="type" class="form-select filter-select" onchange="this.form.submit()">
                             <option value="">{{ __('menu.All Types') }}</option>
                             @foreach($types as $type)
@@ -82,7 +46,7 @@
                     </div>
 
                     {{-- Per Page Filter --}}
-                    <div class="filter-item" style="width: 120px;">
+                    <div class="filter-item filter-item--page-size">
                         <select name="per_page" class="form-select filter-select" onchange="this.form.submit()">
                             @foreach([12, 25, 50] as $count)
                                 <option value="{{ $count }}" {{ request('per_page') == $count ? 'selected' : '' }}>{{ $count }} {{ __('menu.results') }}</option>
@@ -103,7 +67,7 @@
         <div class="row">
             @forelse($Options as $option)
             <div class="col-xxl-2 col-xl-3 col-lg-3 col-md-4 col-sm-6 mb-4" data-aos="fade-up" data-aos-delay="{{ $loop->index * 20 }}">
-                <a class="card style-6 h-100" href="{{ route('admin.design-options.edit', $option->id) }}">
+                <a class="card design-option-card h-100" href="{{ route('admin.design-options.edit', $option->id) }}">
 
                     {{-- Badge for Type --}}
                     <span class="badge badge-primary">{{ $option->type->label() }}</span>
@@ -177,23 +141,32 @@
 @endsection
 
 @section('scripts')
-<script type="module" src="{{ asset('plugins/src/global/vendors.min.js') }}"></script>
-<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        AOS.init({
-            duration: 800,
-            once: true
-        });
+        if (window.AOS) {
+            window.AOS.init({ duration: 800, once: true });
+        }
 
         window.laravelData = {
             success: @json(session('success')),
             error: @json(session('error'))
         };
 
-        if(window.laravelData.success) {
-            Swal.fire({ icon: 'success', title: 'Success', text: window.laravelData.success, timer: 2000, showConfirmButton: false });
+        if (window.laravelData.success) {
+            if (window.Swal) {
+                window.Swal.fire({ icon: 'success', title: 'Success', text: window.laravelData.success, timer: 2000, showConfirmButton: false });
+            } else {
+                window.alert(window.laravelData.success);
+            }
+        }
+
+        if (window.laravelData.error) {
+            if (window.Swal) {
+                window.Swal.fire({ icon: 'error', title: 'Error', text: window.laravelData.error });
+            } else {
+                window.alert(window.laravelData.error);
+            }
         }
     });
 </script>

@@ -6,12 +6,7 @@
     @vite(['resources/scss/dark/assets/apps/invoice-list.scss'])
     @vite(['resources/scss/light/assets/pages/customer-list.scss'])
     @vite(['resources/scss/dark/assets/pages/customer-list.scss'])
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-    <style>
-        .flatpickr-input {
-            background-color: #fff !important;
-        }
-    </style>
+
 @endsection
 
 @section('content')
@@ -29,7 +24,7 @@
                     <div class="d-flex flex-wrap align-items-center gap-2 filter-bar">
 
                         {{-- Search Input --}}
-                        <div class="filter-item input-with-icon flex-grow-1" style="min-width: 220px;">
+                        <div class="filter-item input-with-icon flex-grow-1 ka-filter-search">
                             <span class="search-icon">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                             </span>
@@ -124,7 +119,7 @@
                                         <div class="dropdown-menu" aria-labelledby="dropdownMenuLink{{$order->id}}">
                                             {{-- View --}}
                                             <a class="dropdown-item" href="{{ route('admin.orders.show', $order->id) }}">
-                                                <i data-feather="eye" class="me-2 text-primary" style="width: 16px;"></i>
+                                                <i data-feather="eye" class="me-2 text-primary ka-icon-16"></i>
                                                 {{ __('menu.View Details') }}
                                             </a>
 
@@ -133,7 +128,7 @@
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="dropdown-item text-danger">
-                                                    <i data-feather="trash-2" class="me-2" style="width: 16px;"></i>
+                                                    <i data-feather="trash-2" class="me-2 ka-icon-16"></i>
                                                     {{ __('menu.Delete') }}
                                                 </button>
                                             </form>
@@ -145,7 +140,7 @@
                             <tr>
                                 <td colspan="7" class="text-center py-5">
                                     <div class="text-muted">
-                                        <i data-feather="inbox" style="width: 40px; height: 40px; opacity: 0.5;"></i>
+                                        <i data-feather="inbox" class="ka-empty-state-icon"></i>
                                         <p class="mt-2">{{ __('menu.No orders found') }}</p>
                                     </div>
                                 </td>
@@ -173,17 +168,19 @@
 @section('scripts')
 <script type="module" src="{{ asset('plugins/src/global/vendors.min.js') }}"></script>
 <script type="module" src="{{ asset('plugins/src/table/datatable/datatables.js') }}"></script>
-<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
     window.laravelData = {
-        success: @json(session('success'))
-        , error: @json(session('error'))
+        success: @json(session('success')),
+        error: @json(session('error')),
+        messages: {
+            confirmTitle: @json(__('Are you sure?')),
+            confirmText: @json(__('This action cannot be undone.')),
+            confirmButton: @json(__('Yes, delete it!')),
+            cancelButton: @json(__('Cancel'))
+        }
     };
 
     document.addEventListener("DOMContentLoaded", function() {
-        AOS.init();
-
         // Auto-submit logic for Search
         const searchInput = document.querySelector('input[name="search"]');
         if (searchInput) {

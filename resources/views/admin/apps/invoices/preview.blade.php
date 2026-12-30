@@ -3,15 +3,7 @@
 @section('styles')
 @vite(['resources/scss/light/assets/apps/invoice-preview.scss'])
 @vite(['resources/scss/dark/assets/apps/invoice-preview.scss'])
-<style>
 
-    [lang="ar"] .text-sm-end { text-align: left !important; }
-    [lang="ar"] .inv--total-amounts .text-sm-end .row div { text-align: right !important; }
-
-
-    [dir="rtl"] .table th, [dir="rtl"] .table td { text-align: right; }
-    [dir="rtl"] .table th.text-end, [dir="rtl"] .table td.text-end { text-align: left; }
-</style>
 @endsection
 
 @section('content')

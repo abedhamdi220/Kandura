@@ -11,67 +11,7 @@
 
 @vite(['resources/scss/light/plugins/sweetalerts2/custom-sweetalert.scss'])
 
-<style>
-    .pagination {
-        justify-content: center;
-        margin-top: 20px;
-    }
 
-    .page-item.active .page-link {
-        background-color: #4361ee;
-        border-color: #4361ee;
-        color: #fff;
-    }
-
-    .mail-content-container {
-        padding: 20px;
-    }
-
-    #btn-compose-mail {
-        width: 100% !important;
-        margin: 10px 0 !important;
-        border-radius: 6px;
-    }
-
-    #mailbox-inbox .search {
-        position: relative;
-        display: flex;
-        align-items: center;
-        padding: 10px 15px;
-        background: transparent;
-    }
-
-    #mailbox-inbox .search svg {
-        position: absolute;
-        left: 25px;
-        color: #888ea8;
-        z-index: 1;
-    }
-
-    #mailbox-inbox .search .input-search {
-        padding-left: 45px !important;
-        border: 1px solid #e0e6ed;
-        border-radius: 8px;
-        background-color: #fff;
-    }
-
-    .dark #mailbox-inbox .search .input-search {
-        background-color: #1b2e4b;
-        border-color: #3b3f5c;
-        color: #bfc9d4;
-    }
-
-    /* تنسيق إضافي لروابط الفلترة */
-    .nav-pills .nav-link.active {
-        background-color: #e0e6ed;
-        color: #3b3f5c;
-    }
-    .dark .nav-pills .nav-link.active {
-        background-color: #191e3a;
-        color: #bfc9d4;
-    }
-
-</style>
 @endsection
 
 @section('content')

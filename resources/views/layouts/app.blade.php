@@ -5,7 +5,7 @@
 <head>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>
         @isset($title)
@@ -17,7 +17,7 @@
         @endisset
     </title>
 
-    <link rel="icon" type="image/x-icon" href="{{Vite::asset('resources/images/error.svg')}}" />
+    <link rel="icon" type="image/svg+xml" href="{{ asset('assets/kandura-mark.svg') }}">
 
     @vite(['resources/scss/layouts/horizontal-light-menu/light/loader.scss'])
     @vite(['resources/scss/layouts/horizontal-light-menu/dark/loader.scss'])
@@ -27,7 +27,11 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+        @if (auth('admin')->check() || Request::routeIs('boxedSignIn'))
+        <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800;900&family=Tajawal:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    @else
+        <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    @endif
 
     <link rel="stylesheet" href="{{ asset('plugins/src/bootstrap/css/bootstrap.min.css') }}">
 
@@ -46,10 +50,8 @@
     @vite(['resources/scss/layouts/horizontal-light-menu/dark/structure.scss'])
 
     <link rel="stylesheet" href="{{ asset('plugins/src/highlight/styles/monokai-sublime.css') }}">
-    <link href="{{ asset('assets/css/ux-enhancements.css') }}" rel="stylesheet">
-    <!-- AOS & SweetAlert -->
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+    <!-- Local SweetAlert assets. AOS is optional and intentionally not loaded from a third-party CDN. -->
+    <link rel="stylesheet" href="{{ asset('plugins/src/sweetalerts2/sweetalerts2.css') }}">
 
     @isset($scrollspy)
     @if ($scrollspy)
@@ -59,75 +61,12 @@
     @endisset
     <!-- END GLOBAL MANDATORY STYLES -->
 
-    <style>
+    <!-- BEGIN SHARED ADMIN THEME -->
+    @if (auth('admin')->check())
+        <link href="{{ asset('assets/css/kandura-admin.css') }}" rel="stylesheet">
+    @endif
+    <!-- END SHARED ADMIN THEME -->
 
-        body {
-
-            font-family: 'Cairo', 'Nunito', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-        }
-
-        body.dark {
-            font-weight: 500;
-        }
-
-
-        h1, h2, h3, h4, h5, h6 {
-            font-family: 'Cairo', 'Nunito', sans-serif;
-        }
-
-        body.rtl .sidebar-wrapper {
-            right: 0;
-            left: auto;
-            border-left: 1px solid #e0e6ed;
-            border-right: none;
-        }
-
-        body.dark.rtl .sidebar-wrapper {
-            border-left: 1px solid #3b3f5c;
-            border-right: none;
-        }
-
-
-        body.rtl .sidebar-wrapper ul.menu-categories li.menu > .dropdown-toggle svg:not(.badge-icon) {
-            margin-left: 10px;
-            margin-right: 0;
-        }
-
-        body.rtl .sidebar-wrapper ul.menu-categories li.menu > .dropdown-toggle svg.feather-chevron-right {
-            transform: rotate(180deg);
-        }
-
-        body.rtl .sidebar-wrapper ul.menu-categories li.menu > .dropdown-toggle[aria-expanded="true"] svg.feather-chevron-right {
-            transform: rotate(270deg);
-        }
-
-
-        body.rtl .sidebar-search-wrapper input {
-            padding-right: 20px;
-            padding-left: 35px;
-        }
-
-        body.rtl .sidebar-search-wrapper svg {
-            right: auto;
-            left: 30px;
-        }
-
-
-        body.rtl .ms-auto { margin-right: auto !important; margin-left: 0 !important; }
-        body.rtl .me-auto { margin-left: auto !important; margin-right: 0 !important; }
-        body.rtl .ms-0 { margin-right: 0 !important; }
-        body.rtl .me-0 { margin-left: 0 !important; }
-
-
-        body:not(.dark) .logo-light { display: block; }
-        body:not(.dark) .logo-dark { display: none; }
-        body.dark .logo-light { display: none; }
-        body.dark .logo-dark { display: block; }
-
-    </style>
     <!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM STYLES -->
     @yield('styles')
     <!-- END PAGE LEVEL PLUGINS/CUSTOM STYLES -->
@@ -151,6 +90,7 @@
         Request::routeIs('cover2sv')) ? 'form' : ''
     }}
     {{ Request::routeIs('collapsed') ? 'alt-menu' : '' }}
+    {{ auth('admin')->check() ? 'kandura-admin-shell' : '' }}
 " layout="{{ Request::routeIs('boxed') ? 'boxed' : 'full-width' }}">
 
     <!-- BEGIN LOADER -->
@@ -232,7 +172,9 @@
     <script src="{{ asset('plugins/src/waves/waves.min.js') }}"></script>
     <script src="{{ asset('plugins/src/highlight/highlight.pack.js') }}"></script>
 
-    @vite(['resources/layouts/horizontal-light-menu/app.js'])
+    @if (!isset($simplePage) || ! $simplePage)
+        @vite(['resources/layouts/horizontal-light-menu/app.js'])
+    @endif
 
     @isset($scrollspy)
     @if ($scrollspy)
@@ -241,16 +183,12 @@
     @endisset
 <script type="module" src="{{ asset('js/firebase-notification.js') }}"></script>
 
-    <!-- AOS & SweetAlert JS -->
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- Local SweetAlert script; page actions keep native fallbacks when unavailable. -->
+    <script src="{{ asset('plugins/src/sweetalerts2/sweetalerts2.min.js') }}"></script>
     <!-- END GLOBAL MANDATORY SCRIPTS -->
 
     <!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM SCRIPTS -->
     @yield('scripts')
     <!-- END PAGE LEVEL PLUGINS/CUSTOM SCRIPTS -->
-    <script src="{{ asset('assets/js/sidebar-search.js') }}"></script>
-    <script src="{{ asset('assets/js/loader-enhanced.js') }}"></script>
-    <script src="{{ asset('assets/js/sidebar-logic.js') }}"></script>
 </body>
 </html>

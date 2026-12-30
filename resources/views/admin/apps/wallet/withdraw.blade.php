@@ -7,11 +7,7 @@
     @vite(['resources/scss/light/assets/apps/invoice-add.scss'])
     @vite(['resources/scss/dark/assets/apps/invoice-add.scss'])
     {{-- إضافة مكتبة SweetAlert --}}
-    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
-    <style>
-        .withdraw-card { background: rgba(231, 81, 90, 0.05); border-radius: 12px; padding: 20px; border: 1px dashed #e7515a; }
-    </style>
-@endsection
+    @endsection
 
 @section('content')
 <div class="layout-px-spacing">
@@ -108,44 +104,43 @@
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         const form = document.getElementById('withdrawForm');
         const btn = document.getElementById('submitBtn');
+        if (!form || !btn) return;
+
         const spinner = btn.querySelector('.spinner-border');
         const btnText = btn.querySelector('.btn-text-content');
+        if (!spinner || !btnText) return;
 
-        // عرض رسائل الخطأ من الجلسة إن وجدت
-        @if(session('error'))
-            Swal.fire({
-                icon: 'error',
-                title: 'Error',
-                text: "{{ session('error') }}",
-            });
-        @endif
+        const sessionError = @json(session('error'));
+        const validationErrors = @json($errors->all());
 
-        @if($errors->any())
-            Swal.fire({
-                icon: 'warning',
-                title: 'Validation Error',
-                html: `
-                    <ul style="text-align: left;">
-                        @foreach($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                `
-            });
-        @endif
+        if (sessionError) {
+            if (window.Swal) {
+                window.Swal.fire({ icon: 'error', title: 'Error', text: sessionError });
+            } else {
+                window.alert(sessionError);
+            }
+        }
+
+        if (validationErrors.length) {
+            const validationMessage = validationErrors.join('\n');
+            if (window.Swal) {
+                window.Swal.fire({ icon: 'warning', title: 'Validation Error', text: validationMessage });
+            } else {
+                window.alert(validationMessage);
+            }
+        }
 
         form.addEventListener('submit', function(e) {
             if (!form.checkValidity()) {
                 return;
             }
 
-            const isConfirmed = confirm("{{ __('menu.Are you sure you want to proceed with this withdrawal?') }}");
+            const isConfirmed = window.confirm(@json(__('menu.Are you sure you want to proceed with this withdrawal?')));
 
             if(!isConfirmed) {
                 e.preventDefault();
@@ -154,9 +149,9 @@
 
             // استخدام setTimeout للسماح بإرسال النموذج أولاً
             setTimeout(() => {
+                btn.disabled = true;
                 btn.classList.add('disabled');
-                btn.style.pointerEvents = 'none';
-                btnText.style.display = 'none';
+                btnText.classList.add('d-none');
                 spinner.classList.remove('d-none');
             }, 50);
         });

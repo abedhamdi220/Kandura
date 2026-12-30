@@ -1,3 +1,11 @@
+@php
+    $adminUser = Auth::guard('admin')->user();
+    $adminAvatarUrl = $adminUser?->profile?->avatar_url;
+    $adminHomeUrl = $adminUser?->can('dashboard.view_analytics')
+        ? route('dashboard.analytics')
+        : ($adminUser?->can('dashboard.view_sales') ? route('dashboard.sales') : route('user.profile'));
+@endphp
+
 <div class="header-container container-xxl">
     <header class="header navbar navbar-expand-sm expand-header">
 
@@ -5,18 +13,17 @@
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-menu"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
         </a>
 
-        <ul class="navbar-item theme-brand flex-row text-center">
+        <ul class="navbar-item theme-brand flex-row text-center kandura-topbar-brand">
             <li class="nav-item theme-logo">
-                <div class="nav-item theme-logo">
-                    {{-- Check if user has permission to view dashboard analytics, otherwise default to home or void --}}
-                    <a href="{{ auth()->user()->can('dashboard.view_analytics') ? route('dashboard.analytics') : '#' }}">
-                        <img src="{{Vite::asset('resources/images/auth-cover.svg')}}" class="logo-light navbar-logo-g" alt="logo">
-                        <img src="{{Vite::asset('resources/images/auth-cover.svg')}}" class="logo-dark navbar-logo-g" alt="logo">
-                    </a>
-                </div>
+                <a href="{{ $adminHomeUrl }}" aria-label="Kandura Atelier home">
+                    <span class="kandura-brand-mark" aria-hidden="true">K</span>
+                </a>
             </li>
             <li class="nav-item theme-text">
-                <a href="{{ auth()->user()->can('dashboard.view_analytics') ? route('dashboard.analytics') : '#' }}" class="nav-link">{{ __('menu.Kandura_Store') }}</a>
+                <a href="{{ $adminHomeUrl }}" class="nav-link">
+                    <span class="kandura-brand-name">Kandura Atelier</span>
+                    <small class="kandura-brand-caption">ADMIN STUDIO</small>
+                </a>
             </li>
         </ul>
 
@@ -24,15 +31,11 @@
 
             <li class="nav-item dropdown language-dropdown">
                 <a href="javascript:void(0);" class="nav-link dropdown-toggle" id="language-dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                    @if(App::getLocale() == 'ar')
-                        <img src="{{Vite::asset('resources/images/1x1/qa.svg')}}" class="flag-width" alt="flag">
-                    @else
-                        <img src="{{Vite::asset('resources/images/1x1/us.svg')}}" class="flag-width" alt="flag">
-                    @endif
+                    <span class="kandura-language-pill">{{ strtoupper(App::getLocale()) }}</span>
                 </a>
                 <div class="dropdown-menu position-absolute" aria-labelledby="language-dropdown">
-                    <a class="dropdown-item d-flex" href="{{ route('language',['locale'=>'en']) }}"><img src="{{Vite::asset('resources/images/1x1/us.svg')}}" class="flag-width" alt="flag"> <span class="align-self-center">&nbsp;{{ __("menu.English") }}</span></a>
-                    <a class="dropdown-item d-flex" href="{{ route('language', ['locale'=>'ar']) }}"><img src="{{Vite::asset('resources/images/1x1/qa.svg')}}" class="flag-width" alt="flag"> <span class="align-self-center">&nbsp;{{ __("menu.Arabic") }}</span></a>
+                    <a class="dropdown-item d-flex" href="{{ route('language',['locale'=>'en']) }}"><span class="kandura-language-option-code">EN</span><span class="align-self-center">{{ __("menu.English") }}</span></a>
+                    <a class="dropdown-item d-flex" href="{{ route('language', ['locale'=>'ar']) }}"><span class="kandura-language-option-code">AR</span><span class="align-self-center">{{ __("menu.Arabic") }}</span></a>
                 </div>
             </li>
 
@@ -115,7 +118,13 @@
                 <a href="javascript:void(0);" class="nav-link dropdown-toggle user" id="userProfileDropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                     <div class="avatar-container">
                         <div class="avatar avatar-sm avatar-indicators avatar-online">
-                            <img alt="avatar" src="{{ Auth::guard('admin')->user()->profile->avatar_url ?? Vite::asset('resources/images/user-profile.jpeg') }}" class="rounded-circle">
+                            @if($adminAvatarUrl)
+                                <img alt="{{ $adminUser?->name ?? 'Admin' }}" src="{{ $adminAvatarUrl }}" class="rounded-circle">
+                            @else
+                                <span class="kandura-user-avatar-fallback" role="img" aria-label="{{ $adminUser?->name ?? 'Admin' }}">
+                                    {{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($adminUser?->name ?? 'K', 0, 1)) }}
+                                </span>
+                            @endif
                         </div>
                     </div>
                 </a>
@@ -154,7 +163,7 @@
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-log-out"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
                             <span>{{ __('menu.logout') ?? 'Log Out' }}</span>
                         </a>
-                        <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
+                        <form id="logout-form" class="d-none" action="{{ route('logout') }}" method="POST">
                             @csrf
                         </form>
                     </div>

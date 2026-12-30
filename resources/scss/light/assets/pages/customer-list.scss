@@ -1,91 +1,83 @@
-/* Light Mode Styles - Scoped
-   المسار: resources/scss/light/assets/pages/customer-list.scss
-   الوصف: تنسيقات الوضع الفاتح للصفحة، معزولة داخل كلاسات الـ body المخصصة للفاتح.
-*/
-
-// تطبيق التنسيقات فقط إذا كان الـ body يحمل كلاس light أو لا يحمل كلاس dark
-body.light, body.layout-light, body:not(.dark):not(.layout-dark) {
-
-    // --- كلاس جديد للخلفيات الخفيفة المتغيرة (لحل مشاكل التضارب) ---
+/* Kandura Atelier — shared admin list and filter styles. */
+body.kandura-admin-shell:not(.dark) {
     .bg-subtle-custom {
-        background-color: #f8f9fa; // رمادي فاتح جداً ومريح للعين
-        color: #3b3f5c;
+        background-color: #f5f0e8;
+        color: #34231e;
     }
 
-    // --- 1. تنسيقات شريط الفلترة ---
     .filter-bar {
         display: flex;
         gap: .75rem;
         align-items: center;
         flex-wrap: wrap;
         padding: .6rem;
-        border-radius: .6rem;
-        background-image: linear-gradient(180deg, #ffffff, #fbfbff);
-        background-color: #ffffff;
-        box-shadow: 0 8px 30px rgba(12, 38, 63, 0.04);
+        border-radius: .75rem;
+        background: linear-gradient(180deg, #fdfcfb, #f5f0e8);
+        box-shadow: 0 8px 30px rgba(42, 26, 23, .04);
         margin-bottom: 1rem;
         position: relative;
         z-index: 5;
-        border: 1px solid rgba(15, 23, 42, 0.06); 
+        border: 1px solid rgba(42, 26, 23, .10);
     }
 
-    .filter-item {
-        &.input-with-icon {
-            flex: 1 1 200px;
-            min-width: 160px;
-            position: relative;
-        }
+    .filter-item.input-with-icon {
+        flex: 1 1 200px;
+        min-width: 160px;
+        position: relative;
     }
+
+    .filter-item--search { min-width: 250px; }
+    .filter-item--type { min-width: 150px; }
+    .filter-item--page-size { flex: 0 0 120px; }
 
     .search-icon {
         position: absolute;
-        left: 12px;
+        inset-inline-start: 12px;
         top: 50%;
         transform: translateY(-50%);
         pointer-events: none;
         font-size: 14px;
-        color: rgba(2, 6, 23, 0.35);
+        color: rgba(42, 26, 23, .42);
     }
 
     .filter-input {
-        padding-left: 36px;
+        padding-inline-start: 36px;
         height: 44px;
-        border-radius: .45rem;
-        border: 1px solid rgba(15, 23, 42, 0.06);
-        transition: all 0.2s ease;
+        border-radius: .6rem;
+        border: 1px solid rgba(42, 26, 23, .12);
+        transition: border-color .2s ease, box-shadow .2s ease;
         background-color: #fff;
-        color: #3b3f5c;
+        color: #34231e;
 
         &:focus {
-            border-color: #4361ee;
-            box-shadow: 0 0 0 2px rgba(67, 97, 238, 0.1);
+            border-color: #b88f45;
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, .16);
         }
     }
 
     .filter-select {
         height: 44px;
-        border-radius: .45rem;
-        border: 1px solid rgba(15, 23, 42, 0.06);
+        border-radius: .6rem;
+        border: 1px solid rgba(42, 26, 23, .12);
         background-color: #fff;
-        color: #3b3f5c;
+        color: #34231e;
     }
 
     .filter-btn {
         height: 44px;
-        border-radius: .45rem;
+        border-radius: .6rem;
     }
 
-    // --- 2. تنسيقات الصور والبادجات ---
     .usr-img-frame {
         width: 36px;
         height: 36px;
         border-radius: 50%;
         overflow: hidden;
-        margin-right: 10px;
+        margin-inline-end: 10px;
         display: inline-block;
         vertical-align: middle;
-        border: 2px solid #fff;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        border: 2px solid #fdfcfb;
+        box-shadow: 0 2px 8px rgba(42, 26, 23, .08);
 
         img {
             width: 100%;
@@ -95,11 +87,11 @@ body.light, body.layout-light, body:not(.dark):not(.layout-dark) {
         }
     }
 
-    .badge-light-success { background: #ecfbf3; color: #00ab55; border: 1px solid rgba(0,171,85,0.08); }
-    .badge-light-warning { background: #fff7ec; color: #e2a03f; border: 1px solid rgba(226,160,63,0.08); }
-    .badge-light-info { background: #f2f8ff; color: #2196f3; border: 1px solid rgba(33,150,243,0.08); }
-    .badge-light-danger { background: #fff5f5; color: #e7515a; border: 1px solid rgba(231,81,90,0.08); }
-    .badge-light-secondary { background: #eaeaec; color: #3b3f5c; border: 1px solid rgba(59,63,92,0.08); }
+    .badge-light-success { background: #ecfbf3; color: #008c46; border: 1px solid rgba(0, 140, 70, .08); }
+    .badge-light-warning { background: #fff7ec; color: #a96b1f; border: 1px solid rgba(169, 107, 31, .08); }
+    .badge-light-info { background: #f2f8ff; color: #246b9b; border: 1px solid rgba(36, 107, 155, .08); }
+    .badge-light-danger { background: #fff5f5; color: #c43e49; border: 1px solid rgba(196, 62, 73, .08); }
+    .badge-light-secondary { background: #f5f0e8; color: #34231e; border: 1px solid rgba(42, 26, 23, .08); }
 
     .badge {
         border-radius: .5rem;
@@ -108,23 +100,20 @@ body.light, body.layout-light, body:not(.dark):not(.layout-dark) {
         font-weight: 600;
     }
 
-    // --- 3. إصلاحات الجدول والقوائم ---
     .table-responsive {
-        overflow: visible; 
+        overflow: visible;
         padding-bottom: 0;
         margin-bottom: 0;
         min-height: 300px;
-        
+
         @media (max-width: 991.98px) {
             overflow-x: auto;
             padding-bottom: 160px;
             margin-bottom: -150px;
-            
-            &::-webkit-scrollbar {
-                height: 6px;
-            }
+
+            &::-webkit-scrollbar { height: 6px; }
             &::-webkit-scrollbar-thumb {
-                background: rgba(0,0,0,0.1);
+                background: rgba(42, 26, 23, .18);
                 border-radius: 10px;
             }
         }
@@ -132,73 +121,69 @@ body.light, body.layout-light, body:not(.dark):not(.layout-dark) {
 
     .table {
         margin-bottom: 0;
-        background-color: #fff;
-        color: #3b3f5c; 
-        
+        background-color: #fdfcfb;
+        color: #34231e;
+
         thead th {
-            color: #3b3f5c;
-            background-color: #f6f8fa; 
-            border-bottom: 1px solid #e0e6ed;
+            color: #34231e;
+            background-color: #f5f0e8;
+            border-bottom: 1px solid rgba(42, 26, 23, .12);
         }
 
         tbody tr {
             position: relative;
-            background-color: #fff;
-            transition: background-color 0.2s ease;
+            background-color: #fdfcfb;
+            transition: background-color .2s ease;
 
             &:hover,
             &:focus-within {
-                z-index: 100;
+                z-index: 2;
                 position: relative;
-                background-color: #fafafa;
-                box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+                background-color: #faf6ef;
+                box-shadow: 0 4px 15px rgba(42, 26, 23, .05);
             }
         }
 
         td, th {
             vertical-align: middle;
             border-top: none;
-            border-bottom: 1px solid #e0e6ed;
+            border-bottom: 1px solid rgba(42, 26, 23, .10);
             background-color: inherit;
-            
-            &.actions-cell {
-                overflow: visible; 
-            }
+
+            &.actions-cell { overflow: visible; }
         }
     }
 
     .dropdown-menu {
-        box-shadow: 0 10px 30px rgba(0,0,0,0.15);
-        border: 1px solid rgba(0,0,0,0.05);
-        border-radius: 8px;
+        box-shadow: 0 10px 30px rgba(42, 26, 23, .15);
+        border: 1px solid rgba(42, 26, 23, .10);
+        border-radius: 10px;
         padding: 8px;
         min-width: 180px;
         z-index: 9999;
-        background-color: #fff;
+        background-color: #fdfcfb;
 
         .dropdown-item {
-            color: #3b3f5c;
-            border-radius: 6px;
+            color: #34231e;
+            border-radius: 7px;
             padding: 8px 12px;
             font-size: 14px;
             font-weight: 500;
-            
+
             &:hover {
-                background-color: #f8f9fa;
-                color: #4361ee;
+                background-color: #f5f0e8;
+                color: #b88f45;
             }
-            
+
             svg {
                 width: 16px;
                 height: 16px;
-                margin-right: 8px;
+                margin-inline-end: 8px;
                 vertical-align: text-bottom;
-                color: #888ea8;
+                color: #83756c;
             }
-            
-            &:hover svg {
-                color: #4361ee;
-            }
+
+            &:hover svg { color: #b88f45; }
         }
     }
 }

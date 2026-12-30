@@ -5,7 +5,7 @@
     @vite(['resources/scss/dark/assets/apps/invoice-list.scss'])
     @vite(['resources/scss/light/assets/pages/customer-list.scss'])
     @vite(['resources/scss/dark/assets/pages/customer-list.scss'])
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
 @endsection
 
 @section('content')
@@ -23,7 +23,7 @@
                     <div class="d-flex flex-wrap align-items-center gap-2 filter-bar">
 
                         {{-- Search Input --}}
-                        <div class="filter-item input-with-icon flex-grow-1" style="min-width: 220px;">
+                        <div class="filter-item input-with-icon flex-grow-1 ka-filter-search">
                             <span class="search-icon">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                             </span>
@@ -83,7 +83,7 @@
                                 <td>
                                     <div class="d-flex align-items-center">
                                         <div class="usr-img-frame me-2">
-                                            <img src="{{ $imgSrc }}" width="40" height="40" class="rounded-circle" alt="avatar" style="object-fit: cover;">
+                                            <img src="{{ $imgSrc }}" width="40" height="40" class="rounded-circle ka-object-cover" alt="avatar">
                                         </div>
                                         <div class="d-flex flex-column">
                                             <span class="fw-bold">{{ $profile->name ?? 'N/A' }}</span>
@@ -95,7 +95,7 @@
                                     <span class="badge badge-light-info">{{ $address->city->name ?? 'N/A' }}</span>
                                 </td>
                                 <td>
-                                    <div class="text-truncate" style="max-width: 250px;" title="{{ $address->street }}">
+                                    <div class="text-truncate ka-truncate-250" title="{{ $address->street }}">
                                         {{ $address->street }}
                                     </div>
                                     @if($address->details)
@@ -144,18 +144,20 @@
 
 <script type="module" src="{{ asset('plugins/src/global/vendors.min.js') }}"></script>
 <script type="module" src="{{ asset('plugins/src/table/datatable/datatables.js') }}"></script>
-<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <script>
     window.laravelData = {
-        success: @json(session('success'))
-        , error: @json(session('error'))
+        success: @json(session('success')),
+        error: @json(session('error')),
+        messages: {
+            confirmTitle: @json(__('Are you sure?')),
+            confirmText: @json(__('This action cannot be undone.')),
+            confirmButton: @json(__('Yes, delete it!')),
+            cancelButton: @json(__('Cancel'))
+        }
     };
 
     document.addEventListener('DOMContentLoaded', function() {
-        AOS.init();
-
         // Auto-submit search with delay (Matches invoice behavior)
         const searchInput = document.querySelector('input[name="q"]');
         if (searchInput) {

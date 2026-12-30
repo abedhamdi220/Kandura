@@ -11,11 +11,12 @@ export default defineConfig({
                  * Config images Files
                  * =================================
                  */
-                "resources/js/apps/mailbox.js",
                 'resources/js/apps/mailbox-custom.js',
                 'resources/js/laravel-app.js',
-'resources/scss/auth.scss',
-'resources/js/dashboard/analytics.js',
+                'resources/js/admin-blade-assets.js',
+                'resources/scss/auth.scss',
+                'resources/js/dashboard/analytics.js',
+                'resources/js/dashboard/sales.js',
                 /**
                  * ================================
                  * Project Base Javascript Files
@@ -51,10 +52,8 @@ export default defineConfig({
 
                 // Secondary Files
                 'resources/scss/light/assets/scrollspyNav.scss',
-                'resources/scss/light/assets/custom.scss',
 
                 'resources/scss/dark/assets/scrollspyNav.scss',
-                'resources/scss/dark/assets/custom.scss',
 
                 // Assets Files
 
@@ -69,6 +68,7 @@ export default defineConfig({
 
                 // --- Apps
                 "resources/scss/light/assets/pages/customer-list.scss",
+                'resources/scss/dark/assets/pages/customer-list.scss',
 
                 'resources/scss/light/assets/apps/blog-create.scss',
                 'resources/scss/light/assets/apps/blog-post.scss',
@@ -80,6 +80,7 @@ export default defineConfig({
                 'resources/scss/light/assets/apps/invoice-edit.scss',
                 'resources/scss/light/assets/apps/invoice-list.scss',
                 'resources/scss/light/assets/apps/invoice-preview.scss',
+                'resources/scss/light/assets/apps/permissions.scss',
                 'resources/scss/light/assets/apps/mailbox.scss',
                 'resources/scss/light/assets/apps/notes.scss',
                 'resources/scss/light/assets/apps/scrumboard.scss',
@@ -151,6 +152,7 @@ export default defineConfig({
                 'resources/scss/dark/assets/apps/invoice-edit.scss',
                 'resources/scss/dark/assets/apps/invoice-list.scss',
                 'resources/scss/dark/assets/apps/invoice-preview.scss',
+                'resources/scss/dark/assets/apps/permissions-dark.scss',
                 'resources/scss/dark/assets/apps/mailbox.scss',
                 'resources/scss/dark/assets/apps/notes.scss',
                 'resources/scss/dark/assets/apps/scrumboard.scss',
@@ -257,6 +259,7 @@ export default defineConfig({
 
                 // Pages
                 'resources/js/pages/faq.js',
+                'resources/js/pages/customer-list.js',
                 'resources/js/pages/knowledge-base.js',
 
                 // Users
@@ -330,7 +333,6 @@ export default defineConfig({
                 'resources/scss/dark/plugins/tagify/custom-tagify.scss',
                 'resources/scss/dark/plugins/tomSelect/custom-tomSelect.scss',
 
-                'resources/js/scrollspyNav.js',
 
                 // تشغيل ملف الـ JS الخاص بالقائمة الأفقية
                 'resources/layouts/horizontal-light-menu/app.js',

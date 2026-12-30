@@ -24,7 +24,7 @@
                                 <circle cx="5" cy="12" r="1"></circle>
                             </svg>
                         </a>
-                        <div class="dropdown-menu left" aria-labelledby="statistics" style="will-change: transform;">
+                        <div class="dropdown-menu left" aria-labelledby="statistics">
                             <a class="dropdown-item" href="javascript:void(0);">{{ __('menu.view') }}</a>
                         </div>
                     </div>
@@ -47,7 +47,7 @@
                         <p class="w-stats">{{ number_format($newCustomers) }}</p>
                         {{-- Growth Indicator --}}
                         @if(isset($customerGrowth))
-                        <p class="w-stats text-{{ $customerGrowth >= 0 ? 'success' : 'danger' }} " style="font-size: 12px">
+                        <p class="w-stats ka-stat-caption text-{{ $customerGrowth >= 0 ? 'success' : 'danger' }} ">
                             {{ $customerGrowth }}%
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-{{ $customerGrowth >= 0 ? 'trending-up' : 'trending-down' }}">
                                 <polyline points="{{ $customerGrowth >= 0 ? '23 6 13.5 15.5 8.5 10.5 1 18' : '23 18 13.5 8.5 8.5 13.5 1 6' }}"></polyline>

@@ -8,7 +8,6 @@
     @vite(['resources/scss/dark/assets/apps/invoice-list.scss'])
     @vite(['resources/scss/light/assets/pages/customer-list.scss'])
     @vite(['resources/scss/dark/assets/pages/customer-list.scss'])
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
 @endsection
 
 @section('content')
@@ -189,11 +188,10 @@
 
 @section('scripts')
 <script type="module" src="{{ asset('plugins/src/global/vendors.min.js') }}"></script>
-<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function() {
 
-        AOS.init();
+        if (window.AOS) window.AOS.init();
         // تم تعديل البحث ليستهدف الاسم الجديد 'search'
         const searchInput = document.querySelector('input[name="search"]');
         if (searchInput) {

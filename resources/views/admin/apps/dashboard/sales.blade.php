@@ -81,7 +81,7 @@
                                 </div>
                                 <div class="w-summary-stats">
                                     <div class="progress">
-                                        <div class="progress-bar bg-gradient-secondary" role="progressbar" style="width: 100%"></div>
+                                        <div class="progress-bar bg-gradient-secondary w-100" role="progressbar"></div>
                                     </div>
                                 </div>
                             </div>

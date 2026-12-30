@@ -6,8 +6,8 @@
     @vite(['resources/scss/dark/plugins/table/datatable/dt-global_style.scss'])
     @vite(['resources/scss/light/assets/pages/customer-list.scss'])
     @vite(['resources/scss/dark/assets/pages/customer-list.scss'])
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+
+
 @endsection
 
 @section('content')
@@ -25,7 +25,7 @@
              <form method="GET" id="filterForm" class="mb-4">
     <div class="filter-bar d-flex align-items-center flex-wrap gap-2">
         {{-- Search --}}
-        <div class="filter-item input-with-icon flex-grow-1" style="min-width: 200px;">
+        <div class="filter-item input-with-icon flex-grow-1 ka-filter-search">
             <span class="search-icon">
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
             </span>
@@ -51,7 +51,7 @@
         </div>
 
         {{-- Per Page --}}
-        <div class="filter-item" style="width: 100px;">
+        <div class="filter-item ka-filter-compact">
             <select name="perPage" class="form-select filter-select" onchange="this.form.submit()">
                 @foreach([10, 25, 50] as $n)
                     <option value="{{ $n }}" {{ request('perPage') == $n ? 'selected' : '' }}>{{ $n }}</option>
@@ -68,7 +68,7 @@
 </form>
 
                 <div class="table-responsive">
-                    <table id="coupon-list" class="table table-hover mb-0" style="width:100%">
+                    <table id="coupon-list" class="table table-hover mb-0 w-100">
                         <thead>
                             <tr>
                                 <th>{{ __('menu.code') }}</th>
@@ -143,32 +143,41 @@
 
 @section('scripts')
 <script type="module" src="{{ asset('plugins/src/global/vendors.min.js') }}"></script>
-<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        AOS.init();
+        if (window.AOS) window.AOS.init();
         if(typeof feather !== 'undefined') { feather.replace(); }
 
         const successMsg = @json(session('success'));
-        if(successMsg) {
-            Swal.fire({ icon: 'success', title: 'Success', text: successMsg });
+        if (successMsg && window.Swal) {
+            window.Swal.fire({ icon: 'success', title: 'Success', text: successMsg });
         }
         document.querySelectorAll('.confirm-delete').forEach(button => {
             button.addEventListener('click', function() {
-                Swal.fire({
-                    title: 'Are you sure?',
-                    text: "You won't be able to revert this!",
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonColor: '#3085d6',
-                    cancelButtonColor: '#d33',
-                    confirmButtonText: 'Yes, delete it!'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        this.closest('form').submit();
-                    }
-                });
+                const deleteForm = this.closest('form');
+                if (!deleteForm) return;
+
+                if (window.Swal) {
+                    window.Swal.fire({
+                        title: 'Are you sure?',
+                        text: "You won't be able to revert this!",
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#2a1a17',
+                        cancelButtonColor: '#83756c',
+                        confirmButtonText: 'Yes, delete it!'
+                    }).then((result) => {
+                        if (result.isConfirmed) deleteForm.submit();
+                    });
+                    return;
+                }
+
+                // Keep the confirmation step if an extension blocks SweetAlert.
+                if (window.confirm("You won't be able to revert this. Continue?")) {
+                    deleteForm.submit();
+                }
             });
         });
     });
