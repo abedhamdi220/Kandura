@@ -175,10 +175,20 @@ class DesignService
 
         $disk = (string) config('filesystems.private_media_disk', 'private');
 
-        if (app()->environment('production') && in_array($disk, ['local', 'private', 'public'], true)) {
-            throw new RuntimeException(
-                'Private customer design media requires a configured persistent private storage disk.'
-            );
+        if (app()->environment('production')) {
+            $diskConfig = config("filesystems.disks.{$disk}", []);
+            $publicMediaDisk = (string) config('filesystems.media_disk', 'public');
+            $isDedicatedPrivateS3Disk = ($diskConfig['driver'] ?? null) === 's3'
+                && ($diskConfig['visibility'] ?? null) === 'private'
+                && is_string($diskConfig['bucket'] ?? null)
+                && trim($diskConfig['bucket']) !== ''
+                && $disk !== $publicMediaDisk;
+
+            if (! $isDedicatedPrivateS3Disk) {
+                throw new RuntimeException(
+                    'Private customer design media requires a dedicated S3 disk with private visibility and a separate bucket.'
+                );
+            }
         }
 
         return [$disk, 'private'];
