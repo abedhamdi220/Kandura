@@ -2533,3 +2533,173 @@ body.kandura-admin-shell .kandura-design-options-catalogue .pagination .page-lin
         min-height: auto;
     }
 }
+
+/* Phase 14 — analytics and sales dashboard brand surfaces. */
+body.kandura-admin-shell .kandura-dashboard-analytics .widget,
+body.kandura-admin-shell .kandura-dashboard-analytics .widget-two,
+body.kandura-admin-shell .kandura-dashboard-analytics .widget-one,
+body.kandura-admin-shell .kandura-dashboard-sales .widget,
+body.kandura-admin-shell .kandura-dashboard-sales .widget-two,
+body.kandura-admin-shell .kandura-dashboard-sales .widget-one {
+    border: 1px solid var(--ka-border) !important;
+    border-radius: 20px !important;
+    background: var(--ka-paper) !important;
+    box-shadow: var(--ka-shadow);
+    color: var(--ka-ink);
+}
+
+body.kandura-admin-shell .kandura-dashboard-analytics .widget-heading,
+body.kandura-admin-shell .kandura-dashboard-sales .widget-heading {
+    border-bottom: 1px solid var(--ka-border);
+    background: transparent;
+}
+
+body.kandura-admin-shell .kandura-dashboard-analytics .widget-heading h5,
+body.kandura-admin-shell .kandura-dashboard-analytics .widget-heading h6,
+body.kandura-admin-shell .kandura-dashboard-sales .widget-heading h5,
+body.kandura-admin-shell .kandura-dashboard-sales .widget-heading h6,
+body.kandura-admin-shell .kandura-dashboard-analytics .w-title,
+body.kandura-admin-shell .kandura-dashboard-sales .w-title,
+body.kandura-admin-shell .kandura-dashboard-analytics .w-numeric-title,
+body.kandura-admin-shell .kandura-dashboard-sales .w-numeric-title {
+    color: var(--ka-espresso) !important;
+}
+
+body.kandura-admin-shell .kandura-dashboard-analytics .w-stats,
+body.kandura-admin-shell .kandura-dashboard-analytics .w-value,
+body.kandura-admin-shell .kandura-dashboard-sales .w-value {
+    color: var(--ka-espresso) !important;
+}
+
+body.kandura-admin-shell .kandura-dashboard-analytics .w-detail .w-stats,
+body.kandura-admin-shell .kandura-dashboard-analytics .w-icon p {
+    color: var(--ka-gold-muted) !important;
+}
+
+body.kandura-admin-shell .kandura-dashboard-analytics .widget-card-four .progress,
+body.kandura-admin-shell .kandura-dashboard-sales .progress {
+    border-radius: 999px;
+    background: var(--ka-ivory);
+}
+
+body.kandura-admin-shell .kandura-dashboard-analytics .widget-card-four .progress-bar,
+body.kandura-admin-shell .kandura-dashboard-sales .progress-bar {
+    border-radius: 999px;
+}
+
+body.kandura-admin-shell .kandura-dashboard-analytics .widget-table-two .table thead th,
+body.kandura-admin-shell .kandura-dashboard-analytics .widget-table-three .table thead th,
+body.kandura-admin-shell .kandura-dashboard-sales .widget-table-two .table thead th,
+body.kandura-admin-shell .kandura-dashboard-sales .widget-table-three .table thead th {
+    border-color: var(--ka-border);
+    background: var(--ka-ivory) !important;
+}
+
+body.kandura-admin-shell .kandura-dashboard-analytics .widget-table-two .th-content,
+body.kandura-admin-shell .kandura-dashboard-analytics .widget-table-three .th-content,
+body.kandura-admin-shell .kandura-dashboard-sales .widget-table-two .th-content,
+body.kandura-admin-shell .kandura-dashboard-sales .widget-table-three .th-content {
+    color: var(--ka-espresso) !important;
+    letter-spacing: 0;
+}
+
+body.kandura-admin-shell .kandura-dashboard-analytics .widget-table-two .td-content,
+body.kandura-admin-shell .kandura-dashboard-analytics .widget-table-three .td-content,
+body.kandura-admin-shell .kandura-dashboard-sales .widget-table-two .td-content,
+body.kandura-admin-shell .kandura-dashboard-sales .widget-table-three .td-content {
+    color: var(--ka-ink);
+    letter-spacing: 0;
+}
+
+body.kandura-admin-shell .kandura-dashboard-analytics .apexcharts-tooltip,
+body.kandura-admin-shell .kandura-dashboard-sales .apexcharts-tooltip {
+    border: 1px solid var(--ka-border);
+    border-radius: 10px;
+    background: var(--ka-paper);
+    box-shadow: var(--ka-shadow);
+}
+
+body.kandura-admin-shell .kandura-dashboard-analytics .apexcharts-tooltip-title,
+body.kandura-admin-shell .kandura-dashboard-sales .apexcharts-tooltip-title {
+    border-bottom-color: var(--ka-border);
+    background: var(--ka-ivory);
+    color: var(--ka-espresso);
+}
+
+body.dark.kandura-admin-shell .kandura-dashboard-analytics .widget,
+body.dark.kandura-admin-shell .kandura-dashboard-analytics .widget-two,
+body.dark.kandura-admin-shell .kandura-dashboard-analytics .widget-one,
+body.dark.kandura-admin-shell .kandura-dashboard-sales .widget,
+body.dark.kandura-admin-shell .kandura-dashboard-sales .widget-two,
+body.dark.kandura-admin-shell .kandura-dashboard-sales .widget-one {
+    border-color: rgba(255, 255, 255, .10) !important;
+    background: #251b17 !important;
+    box-shadow: 0 14px 38px rgba(0, 0, 0, .18);
+    color: #f1e7da;
+}
+
+body.dark.kandura-admin-shell .kandura-dashboard-analytics .widget-heading,
+body.dark.kandura-admin-shell .kandura-dashboard-sales .widget-heading {
+    border-bottom-color: rgba(255, 255, 255, .10);
+}
+
+body.dark.kandura-admin-shell .kandura-dashboard-analytics .widget-heading h5,
+body.dark.kandura-admin-shell .kandura-dashboard-analytics .widget-heading h6,
+body.dark.kandura-admin-shell .kandura-dashboard-sales .widget-heading h5,
+body.dark.kandura-admin-shell .kandura-dashboard-sales .widget-heading h6,
+body.dark.kandura-admin-shell .kandura-dashboard-analytics .w-title,
+body.dark.kandura-admin-shell .kandura-dashboard-sales .w-title,
+body.dark.kandura-admin-shell .kandura-dashboard-analytics .w-numeric-title,
+body.dark.kandura-admin-shell .kandura-dashboard-sales .w-numeric-title,
+body.dark.kandura-admin-shell .kandura-dashboard-analytics .w-value,
+body.dark.kandura-admin-shell .kandura-dashboard-sales .w-value {
+    color: #f1e7da !important;
+}
+
+body.dark.kandura-admin-shell .kandura-dashboard-analytics .widget-card-four .progress,
+body.dark.kandura-admin-shell .kandura-dashboard-sales .progress {
+    background: #1d1512;
+}
+
+body.dark.kandura-admin-shell .kandura-dashboard-analytics .widget-table-two .table thead th,
+body.dark.kandura-admin-shell .kandura-dashboard-analytics .widget-table-three .table thead th,
+body.dark.kandura-admin-shell .kandura-dashboard-sales .widget-table-two .table thead th,
+body.dark.kandura-admin-shell .kandura-dashboard-sales .widget-table-three .table thead th {
+    border-color: rgba(255, 255, 255, .10);
+    background: #30221d !important;
+}
+
+body.dark.kandura-admin-shell .kandura-dashboard-analytics .widget-table-two .th-content,
+body.dark.kandura-admin-shell .kandura-dashboard-analytics .widget-table-three .th-content,
+body.dark.kandura-admin-shell .kandura-dashboard-sales .widget-table-two .th-content,
+body.dark.kandura-admin-shell .kandura-dashboard-sales .widget-table-three .th-content {
+    color: #f0d58d !important;
+}
+
+body.dark.kandura-admin-shell .kandura-dashboard-analytics .widget-table-two .td-content,
+body.dark.kandura-admin-shell .kandura-dashboard-analytics .widget-table-three .td-content,
+body.dark.kandura-admin-shell .kandura-dashboard-sales .widget-table-two .td-content,
+body.dark.kandura-admin-shell .kandura-dashboard-sales .widget-table-three .td-content {
+    color: #eee4d6;
+}
+
+body.dark.kandura-admin-shell .kandura-dashboard-analytics .apexcharts-tooltip,
+body.dark.kandura-admin-shell .kandura-dashboard-sales .apexcharts-tooltip {
+    border-color: rgba(255, 255, 255, .12);
+    background: #251b17;
+    color: #f1e7da;
+}
+
+body.dark.kandura-admin-shell .kandura-dashboard-analytics .apexcharts-tooltip-title,
+body.dark.kandura-admin-shell .kandura-dashboard-sales .apexcharts-tooltip-title {
+    border-bottom-color: rgba(255, 255, 255, .10);
+    background: #30221d;
+    color: #f0d58d;
+}
+
+@media (max-width: 767px) {
+    body.kandura-admin-shell .kandura-dashboard-analytics > [class*="col-"],
+    body.kandura-admin-shell .kandura-dashboard-sales > [class*="col-"] {
+        margin-bottom: 8px;
+    }
+}
