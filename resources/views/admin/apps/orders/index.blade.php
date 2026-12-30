@@ -152,7 +152,7 @@
 
                 <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2 px-3 pb-3">
                     <div class="small text-muted">
-                        {{ __('menu.showing_results') }} {{ $orders->firstItem() ?? 0 }} - {{ $orders->lastItem() ?? 0 }} {{ __('menu.of') }} {{ $orders->total() }}
+                        {{ __('menu.showing_results', ['from' => $orders->firstItem() ?? 0, 'to' => $orders->lastItem() ?? 0, 'total' => $orders->total()]) }}
                     </div>
                     <div>
                         {{ $orders->appends(request()->query())->links('pagination::bootstrap-5') }}
