@@ -4319,3 +4319,249 @@ body.dark.kandura-admin-shell .ka-admin-user-form form > a.btn-dark {
     }
 }
 
+/* Phase 17 — Order detail: itemized commerce view and operational status panel. */
+body.kandura-admin-shell .ka-order-details-page > .col-12.mb-4 h3 {
+    color: var(--ka-espresso);
+    font-family: 'Playfair Display', 'Tajawal', serif;
+    font-size: clamp(22px, 2.2vw, 28px);
+    font-weight: 700;
+}
+
+body.kandura-admin-shell .ka-order-details-page > .col-12.mb-4 h3 .text-primary {
+    color: var(--ka-gold-muted) !important;
+}
+
+body.kandura-admin-shell .ka-order-details-page .widget-content.widget-content-area {
+    border: 1px solid var(--ka-border);
+    border-radius: 20px;
+    background: var(--ka-paper);
+    color: var(--ka-ink);
+    box-shadow: var(--ka-shadow);
+}
+
+body.kandura-admin-shell .ka-order-details-page .widget-content-area h5,
+body.kandura-admin-shell .ka-order-details-page .widget-content-area h6 {
+    color: var(--ka-espresso);
+}
+
+body.kandura-admin-shell .ka-order-details-page .widget-content-area .text-primary {
+    color: var(--ka-gold-muted) !important;
+}
+
+body.kandura-admin-shell .ka-order-details-page .table-responsive {
+    overflow-x: auto;
+    border: 1px solid var(--ka-border);
+    border-radius: 15px;
+    background: var(--ka-paper);
+}
+
+body.kandura-admin-shell .ka-order-details-page .table-modern {
+    min-width: 760px;
+    margin: 0;
+    background: transparent;
+}
+
+body.kandura-admin-shell .ka-order-details-page .table-modern thead th {
+    padding: 14px 15px;
+    border-bottom: 1px solid var(--ka-border);
+    border-color: var(--ka-border);
+    background: var(--ka-ivory);
+    color: #74645a;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .04em;
+    white-space: nowrap;
+}
+
+body.kandura-admin-shell .ka-order-details-page .table-modern tbody td {
+    padding: 13px 15px;
+    border-color: rgba(42, 26, 23, .07);
+    background: transparent;
+    color: var(--ka-ink);
+    vertical-align: middle;
+}
+
+body.kandura-admin-shell .ka-order-details-page .table-modern tbody tr:hover td {
+    background: rgba(212, 175, 55, .055);
+}
+
+body.kandura-admin-shell .ka-order-details-page .table-modern img {
+    border: 1px solid var(--ka-border);
+    border-radius: 12px !important;
+    box-shadow: none !important;
+}
+
+body.kandura-admin-shell .ka-order-details-page .table-modern .badge {
+    border-radius: 999px;
+    background: #f1eee8;
+    color: #756a5e;
+    font-size: 10px;
+}
+
+body.kandura-admin-shell .ka-order-details-page .order-summary-box {
+    padding: 20px;
+    border: 1px solid var(--ka-border);
+    border-radius: 16px;
+    background: rgba(245, 240, 232, .55);
+    color: var(--ka-ink);
+}
+
+body.kandura-admin-shell .ka-order-details-page .order-summary-box .text-success {
+    color: #4f7355 !important;
+}
+
+body.kandura-admin-shell .ka-order-details-page .order-summary-box .h4 {
+    color: var(--ka-espresso) !important;
+    font-family: 'Playfair Display', 'Tajawal', serif;
+    font-variant-numeric: tabular-nums;
+}
+
+body.kandura-admin-shell .ka-order-details-page .info-group-title {
+    margin-bottom: 16px;
+    color: var(--ka-gold-muted);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .08em;
+}
+
+body.kandura-admin-shell .ka-order-details-page .customer-detail-row {
+    gap: 10px;
+    padding: 11px 0;
+    border-top: 1px solid rgba(42, 26, 23, .065);
+    color: var(--ka-ink);
+}
+
+body.kandura-admin-shell .ka-order-details-page .customer-detail-row .icon-wrapper {
+    flex: 0 0 30px;
+    width: 30px !important;
+    color: var(--ka-gold-muted);
+}
+
+body.kandura-admin-shell .ka-order-details-page .avatar.avatar-xl {
+    overflow: hidden;
+    border: 3px solid rgba(212, 175, 55, .26);
+    border-radius: 50%;
+    background: var(--ka-ivory);
+}
+
+body.kandura-admin-shell .ka-order-details-page .avatar.avatar-xl img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover;
+    box-shadow: none !important;
+}
+
+body.kandura-admin-shell .ka-order-details-page .order-summary-box .border-bottom {
+    border-color: var(--ka-border) !important;
+}
+
+body.kandura-admin-shell .ka-order-details-page .form-select {
+    min-height: 44px;
+    border: 1px solid rgba(42, 26, 23, .14);
+    border-radius: 12px;
+    background-color: #fff;
+    color: var(--ka-ink);
+}
+
+body.kandura-admin-shell .ka-order-details-page .form-select:focus {
+    border-color: var(--ka-gold-muted);
+    box-shadow: var(--ka-focus);
+}
+
+body.kandura-admin-shell .ka-order-details-page form .btn-primary {
+    min-height: 44px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ka-espresso);
+    color: #fff;
+    font-weight: 800;
+}
+
+body.kandura-admin-shell .ka-order-details-page form .btn-primary:hover {
+    background: var(--ka-espresso-soft);
+    color: #fff;
+}
+
+body.dark.kandura-admin-shell .ka-order-details-page .widget-content.widget-content-area {
+    border-color: rgba(255, 255, 255, .09);
+    background: #251b17;
+    color: #eee4d6;
+}
+
+body.dark.kandura-admin-shell .ka-order-details-page .widget-content-area h5,
+body.dark.kandura-admin-shell .ka-order-details-page .widget-content-area h6,
+body.dark.kandura-admin-shell .ka-order-details-page .table-modern tbody td {
+    color: #f1e7da;
+}
+
+body.dark.kandura-admin-shell .ka-order-details-page .table-responsive {
+    border-color: rgba(255, 255, 255, .09);
+    background: #251b17;
+}
+
+body.dark.kandura-admin-shell .ka-order-details-page .table-modern thead th {
+    border-color: rgba(255, 255, 255, .09);
+    background: #30231e;
+    color: #d1c0ad;
+}
+
+body.dark.kandura-admin-shell .ka-order-details-page .table-modern tbody td {
+    border-color: rgba(255, 255, 255, .07);
+    background: transparent;
+}
+
+body.dark.kandura-admin-shell .ka-order-details-page .order-summary-box {
+    border-color: rgba(255, 255, 255, .09);
+    background: #1d1512;
+    color: #eee4d6;
+}
+
+body.dark.kandura-admin-shell .ka-order-details-page .order-summary-box .h4 {
+    color: #f1e7da !important;
+}
+
+body.dark.kandura-admin-shell .ka-order-details-page .customer-detail-row {
+    border-top-color: rgba(255, 255, 255, .08);
+    color: #eee4d6;
+}
+
+body.dark.kandura-admin-shell .ka-order-details-page .form-select {
+    border-color: rgba(255, 255, 255, .13);
+    background-color: #1d1512;
+    color: #f1e7da;
+}
+
+@media (max-width: 767px) {
+    body.kandura-admin-shell .ka-order-details-page .widget-content.widget-content-area {
+        padding: 16px !important;
+    }
+
+    body.kandura-admin-shell .ka-order-details-page .order-summary-box {
+        padding: 15px;
+    }
+}
+
+@media print {
+    body.kandura-admin-shell .ka-order-details-page .widget-content.widget-content-area {
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: #fff !important;
+        color: #000 !important;
+        box-shadow: none !important;
+    }
+
+    body.kandura-admin-shell .ka-order-details-page .table-responsive {
+        overflow: visible !important;
+        border: 0 !important;
+    }
+
+    body.kandura-admin-shell .ka-order-details-page .table-modern {
+        min-width: 0 !important;
+    }
+
+    body.kandura-admin-shell .ka-order-details-page .table-modern thead th {
+        background: #f5f0e8 !important;
+        color: #000 !important;
+    }
+}
+
