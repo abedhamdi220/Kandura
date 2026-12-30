@@ -2526,3 +2526,147 @@ body.dark.kandura-admin-shell .ka-wallet-page .table .dropdown-item:hover {
     }
 }
 
+/* Phase 9 — Design options catalogue: editorial cards and clean catalogue controls. */
+body.kandura-admin-shell .ka-design-options-page .widget-content.widget-content-area {
+    padding: 14px;
+    border-radius: 20px;
+}
+
+body.kandura-admin-shell .ka-design-options-page > .middle-content > .d-flex.justify-content-between {
+    min-height: 48px;
+    gap: 14px;
+}
+
+body.kandura-admin-shell .ka-design-options-page > .middle-content > .d-flex.justify-content-between .btn-primary {
+    min-height: 42px;
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+body.kandura-admin-shell .ka-design-options-page .filter-bar {
+    margin: 0;
+}
+
+body.kandura-admin-shell .ka-design-options-page .design-option-card {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--ka-border);
+    border-radius: 20px;
+    background: var(--ka-paper);
+    box-shadow: 0 8px 24px rgba(42, 26, 23, .045);
+    text-decoration: none;
+}
+
+body.kandura-admin-shell .ka-design-options-page .design-option-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(212, 175, 55, .5);
+    box-shadow: 0 16px 34px rgba(42, 26, 23, .11);
+}
+
+body.kandura-admin-shell .ka-design-options-page .design-option-card .card-img-top {
+    width: 100%;
+    height: 190px;
+    flex: 0 0 190px;
+    object-fit: cover;
+    background: var(--ka-ivory);
+}
+
+body.kandura-admin-shell .ka-design-options-page .design-option-card .card-footer {
+    flex: 1 1 auto;
+    padding: 16px;
+    border-top: 1px solid var(--ka-border);
+    background: var(--ka-paper);
+}
+
+body.kandura-admin-shell .ka-design-options-page .design-option-card .card-footer b {
+    color: var(--ka-espresso);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.45;
+}
+
+body.kandura-admin-shell .ka-design-options-page .design-option-card .card-footer small {
+    margin-top: 4px;
+    color: var(--ka-muted);
+    font-size: 11px;
+}
+
+body.kandura-admin-shell .ka-design-options-page .design-option-card > .badge.badge-primary {
+    top: 12px;
+    inset-inline-start: 12px;
+    padding: 7px 11px;
+    border: 1px solid rgba(255, 255, 255, .55);
+    border-radius: 999px;
+    background: rgba(42, 26, 23, .88);
+    color: #fff;
+    font-size: 10px;
+    backdrop-filter: blur(8px);
+}
+
+body.kandura-admin-shell .ka-design-options-page .design-option-card .badge--group {
+    gap: 7px;
+}
+
+body.kandura-admin-shell .ka-design-options-page .design-option-card .badge-dot {
+    width: 7px;
+    height: 7px;
+    min-width: 7px;
+    padding: 0;
+}
+
+body.kandura-admin-shell .ka-design-options-page .design-option-card .text-primary {
+    color: var(--ka-gold-muted) !important;
+}
+
+body.kandura-admin-shell .ka-design-options-page .alert-light-warning {
+    border: 1px dashed rgba(212, 175, 55, .45);
+    border-radius: 16px;
+    background: rgba(212, 175, 55, .08);
+    color: var(--ka-espresso);
+}
+
+body.dark.kandura-admin-shell .ka-design-options-page .design-option-card {
+    border-color: rgba(255, 255, 255, .10);
+    background: #251b17;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .15);
+}
+
+body.dark.kandura-admin-shell .ka-design-options-page .design-option-card .card-img-top {
+    background: #1d1512;
+}
+
+body.dark.kandura-admin-shell .ka-design-options-page .design-option-card .card-footer {
+    border-top-color: rgba(255, 255, 255, .09);
+    background: #251b17;
+}
+
+body.dark.kandura-admin-shell .ka-design-options-page .design-option-card .card-footer b {
+    color: #f1e7da;
+}
+
+body.dark.kandura-admin-shell .ka-design-options-page .alert-light-warning {
+    border-color: rgba(212, 175, 55, .35);
+    background: rgba(212, 175, 55, .08);
+    color: #f1e7da;
+}
+
+@media (max-width: 767px) {
+    body.kandura-admin-shell .ka-design-options-page .design-option-card .card-img-top {
+        height: 170px;
+        flex-basis: 170px;
+    }
+
+    body.kandura-admin-shell .ka-design-options-page .design-option-card .card-footer {
+        padding: 13px;
+    }
+
+    body.kandura-admin-shell .ka-design-options-page > .middle-content > .d-flex.justify-content-between .btn-primary {
+        min-height: 40px;
+        padding-inline: 15px;
+    }
+}
+
