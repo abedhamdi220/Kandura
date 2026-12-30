@@ -1231,3 +1231,66 @@ body.kandura-admin-shell .kandura-user-avatar-fallback {
     font-weight: 700;
     line-height: 1;
 }
+
+
+/* Shared semantic utilities replacing repeated inline admin styles. */
+body.kandura-admin-shell .ka-filter-search {
+    min-width: 220px;
+}
+
+body.kandura-admin-shell .ka-filter-control {
+    min-width: 150px;
+}
+
+body.kandura-admin-shell .ka-filter-control-sm {
+    min-width: 140px;
+}
+
+body.kandura-admin-shell .ka-filter-page-size {
+    flex: 0 0 100px;
+}
+
+body.kandura-admin-shell .ka-filter-compact {
+    width: 100px;
+}
+
+body.kandura-admin-shell .ka-filter-limit {
+    width: 110px;
+}
+
+body.kandura-admin-shell .ka-admin-avatar {
+    width: 36px;
+    height: 36px;
+    object-fit: cover;
+}
+
+body.kandura-admin-shell .ka-object-cover {
+    object-fit: cover;
+}
+
+body.kandura-admin-shell .ka-truncate-250 {
+    max-width: 250px;
+}
+
+body.kandura-admin-shell .ka-caption-xs {
+    font-size: 10px;
+}
+
+body.kandura-admin-shell .ka-stat-caption {
+    font-size: 12px;
+}
+
+body.kandura-admin-shell .ka-actions-inline {
+    display: flex;
+    gap: .5rem;
+}
+
+body.kandura-admin-shell .ka-icon-16 {
+    width: 16px;
+}
+
+body.kandura-admin-shell .ka-empty-state-icon {
+    width: 40px;
+    height: 40px;
+    opacity: .5;
+}
