@@ -29,7 +29,14 @@
                     <h5 class="">{{ __('menu.revenue') }} ({{ date('Y') }})</h5>
                 </div>
                 <div class="widget-content">
-                    <div id="revenueMonthly"></div>
+                    @if (array_sum($revenueData) > 0)
+                        <div id="revenueMonthly"></div>
+                    @else
+                        <div class="ka-chart-empty-state" role="status">
+                            <span class="ka-chart-empty-state__mark" aria-hidden="true">K</span>
+                            <p>{{ __('menu.no_sales_data') }}</p>
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>
