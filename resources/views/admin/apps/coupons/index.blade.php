@@ -11,7 +11,7 @@
 @endsection
 
 @section('content')
-<div class="layout-px-spacing">
+<div class="class="layout-px-spacing" layout-px-spacing ka-admin-management-list">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h4 class="mb-0">{{ __('menu.coupons') }}</h4>
         <a href="{{ route('admin.coupons.create') }}" class="btn btn-primary">{{ __('menu.add_new_coupon') }}</a>
