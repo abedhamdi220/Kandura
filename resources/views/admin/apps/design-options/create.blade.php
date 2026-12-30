@@ -7,17 +7,7 @@
     @vite(['resources/scss/dark/assets/apps/ecommerce-create.scss'])
 
 
-    <style>
-        .image-preview {
-            width: 150px;
-            height: 150px;
-            object-fit: cover;
-            border-radius: 8px;
-            margin-top: 10px;
-            display: none;
-            border: 2px solid #e0e6ed;
-        }
-    </style>
+    
 @endsection
 
 @section('content')
