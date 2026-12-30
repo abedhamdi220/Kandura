@@ -60,7 +60,7 @@
                         </div>
 
                         <div class="filter-item ka-filter-page-size">
-                            <select name="perPage" id="perPageSelect" class="form-select filter-select" aria-label="{{ __('menu.results') }}">
+                            <select name="perPage" id="perPageSelect" class="form-select filter-select" aria-label="{{ __('menu.results_per_page') }}">
                                 @foreach([7, 10, 20, 50, 100] as $n)
                                 <option value="{{ $n }}" {{ (int)request('perPage', 10) === $n ? 'selected' : '' }}>
                                     {{ $n }} {{ __('menu.results') }}
