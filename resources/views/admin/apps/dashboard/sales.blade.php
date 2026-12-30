@@ -103,6 +103,23 @@
                                 </div>
                             </div>
                         </div>
+                        {{-- Tax and Shipping --}}
+                        <div class="summary-list">
+                            <div class="w-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-truck">
+                                    <path d="M10 17h4V5H2v12h3"></path>
+                                    <path d="M14 9h4l4 4v4h-3"></path>
+                                    <circle cx="7.5" cy="17.5" r="2.5"></circle>
+                                    <circle cx="17.5" cy="17.5" r="2.5"></circle>
+                                </svg>
+                            </div>
+                            <div class="w-summary-details">
+                                <div class="w-summary-info">
+                                    <h6>{{ __('menu.tax_shipping') }}</h6>
+                                    <p class="summary-count">{{ __('menu.AED') }} {{ number_format($totalExpenses, 2) }}</p>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
