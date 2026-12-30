@@ -172,10 +172,10 @@ The public authentication surface begins at `/api/v1/auth`. Customer operations 
 
 Kandura handles customer data, payments-adjacent workflows, and administrative capabilities. In production, set `APP_ENV=production` and `APP_DEBUG=false`, enforce HTTPS, restrict database and storage access, run queues under a supervised process manager, and configure webhooks with vendor-provided signature verification. Treat signed invoice links as sensitive URLs and avoid logging tokens, payment data, or secrets.
 
-For a production database whose storefront lookup endpoints return empty city, size, or design-option lists, seed only the required reference data after confirming the current records:
+For a production database whose storefront lookup endpoints return empty city, size, or design-option lists, take a database backup, confirm the current records, then seed only the required reference data:
 
 ```bash
-php artisan db:seed --class=Database\\Seeders\\StorefrontMasterDataSeeder
+php artisan db:seed --class='Database\Seeders\StorefrontMasterDataSeeder' --force
 ```
 
 This dedicated seeder is safe to run repeatedly and does not create demo users or reset existing data. Do not run `migrate:fresh` or the full `DatabaseSeeder` against production as a shortcut; the full seeder also creates role/permission and user records.
@@ -214,7 +214,7 @@ client on rollback so existing customer tokens are not invalidated.
 ## References
 
 [1] [Laravel 12 documentation](https://laravel.com/docs/12.x)
-[2] [Laravel Passport documentation](https://laravel.com/docs/11.x/passport)
+[2] [Laravel Passport documentation](https://laravel.com/docs/12.x/passport)
 [3] [React documentation](https://react.dev/)
 [4] [Firebase Cloud Messaging documentation](https://firebase.google.com/docs/cloud-messaging)
 [5] [Stripe API documentation](https://docs.stripe.com/api)
