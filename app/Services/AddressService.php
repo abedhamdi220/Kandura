@@ -87,11 +87,17 @@ class AddressService
                 }
             }
 
+            $wasDefault = (bool) $lockedAddress->is_default;
             $lockedAddress->update($data);
+
+            $isUnsettingCurrentDefault = $wasDefault
+                && array_key_exists('is_default', $data)
+                && !$data['is_default'];
 
             $this->ensureSingleDefaultAddress(
                 $lockedAddress->customer_id,
-                !empty($data['is_default']) ? $lockedAddress->id : null
+                !empty($data['is_default']) ? $lockedAddress->id : null,
+                $isUnsettingCurrentDefault ? $lockedAddress->id : null
             );
 
             return $lockedAddress->fresh(['country', 'city']);
@@ -125,7 +131,7 @@ class AddressService
      * default. Otherwise preserve the current default, or select the oldest
      * active address when legacy data has none.
      */
-    protected function ensureSingleDefaultAddress($customerId, ?int $preferredAddressId = null): void
+    protected function ensureSingleDefaultAddress($customerId, ?int $preferredAddressId = null, ?int $excludedAddressId = null): void
     {
         $addresses = Address::query()
             ->where('customer_id', $customerId)
@@ -142,6 +148,13 @@ class AddressService
             : null;
 
         $defaultAddress ??= $addresses->firstWhere('is_default', true);
+
+        if (!$defaultAddress && $excludedAddressId !== null) {
+            $defaultAddress = $addresses->first(
+                fn (Address $candidate) => $candidate->id !== $excludedAddressId
+            );
+        }
+
         $defaultAddress ??= $addresses->first();
 
         $defaultCount = $addresses->where('is_default', true)->count();
