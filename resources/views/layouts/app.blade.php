@@ -61,14 +61,14 @@
     @endisset
     <!-- END GLOBAL MANDATORY STYLES -->
 
+    <!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM STYLES -->
+    @yield('styles')
+
     <!-- BEGIN SHARED ADMIN THEME -->
     @if (auth('admin')->check())
         <link href="{{ asset('assets/css/kandura-admin.css') }}" rel="stylesheet">
     @endif
     <!-- END SHARED ADMIN THEME -->
-
-    <!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM STYLES -->
-    @yield('styles')
     <!-- END PAGE LEVEL PLUGINS/CUSTOM STYLES -->
 </head>
 <body class="
