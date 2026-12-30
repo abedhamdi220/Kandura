@@ -30,7 +30,7 @@
                 <form method="GET" id="filterForm" class="mb-3">
                   <div class="filter-bar d-flex flex-wrap gap-2 align-items-center">
                     {{-- Search Input --}}
-                    <div class="filter-item input-with-icon flex-grow-1" style="min-width: 200px;">
+                    <div class="filter-item input-with-icon flex-grow-1 ka-filter-search">
                       <span class="search-icon" aria-hidden="true">
                         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                       </span>
@@ -38,7 +38,7 @@
                     </div>
 
                     {{-- Role Filter --}}
-                    <div class="filter-item" style="min-width: 150px;">
+                    <div class="filter-item ka-filter-control">
                         <select name="role" class="form-select filter-select">
                             <option value="">{{ __('menu.All Roles') }}</option>
                             @foreach($roles as $roleName)
@@ -50,7 +50,7 @@
                     </div>
 
                     {{-- Permission Filter --}}
-                    <div class="filter-item" style="min-width: 150px;">
+                    <div class="filter-item ka-filter-control">
                         <select name="permission" class="form-select filter-select">
                             <option value="">{{ __('menu.All Permissions') }}</option>
                             @foreach($permissions as $permName)
@@ -62,7 +62,7 @@
                     </div>
 
                     {{-- Per Page --}}
-                    <div class="filter-item" style="flex: 0 0 100px;">
+                    <div class="filter-item ka-filter-page-size">
                       <select name="perPage" id="perPageSelect" class="form-select filter-select">
                         @foreach([7, 20, 50, 100] as $n)
                           <option value="{{ $n }}" {{ (int)request('perPage', 7) === $n ? 'selected' : '' }}>
@@ -103,7 +103,7 @@
                                         @php
                                             $avatarUrl = $admin->profile->avatarUrl ?? Vite::asset('resources/images/profile-12.jpeg');
                                         @endphp
-                                        <img alt="avatar" class="img-fluid rounded-circle" src="{{ $avatarUrl }}" style="width:36px;height:36px;">
+                                        <img alt="avatar" class="img-fluid rounded-circle ka-admin-avatar" src="{{ $avatarUrl }}">
                                     </div>
                                     <div class="d-flex flex-column">
                                         <span class="fw-bold">{{ optional($admin->profile)->name ?? $admin->email ?? 'N/A' }}</span>
@@ -147,7 +147,7 @@
                                                 {{ $totalPerms }} {{ __('menu.Total') }}
                                             </span>
                                             @if($directPerms > 0)
-                                                <small class="text-muted" style="font-size: 10px;">
+                                                <small class="text-muted ka-caption-xs">
                                                     ({{ $directPerms }} {{ __('menu.Direct') }})
                                                 </small>
                                             @endif
