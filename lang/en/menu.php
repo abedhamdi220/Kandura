@@ -252,6 +252,7 @@ return [
     'check_reports' => 'Check reports for details.',
     'summary' => 'Summary',
     'income' => 'Income',
+    'net_product_sales' => 'Product sales after discounts (excl. VAT & shipping)',
     'net_profit' => 'Net Profit (Est.)',
     'tax_shipping' => 'Tax & Shipping',
     'total_orders' => 'Total Orders',
