@@ -32,6 +32,7 @@ return [
     'search' => 'Search...',
     'search_placeholder' => 'Search...',
     'search_addresses' => 'Search Addresses...',
+    'search_customers_by_name_or_phone' => 'Search customers by name or phone',
     'results' => 'Results:',
     'results_per_page' => 'Results per page',
     'add_new' => 'Add New',
