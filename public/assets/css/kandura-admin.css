@@ -3368,3 +3368,366 @@ body.dark.kandura-admin-shell .ka-admin-management-list .table .dropdown-item:ho
     }
 }
 
+/* Phase 13 — Permission editor: clear role states and consistent save controls. */
+body.kandura-admin-shell .ka-admin-permissions {
+    padding-bottom: 100px !important;
+}
+
+body.kandura-admin-shell .ka-admin-permissions > .d-flex h3 {
+    color: var(--ka-espresso) !important;
+    font-family: 'Playfair Display', 'Tajawal', serif;
+    font-size: clamp(22px, 2.2vw, 29px);
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+body.kandura-admin-shell .ka-admin-permissions > .d-flex p {
+    color: var(--ka-muted);
+    font-size: 12px;
+}
+
+body.kandura-admin-shell .ka-admin-permissions > .d-flex p .text-dark {
+    color: var(--ka-espresso) !important;
+}
+
+body.kandura-admin-shell .ka-admin-permissions > .d-flex .btn-outline-secondary {
+    border-color: rgba(42, 26, 23, .18);
+    color: var(--ka-espresso);
+}
+
+body.kandura-admin-shell .ka-admin-permissions > .d-flex .btn-outline-secondary:hover {
+    border-color: var(--ka-espresso);
+    background: var(--ka-espresso);
+    color: #fff;
+}
+
+body.kandura-admin-shell .ka-admin-permissions > form > .card {
+    overflow: hidden;
+    border: 1px solid var(--ka-border) !important;
+    border-radius: 20px !important;
+    background: var(--ka-paper);
+    box-shadow: var(--ka-shadow);
+}
+
+body.kandura-admin-shell .ka-admin-permissions > form > .card .card-header {
+    padding: 17px 22px;
+    border-bottom: 1px solid var(--ka-border);
+    background: var(--ka-paper) !important;
+}
+
+body.kandura-admin-shell .ka-admin-permissions > form > .card .card-header h5 {
+    color: var(--ka-espresso);
+    font-size: 16px;
+}
+
+body.kandura-admin-shell .ka-admin-permissions > form > .card .card-body {
+    padding: 22px;
+    background: rgba(245, 240, 232, .38) !important;
+}
+
+body.kandura-admin-shell .ka-admin-permissions .role-card {
+    min-height: 76px;
+    border-color: var(--ka-border) !important;
+    border-radius: 15px !important;
+    background: var(--ka-paper) !important;
+    box-shadow: 0 5px 14px rgba(42, 26, 23, .035) !important;
+}
+
+body.kandura-admin-shell .ka-admin-permissions .role-card:hover {
+    border-color: rgba(212, 175, 55, .5) !important;
+    background: #fffdf8 !important;
+    box-shadow: 0 10px 20px rgba(42, 26, 23, .07) !important;
+    transform: translateY(-2px);
+}
+
+body.kandura-admin-shell .ka-admin-permissions .role-checkbox:checked + .role-card {
+    border-color: var(--ka-gold-muted) !important;
+    background: rgba(212, 175, 55, .12) !important;
+    box-shadow: 0 5px 15px rgba(212, 175, 55, .12) !important;
+}
+
+body.kandura-admin-shell .ka-admin-permissions .role-name {
+    color: var(--ka-espresso) !important;
+    font-size: 13px;
+}
+
+body.kandura-admin-shell .ka-admin-permissions .role-card .text-muted {
+    color: var(--ka-muted) !important;
+}
+
+body.kandura-admin-shell .ka-admin-permissions .role-icon {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 38px;
+    border: 1px solid rgba(212, 175, 55, .2);
+    border-radius: 12px;
+    background: rgba(212, 175, 55, .08);
+}
+
+body.kandura-admin-shell .ka-admin-permissions .role-icon svg {
+    color: var(--ka-gold-muted) !important;
+}
+
+body.kandura-admin-shell .ka-admin-permissions .sticky-controls {
+    top: 84px;
+    padding: 14px 16px !important;
+    border: 1px solid var(--ka-border);
+    border-radius: 18px;
+    background: rgba(253, 252, 251, .96);
+    box-shadow: 0 10px 24px rgba(42, 26, 23, .07);
+    backdrop-filter: blur(14px);
+}
+
+body.kandura-admin-shell .ka-admin-permissions .sticky-controls .form-control {
+    min-height: 42px;
+    border: 1px solid rgba(42, 26, 23, .14);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--ka-ink);
+}
+
+body.kandura-admin-shell .ka-admin-permissions .sticky-controls .position-relative > i {
+    inset-inline-start: 0 !important;
+    left: auto !important;
+    right: auto !important;
+    color: var(--ka-muted) !important;
+}
+
+body.kandura-admin-shell .ka-admin-permissions .sticky-controls .badge.bg-primary,
+body.kandura-admin-shell .ka-admin-permissions .sticky-controls .badge.bg-success {
+    border: 1px solid rgba(212, 175, 55, .28);
+    border-radius: 999px;
+    background: rgba(212, 175, 55, .14) !important;
+    color: var(--ka-espresso) !important;
+    font-size: 11px !important;
+    box-shadow: none !important;
+}
+
+body.kandura-admin-shell .ka-admin-permissions #totalActivePermissions {
+    border-radius: 999px !important;
+    background: var(--ka-espresso) !important;
+    color: #fff !important;
+}
+
+body.kandura-admin-shell .ka-admin-permissions #btnToggleAllGlobal {
+    min-height: 40px;
+    padding-inline: 18px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+body.kandura-admin-shell .ka-admin-permissions .permission-group-card {
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid var(--ka-border);
+    border-radius: 18px;
+    background: var(--ka-paper);
+    box-shadow: 0 8px 22px rgba(42, 26, 23, .045);
+}
+
+body.kandura-admin-shell .ka-admin-permissions .permission-group-card .group-header {
+    min-height: 54px;
+    padding: 14px 17px;
+    border-bottom: 1px solid var(--ka-border);
+    background: linear-gradient(110deg, rgba(212, 175, 55, .13), rgba(245, 240, 232, .38));
+}
+
+body.kandura-admin-shell .ka-admin-permissions .permission-group-card .group-header h6 {
+    color: var(--ka-espresso);
+    font-size: 13px;
+    font-weight: 800;
+}
+
+body.kandura-admin-shell .ka-admin-permissions .permission-group-card > .p-3 {
+    padding: 14px !important;
+}
+
+body.kandura-admin-shell .ka-admin-permissions .permission-item {
+    min-height: 56px;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 1px solid rgba(42, 26, 23, .055);
+    border-radius: 12px;
+    background: rgba(245, 240, 232, .58);
+}
+
+body.kandura-admin-shell .ka-admin-permissions .permission-item:hover {
+    border-color: rgba(212, 175, 55, .35);
+    background: rgba(212, 175, 55, .09);
+}
+
+body.kandura-admin-shell .ka-admin-permissions .permission-item .perm-text {
+    color: var(--ka-espresso) !important;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+body.kandura-admin-shell .ka-admin-permissions .permission-item .small.text-muted {
+    color: var(--ka-muted) !important;
+    font-size: 10px;
+    overflow-wrap: anywhere;
+}
+
+body.kandura-admin-shell .ka-admin-permissions .permission-item .state-icon-wrapper {
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+    border: 1px solid rgba(42, 26, 23, .07);
+    background: rgba(42, 26, 23, .045);
+}
+
+body.kandura-admin-shell .ka-admin-permissions .permission-item .state-icon-wrapper svg {
+    width: 14px;
+    height: 14px;
+}
+
+body.kandura-admin-shell .ka-admin-permissions .permission-item.is-manual {
+    border-color: rgba(184, 143, 69, .55);
+    background: rgba(212, 175, 55, .14);
+}
+
+body.kandura-admin-shell .ka-admin-permissions .permission-item.is-manual .perm-text {
+    color: var(--ka-espresso) !important;
+}
+
+body.kandura-admin-shell .ka-admin-permissions .permission-item.is-inherited {
+    border-color: rgba(79, 115, 85, .32);
+    background: rgba(79, 115, 85, .10);
+}
+
+body.kandura-admin-shell .ka-admin-permissions .permission-item.is-inherited .perm-text {
+    color: #4f7355 !important;
+}
+
+body.kandura-admin-shell .ka-admin-permissions .permission-footer {
+    z-index: 1025;
+    padding: 13px 24px !important;
+    border-top: 1px solid var(--ka-border);
+    background: rgba(253, 252, 251, .96);
+    box-shadow: 0 -8px 24px rgba(42, 26, 23, .07);
+    backdrop-filter: blur(14px);
+}
+
+body.kandura-admin-shell .ka-admin-permissions .permission-footer .btn {
+    min-height: 42px;
+    padding-inline: 22px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+body.kandura-admin-shell .ka-admin-permissions .permission-footer .btn-light {
+    border: 1px solid var(--ka-border);
+    background: var(--ka-paper);
+    color: var(--ka-espresso);
+}
+
+body.dark.kandura-admin-shell .ka-admin-permissions > form > .card,
+body.dark.kandura-admin-shell .ka-admin-permissions .role-card,
+body.dark.kandura-admin-shell .ka-admin-permissions .permission-group-card {
+    border-color: rgba(255, 255, 255, .10) !important;
+    background: #251b17 !important;
+}
+
+body.dark.kandura-admin-shell .ka-admin-permissions > form > .card .card-header {
+    border-bottom-color: rgba(255, 255, 255, .08);
+    background: #251b17 !important;
+}
+
+body.dark.kandura-admin-shell .ka-admin-permissions > form > .card .card-header h5,
+body.dark.kandura-admin-shell .ka-admin-permissions .role-name,
+body.dark.kandura-admin-shell .ka-admin-permissions .permission-group-card .group-header h6,
+body.dark.kandura-admin-shell .ka-admin-permissions .permission-item .perm-text {
+    color: #f1e7da !important;
+}
+
+body.dark.kandura-admin-shell .ka-admin-permissions > form > .card .card-body {
+    background: rgba(255, 255, 255, .025) !important;
+}
+
+body.dark.kandura-admin-shell .ka-admin-permissions .role-card,
+body.dark.kandura-admin-shell .ka-admin-permissions .permission-item {
+    border-color: rgba(255, 255, 255, .09);
+    background: #1d1512 !important;
+}
+
+body.dark.kandura-admin-shell .ka-admin-permissions .role-checkbox:checked + .role-card,
+body.dark.kandura-admin-shell .ka-admin-permissions .permission-item.is-manual {
+    border-color: rgba(212, 175, 55, .45) !important;
+    background: rgba(212, 175, 55, .14) !important;
+}
+
+body.dark.kandura-admin-shell .ka-admin-permissions .permission-group-card .group-header {
+    border-bottom-color: rgba(255, 255, 255, .08);
+    background: rgba(212, 175, 55, .09);
+}
+
+body.dark.kandura-admin-shell .ka-admin-permissions .permission-item .small.text-muted,
+body.dark.kandura-admin-shell .ka-admin-permissions .role-card .text-muted {
+    color: #b8a99b !important;
+}
+
+body.dark.kandura-admin-shell .ka-admin-permissions .sticky-controls {
+    border-color: rgba(255, 255, 255, .10);
+    background: rgba(37, 27, 23, .96);
+}
+
+body.dark.kandura-admin-shell .ka-admin-permissions .sticky-controls .form-control {
+    border-color: rgba(255, 255, 255, .12);
+    background: #1d1512;
+    color: #f1e7da;
+}
+
+body.dark.kandura-admin-shell .ka-admin-permissions .sticky-controls .badge.bg-primary,
+body.dark.kandura-admin-shell .ka-admin-permissions .sticky-controls .badge.bg-success {
+    background: rgba(212, 175, 55, .14) !important;
+    color: #f1e7da !important;
+}
+
+body.dark.kandura-admin-shell .ka-admin-permissions .permission-footer {
+    border-top-color: rgba(255, 255, 255, .09);
+    background: rgba(37, 27, 23, .96);
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, .25);
+}
+
+body.dark.kandura-admin-shell .ka-admin-permissions .permission-footer .btn-light {
+    border-color: rgba(255, 255, 255, .12);
+    background: #30231e;
+    color: #f1e7da;
+}
+
+@media (max-width: 767px) {
+    body.kandura-admin-shell .ka-admin-permissions {
+        padding-inline: 12px;
+    }
+
+    body.kandura-admin-shell .ka-admin-permissions .sticky-controls {
+        top: 68px;
+        padding: 12px !important;
+    }
+
+    body.kandura-admin-shell .ka-admin-permissions .sticky-controls > .d-flex {
+        flex-wrap: wrap;
+    }
+
+    body.kandura-admin-shell .ka-admin-permissions .sticky-controls .position-relative {
+        min-width: min(250px, 100%) !important;
+        flex: 1 1 220px;
+    }
+
+    body.kandura-admin-shell .ka-admin-permissions .permission-footer {
+        justify-content: stretch !important;
+        gap: 8px !important;
+        padding: 10px 12px !important;
+    }
+
+    body.kandura-admin-shell .ka-admin-permissions .permission-footer .btn {
+        flex: 1 1 auto;
+        padding-inline: 12px;
+    }
+}
+
