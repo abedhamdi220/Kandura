@@ -1180,3 +1180,19 @@ body.dark.kandura-admin-shell .flatpickr-input {
     background-color: #1d1512;
     color: #f1e7da;
 }
+
+
+/* Wallet action cards — semantic, Kandura-branded surfaces. */
+body.kandura-admin-shell .customer-card {
+    border: 1px dashed rgba(212, 175, 55, .58);
+    border-radius: 14px;
+    padding: 20px;
+    background: rgba(212, 175, 55, .08);
+}
+
+body.kandura-admin-shell .withdraw-card {
+    border: 1px dashed rgba(199, 62, 73, .48);
+    border-radius: 14px;
+    padding: 20px;
+    background: rgba(199, 62, 73, .045);
+}
