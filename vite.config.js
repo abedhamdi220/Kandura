@@ -88,7 +88,7 @@ export default defineConfig({
 
                 // --- Authentication
                 'resources/scss/light/assets/authentication/auth-boxed.scss',
-                'resources/scss/light/assets/authentication/auth-cover.scss',
+                
 
 
                 // --- Componenets
