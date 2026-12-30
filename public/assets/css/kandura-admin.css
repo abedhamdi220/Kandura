@@ -1169,3 +1169,14 @@ body.dark.kandura-admin-shell .design-option-card .card-footer {
 body.dark.kandura-admin-shell .design-option-card .card-img-top {
     background: #1d1512;
 }
+
+
+/* Shared flatpickr fields used by admin list filters. */
+body.kandura-admin-shell .flatpickr-input {
+    background-color: var(--ka-paper);
+}
+
+body.dark.kandura-admin-shell .flatpickr-input {
+    background-color: #1d1512;
+    color: #f1e7da;
+}
