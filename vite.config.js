@@ -16,6 +16,7 @@ export default defineConfig({
                 'resources/js/laravel-app.js',
 'resources/scss/auth.scss',
 'resources/js/dashboard/analytics.js',
+                'resources/js/dashboard/sales.js',
                 /**
                  * ================================
                  * Project Base Javascript Files
@@ -51,10 +52,8 @@ export default defineConfig({
 
                 // Secondary Files
                 'resources/scss/light/assets/scrollspyNav.scss',
-                'resources/scss/light/assets/custom.scss',
 
                 'resources/scss/dark/assets/scrollspyNav.scss',
-                'resources/scss/dark/assets/custom.scss',
 
                 // Assets Files
 
@@ -257,6 +256,7 @@ export default defineConfig({
 
                 // Pages
                 'resources/js/pages/faq.js',
+                'resources/js/pages/customer-list.js',
                 'resources/js/pages/knowledge-base.js',
 
                 // Users
