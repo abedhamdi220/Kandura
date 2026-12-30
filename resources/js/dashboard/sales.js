@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded', function() {
         xaxis: {
             categories: data.revenueLabels,
         },
-        colors: ['#1b55e2'],
+        colors: ['#2a1a17'],
         yaxis: {
             labels: {
                 formatter: function(value) { return value >= 1000 ? (value / 1000).toFixed(1) + "k" : value; }
@@ -43,6 +43,13 @@ document.addEventListener('DOMContentLoaded', function() {
             type: 'donut',
             height: 350,
         },
+        colors: data.ordersStatusLabels.map((status) => ({
+            pending: '#b88f45',
+            processing: '#8c6b2f',
+            confirmed: '#2a1a17',
+            completed: '#2f855a',
+            cancelled: '#b45353'
+        }[status] || '#9a8775')),
         responsive: [{
             breakpoint: 480,
             options: { chart: { width: 200 }, legend: { position: 'bottom' } }
