@@ -5832,3 +5832,372 @@ body.dark.kandura-admin-shell .ka-admin-account-settings .alert-warning {
     }
 }
 
+/* Phase 22 — Notifications center / mailbox visual refinement. */
+body.kandura-admin-shell .ka-admin-notifications-page .mail-box-container {
+    overflow: hidden;
+    border: 1px solid var(--ka-border);
+    border-radius: 22px;
+    background: var(--ka-paper);
+    box-shadow: var(--ka-shadow);
+}
+
+body.kandura-admin-shell .ka-admin-notifications-page .tab-title {
+    border-inline-end: 1px solid var(--ka-border);
+    background: rgba(245, 240, 232, .55);
+}
+
+body.kandura-admin-shell .ka-admin-notifications-page .mail-btn-container {
+    padding: 20px 16px 14px;
+}
+
+body.kandura-admin-shell .ka-admin-notifications-page #btn-compose-mail {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ka-espresso);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+body.kandura-admin-shell .ka-admin-notifications-page #btn-compose-mail:hover {
+    background: var(--ka-espresso-soft);
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+body.kandura-admin-shell .ka-admin-notifications-page .mail-categories-container {
+    padding: 8px 12px 18px;
+}
+
+body.kandura-admin-shell .ka-admin-notifications-page .mail-categories-container .nav-link.list-actions {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-bottom: 6px;
+    padding: 11px 13px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background: transparent;
+    color: #6e5c51;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+body.kandura-admin-shell .ka-admin-notifications-page .mail-categories-container .nav-link.list-actions svg {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    color: var(--ka-gold-muted);
+}
+
+body.kandura-admin-shell .ka-admin-notifications-page .mail-categories-container .nav-link.list-actions:hover {
+    border-color: rgba(212, 175, 55, .18);
+    background: rgba(212, 175, 55, .09);
+    color: var(--ka-espresso);
+}
+
+body.kandura-admin-shell .ka-admin-notifications-page .mail-categories-container .nav-link.list-actions.active {
+    border-color: rgba(212, 175, 55, .25);
+    background: rgba(212, 175, 55, .15);
+    color: var(--ka-espresso);
+}
+
+body.kandura-admin-shell .ka-admin-notifications-page .mail-badge {
+    margin-inline-start: auto;
+    border-radius: 999px;
+    background: var(--ka-espresso);
+    color: #fff;
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+}
+
+body.kandura-admin-shell .ka-admin-notifications-page .mailbox-inbox {
+    background: var(--ka-paper);
+}
+
+body.kandura-admin-shell .ka-admin-notifications-page #mailbox-inbox .search {
+    min-height: 66px;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--ka-border);
+    background: var(--ka-paper);
+}
+
+body.kandura-admin-shell .ka-admin-notifications-page #mailbox-inbox .search svg {
+    inset-inline-start: 30px;
+    color: var(--ka-muted);
+}
+
+body.kandura-admin-shell .ka-admin-notifications-page #mailbox-inbox .search .input-search {
+    min-height: 42px;
+    border: 1px solid rgba(42, 26, 23, .13);
+    border-radius: 999px;
+    background: rgba(245, 240, 232, .42);
+    color: var(--ka-ink);
+    box-shadow: none;
+}
+
+body.kandura-admin-shell .ka-admin-notifications-page #mailbox-inbox .search .input-search:focus {
+    border-color: var(--ka-gold-muted);
+    background: #fff;
+    box-shadow: var(--ka-focus);
+}
+
+body.kandura-admin-shell .ka-admin-notifications-page .action-center {
+    min-height: 54px;
+    padding: 9px 18px;
+    border-bottom: 1px solid var(--ka-border);
+    background: rgba(245, 240, 232, .35);
+}
+
+body.kandura-admin-shell .ka-admin-notifications-page .action-center .btn {
+    min-height: 34px;
+    border: 1px solid var(--ka-border);
+    border-radius: 999px;
+    background: var(--ka-paper);
+    color: var(--ka-espresso);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+body.kandura-admin-shell .ka-admin-notifications-page .action-center .btn:hover {
+    border-color: var(--ka-gold-muted);
+    background: rgba(212, 175, 55, .12);
+}
+
+body.kandura-admin-shell .ka-admin-notifications-page .message-box {
+    background: var(--ka-paper);
+}
+
+body.kandura-admin-shell .ka-admin-notifications-page .message-box-scroll {
+    padding: 10px 14px 18px;
+}
+
+body.kandura-admin-shell .ka-admin-notifications-page .mail-item {
+    margin: 5px 0;
+    border: 1px solid transparent;
+    border-bottom-color: rgba(42, 26, 23, .07);
+    border-radius: 13px;
+    background: transparent;
+    transition: border-color .16s ease, background-color .16s ease;
+}
+
+body.kandura-admin-shell .ka-admin-notifications-page .mail-item:hover {
+    border-color: rgba(212, 175, 55, .18);
+    background: rgba(245, 240, 232, .42);
+}
+
+body.kandura-admin-shell .ka-admin-notifications-page .mail-item.mailInbox {
+    border-color: rgba(212, 175, 55, .18);
+    background: rgba(212, 175, 55, .075);
+}
+
+body.kandura-admin-shell .ka-admin-notifications-page .mail-item-heading {
+    padding: 15px 14px;
+    cursor: pointer;
+}
+
+body.kandura-admin-shell .ka-admin-notifications-page .mail-item-inner,
+body.kandura-admin-shell .ka-admin-notifications-page .mail-item-inner .d-flex,
+body.kandura-admin-shell .ka-admin-notifications-page .mail-item-inner .f-body {
+    min-width: 0;
+}
+
+body.kandura-admin-shell .ka-admin-notifications-page .user-email {
+    margin: 0 0 4px;
+    color: var(--ka-espresso);
+    font-size: 12px;
+    font-weight: 800;
+}
+
+body.kandura-admin-shell .ka-admin-notifications-page .mail-content-excerpt {
+    margin: 0;
+    color: var(--ka-muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+body.kandura-admin-shell .ka-admin-notifications-page .mail-title {
+    color: var(--ka-espresso);
+    font-weight: 800;
+}
+
+body.kandura-admin-shell .ka-admin-notifications-page .meta-time {
+    color: var(--ka-muted);
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+body.kandura-admin-shell .ka-admin-notifications-page .g-dot-primary {
+    background: var(--ka-gold-muted);
+}
+
+body.kandura-admin-shell .ka-admin-notifications-page .g-dot-success {
+    background: #4f7355;
+}
+
+body.kandura-admin-shell .ka-admin-notifications-page .g-dot-warning {
+    background: #b88f45;
+}
+
+body.kandura-admin-shell .ka-admin-notifications-page .g-dot-danger {
+    background: #96594f;
+}
+
+body.kandura-admin-shell .ka-admin-notifications-page .content-box {
+    border-inline-start: 1px solid var(--ka-border);
+    background: var(--ka-paper);
+    color: var(--ka-ink);
+}
+
+body.kandura-admin-shell .ka-admin-notifications-page .content-box .mail-content-container {
+    padding: 24px;
+}
+
+body.kandura-admin-shell .ka-admin-notifications-page .content-box .mail-usr-name,
+body.kandura-admin-shell .ka-admin-notifications-page .content-box .mail-content {
+    color: var(--ka-ink);
+}
+
+body.kandura-admin-shell .ka-admin-notifications-page .content-box .mail-title {
+    color: var(--ka-espresso);
+    font-family: 'Playfair Display', 'Tajawal', serif;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+body.kandura-admin-shell .ka-admin-notifications-page .content-box .action-btns .btn {
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+}
+
+body.kandura-admin-shell .ka-admin-notifications-page .content-box .action-btns .btn-mark-read {
+    border-color: rgba(79, 115, 85, .25);
+    background: rgba(79, 115, 85, .10);
+    color: #4f7355;
+}
+
+body.kandura-admin-shell .ka-admin-notifications-page .content-box .action-btns .btn-delete-notification {
+    border-color: rgba(150, 89, 79, .2);
+    background: rgba(150, 89, 79, .10);
+    color: #96594f;
+}
+
+body.kandura-admin-shell .ka-admin-notifications-page .content-box .btn-primary {
+    min-height: 38px;
+    padding: 8px 15px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ka-espresso);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+body.dark.kandura-admin-shell .ka-admin-notifications-page .mail-box-container {
+    border-color: rgba(255, 255, 255, .09);
+    background: #251b17;
+    box-shadow: 0 14px 38px rgba(0, 0, 0, .18);
+}
+
+body.dark.kandura-admin-shell .ka-admin-notifications-page .tab-title {
+    border-inline-end-color: rgba(255, 255, 255, .08);
+    background: #1d1512;
+}
+
+body.dark.kandura-admin-shell .ka-admin-notifications-page .mail-categories-container .nav-link.list-actions {
+    color: #c7b8a8;
+}
+
+body.dark.kandura-admin-shell .ka-admin-notifications-page .mail-categories-container .nav-link.list-actions.active {
+    border-color: rgba(212, 175, 55, .2);
+    background: rgba(212, 175, 55, .12);
+    color: #f1e7da;
+}
+
+body.dark.kandura-admin-shell .ka-admin-notifications-page .mailbox-inbox,
+body.dark.kandura-admin-shell .ka-admin-notifications-page #mailbox-inbox .search,
+body.dark.kandura-admin-shell .ka-admin-notifications-page .message-box,
+body.dark.kandura-admin-shell .ka-admin-notifications-page .content-box {
+    background: #251b17;
+    color: #eee4d6;
+}
+
+body.dark.kandura-admin-shell .ka-admin-notifications-page #mailbox-inbox .search,
+body.dark.kandura-admin-shell .ka-admin-notifications-page .action-center {
+    border-bottom-color: rgba(255, 255, 255, .08);
+}
+
+body.dark.kandura-admin-shell .ka-admin-notifications-page #mailbox-inbox .search .input-search {
+    border-color: rgba(255, 255, 255, .13);
+    background: #1d1512;
+    color: #f1e7da;
+}
+
+body.dark.kandura-admin-shell .ka-admin-notifications-page .action-center {
+    background: rgba(255, 255, 255, .025);
+}
+
+body.dark.kandura-admin-shell .ka-admin-notifications-page .action-center .btn {
+    border-color: rgba(255, 255, 255, .10);
+    background: #30231e;
+    color: #f1e7da;
+}
+
+body.dark.kandura-admin-shell .ka-admin-notifications-page .mail-item {
+    border-bottom-color: rgba(255, 255, 255, .07);
+}
+
+body.dark.kandura-admin-shell .ka-admin-notifications-page .mail-item:hover,
+body.dark.kandura-admin-shell .ka-admin-notifications-page .mail-item.mailInbox {
+    border-color: rgba(212, 175, 55, .19);
+    background: rgba(212, 175, 55, .08);
+}
+
+body.dark.kandura-admin-shell .ka-admin-notifications-page .user-email,
+body.dark.kandura-admin-shell .ka-admin-notifications-page .mail-title,
+body.dark.kandura-admin-shell .ka-admin-notifications-page .content-box .mail-title {
+    color: #f1e7da;
+}
+
+body.dark.kandura-admin-shell .ka-admin-notifications-page .mail-content-excerpt,
+body.dark.kandura-admin-shell .ka-admin-notifications-page .meta-time,
+body.dark.kandura-admin-shell .ka-admin-notifications-page .content-box .mail-content {
+    color: #b8a99b;
+}
+
+body.dark.kandura-admin-shell .ka-admin-notifications-page .content-box {
+    border-inline-start-color: rgba(255, 255, 255, .08);
+}
+
+@media (max-width: 991px) {
+    body.kandura-admin-shell .ka-admin-notifications-page .mail-box-container {
+        border-radius: 18px;
+    }
+
+    body.kandura-admin-shell .ka-admin-notifications-page .tab-title {
+        border-inline-end: 0;
+        border-bottom: 1px solid var(--ka-border);
+    }
+}
+
+@media (max-width: 575px) {
+    body.kandura-admin-shell .ka-admin-notifications-page .mail-item-heading {
+        padding: 12px 10px;
+    }
+
+    body.kandura-admin-shell .ka-admin-notifications-page .content-box .mail-content-container {
+        padding: 16px;
+    }
+}
+
