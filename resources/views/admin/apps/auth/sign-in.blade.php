@@ -32,7 +32,7 @@
             <p class="brand-subtitle">{{ __('messages.login_subtitle') ?? 'لوحة الإدارة المركزية لنظام كندورة' }}</p>
         </div>
 
-        <form method="POST" action="{{ route('boxedSignIn') }}" action="{{ route('boxedSignIn') }}">
+        <form method="POST" action="{{ route('boxedSignIn') }}">
             @csrf
             <input type="hidden" name="device_name" value="{{ $device_name ?? request()->header('User-Agent') ?? 'web' }}">
 
