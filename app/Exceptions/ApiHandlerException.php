@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Exceptions\InvalidSignatureException;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Spatie\Permission\Exceptions\UnauthorizedException as SpatieUnauthorizedException;
@@ -36,6 +37,10 @@ class ApiHandlerException extends Exception
 
             if ($e instanceof MethodNotAllowedHttpException) {
                 return api_error('Method not allowed', 405);
+            }
+
+            if ($e instanceof InvalidSignatureException) {
+                return api_error('Invalid or expired signed URL', 403);
             }
 
             if ($e instanceof AuthenticationException) {
