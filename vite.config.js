@@ -11,7 +11,6 @@ export default defineConfig({
                  * Config images Files
                  * =================================
                  */
-                "resources/js/apps/mailbox.js",
                 'resources/js/apps/mailbox-custom.js',
                 'resources/js/laravel-app.js',
                 'resources/js/admin-blade-assets.js',
@@ -334,7 +333,6 @@ export default defineConfig({
                 'resources/scss/dark/plugins/tagify/custom-tagify.scss',
                 'resources/scss/dark/plugins/tomSelect/custom-tomSelect.scss',
 
-                'resources/js/scrollspyNav.js',
 
                 // تشغيل ملف الـ JS الخاص بالقائمة الأفقية
                 'resources/layouts/horizontal-light-menu/app.js',
