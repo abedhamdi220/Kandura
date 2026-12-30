@@ -10,7 +10,7 @@
     @endsection
 
 @section('content')
-<div class="layout-px-spacing">
+<div class="layout-px-spacing kandura-admin-wallet-action-form">
     <div class="middle-content container-xxl p-0">
         <div class="row layout-top-spacing">
             <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
@@ -53,7 +53,7 @@
                                                     <div class="form-group">
                                                         <label for="amount" class="form-label fw-bold">{{ __('menu.withdraw_amount') }}</label>
                                                         <div class="input-group">
-                                                            <span class="input-group-text bg-danger text-white border-0">$</span>
+                                                            <span class="input-group-text bg-danger text-white border-0 ka-wallet-currency-label">{{ __('menu.currency_code') }}</span>
                                                             <input type="number" step="0.01" min="0.01" class="form-control" id="amount" name="amount" placeholder="0.00" required>
                                                         </div>
                                                         @error('amount') <div class="text-danger mt-1 small">{{ $message }}</div> @enderror
@@ -78,7 +78,7 @@
                                     <div class="invoice-action-currency mb-4 text-center p-3 bg-light rounded shadow-sm">
                                         <div class="form-group mb-0">
                                             <label class="form-label text-muted small text-uppercase fw-bold">{{ __('menu.available_balance') }}</label>
-                                            <div class="h3 text-danger fw-bold mb-0">${{ number_format($customer->wallet->balance ?? 0, 2) }}</div>
+                                            <div class="h3 text-danger fw-bold mb-0 ka-wallet-balance-amount">{{ number_format($customer->wallet->balance ?? 0, 2) }} {{ __('menu.currency_code') }}</div>
                                         </div>
                                     </div>
 
