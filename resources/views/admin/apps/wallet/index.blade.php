@@ -27,22 +27,22 @@
                             <span class="search-icon">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                             </span>
-                            <input type="text" name="search" class="form-control filter-input" placeholder="{{ __('menu.Search Customers (Name/Phone)...') }}" value="{{ request('search') }}">
+                            <input type="text" name="search" class="form-control filter-input" aria-label="{{ __('menu.search_customers_by_name_or_phone') }}" placeholder="{{ __('menu.Search Customers (Name/Phone)...') }}" value="{{ request('search') }}">
                         </div>
 
                         {{-- Balance Range (Min) --}}
                         <div class="filter-item ka-filter-control-sm">
-                            <input type="number" name="min_balance" step="0.01" class="form-control filter-input" placeholder="{{ __('menu.min_balance') }}" value="{{ request('min_balance') }}">
+                            <input type="number" name="min_balance" step="0.01" class="form-control filter-input" aria-label="{{ __('menu.min_balance') }}" placeholder="{{ __('menu.min_balance') }}" value="{{ request('min_balance') }}">
                         </div>
 
                         {{-- Balance Range (Max) --}}
                         <div class="filter-item ka-filter-control-sm">
-                            <input type="number" name="max_balance" step="0.01" class="form-control filter-input" placeholder="{{ __('menu.max_balance') }}" value="{{ request('max_balance') }}">
+                            <input type="number" name="max_balance" step="0.01" class="form-control filter-input" aria-label="{{ __('menu.max_balance') }}" placeholder="{{ __('menu.max_balance') }}" value="{{ request('max_balance') }}">
                         </div>
 
                         {{-- Per Page --}}
                         <div class="filter-item ka-filter-limit">
-                            <select name="perPage" id="perPageSelect" class="form-select filter-select" onchange="this.form.submit()">
+                            <select name="perPage" id="perPageSelect" class="form-select filter-select" aria-label="{{ __('menu.results_per_page') }}" onchange="this.form.submit()">
                                 @foreach([10, 20, 50, 100] as $n)
                                 <option value="{{ $n }}" {{ (int)request('perPage', 10) === $n ? 'selected' : '' }}>
                                     {{ $n }} {{ __('menu.results') }}
@@ -96,7 +96,7 @@
                                 </td>
                                 <td class="text-center">
                                     <div class="dropdown">
-                                        <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink{{ $customer->id }}" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="true" data-bs-boundary="viewport">
+                                        <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink{{ $customer->id }}" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="{{ __('menu.Actions') }}" data-bs-boundary="viewport">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
                                         </a>
 
