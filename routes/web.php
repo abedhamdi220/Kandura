@@ -85,7 +85,7 @@ Route::middleware(['admin'])->group(function () {
             ->group(function () {
                 Route::get('/', 'index')->name('notifications.index')->middleware('permission:notifications.view');
                 Route::post('/read', 'markRead')->name('notifications.read')->middleware('permission:notifications.mark_read');
-                Route::get('/read-all', 'markAllRead')->name('notifications.readAll')->middleware('permission:notifications.mark_read');
+                Route::post('/read-all', 'markAllRead')->name('notifications.readAll')->middleware('permission:notifications.mark_read');
                 Route::post('/delete', 'destroy')->name('notifications.delete')->middleware('permission:notifications.delete');
             });
 
