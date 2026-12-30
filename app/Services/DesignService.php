@@ -180,14 +180,17 @@ class DesignService
             $publicMediaDisk = (string) config('filesystems.media_disk', 'public');
             $publicDiskConfig = config("filesystems.disks.{$publicMediaDisk}", []);
             $privateBucket = $diskConfig['bucket'] ?? null;
-            $publicBucket = $publicDiskConfig['bucket'] ?? null;
+            $publicBuckets = array_values(array_unique(array_filter([
+                $publicDiskConfig['bucket'] ?? null,
+                config('filesystems.disks.s3.bucket'),
+            ], fn ($bucket): bool => is_string($bucket) && trim($bucket) !== '')));
 
             $isDedicatedPrivateS3Disk = ($diskConfig['driver'] ?? null) === 's3'
                 && ($diskConfig['visibility'] ?? null) === 'private'
                 && is_string($privateBucket)
                 && trim($privateBucket) !== ''
                 && $disk !== $publicMediaDisk
-                && $privateBucket !== $publicBucket;
+                && ! in_array($privateBucket, $publicBuckets, true);
 
             if (! $isDedicatedPrivateS3Disk) {
                 throw new \RuntimeException(
