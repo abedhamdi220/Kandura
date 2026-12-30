@@ -29,26 +29,27 @@ document.addEventListener('DOMContentLoaded', function () {
         setTimeout(() => el.classList.add('show'), 80 * (idx + 1));
     });
 
-    // 3. إعداد التنبيهات (SweetAlert2)
-    // نتحقق من وجود المكتبة قبل البدء
-    if (window.Swal) {
-        const Toast = window.Swal.mixin({
-            toast: true,
-            position: 'top-end',
-            showConfirmButton: false,
-            timer: 3000,
-            timerProgressBar: true,
-        });
-    
-        // التحقق من وجود رسائل Session القادمة من Blade عبر window.laravelData
-        if (window.laravelData) {
+    // 3. Session feedback (SweetAlert when available, native alert as a fallback).
+    if (window.laravelData) {
+        if (window.Swal) {
+            const Toast = window.Swal.mixin({
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 3000,
+                timerProgressBar: true,
+            });
+
             if (window.laravelData.success) {
                 Toast.fire({ icon: 'success', title: window.laravelData.success });
             }
-    
+
             if (window.laravelData.error) {
                 Toast.fire({ icon: 'error', title: window.laravelData.error });
             }
+        } else {
+            if (window.laravelData.success) window.alert(window.laravelData.success);
+            if (window.laravelData.error) window.alert(window.laravelData.error);
         }
     }
 
