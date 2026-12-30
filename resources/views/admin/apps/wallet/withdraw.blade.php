@@ -10,7 +10,7 @@
     @endsection
 
 @section('content')
-<div class="layout-px-spacing">
+<div class="layout-px-spacing ka-wallet-action-form">
     <div class="middle-content container-xxl p-0">
         <div class="row layout-top-spacing">
             <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
