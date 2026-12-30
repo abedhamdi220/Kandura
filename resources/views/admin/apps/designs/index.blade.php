@@ -11,7 +11,7 @@
 <section class="ka-admin-page-intro" aria-labelledby="ka-designs-title">
         <div class="ka-admin-page-intro__copy">
             <span class="ka-admin-page-intro__eyebrow">KANDURA ATELIER <span aria-hidden="true">/</span> ADMIN STUDIO</span>
-            <h1 id="ka-designs-title">{{ __('menu.Designs Managament') }}</h1>
+            <h1 id="ka-designs-title">{{ __('menu.designs_management') }}</h1>
             <p>{{ __('menu.designs_overview') }}</p>
         </div>
         <div class="ka-admin-page-intro__meta">
