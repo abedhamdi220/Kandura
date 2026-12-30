@@ -237,7 +237,7 @@ export default defineConfig({
                 // Auth
                 
                 
-                'resources/js/authentication/2-Step-Verification.js',
+                
 
                 // Components
                 'resources/js/components/notification/custom-snackbar.js',
