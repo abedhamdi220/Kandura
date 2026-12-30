@@ -191,11 +191,11 @@ class MediaStorageDiskTest extends TestCase
                 $this->assertNotNull($media);
                 Storage::disk('s3')->assertExists($media->file_path);
 
-                throw new \\RuntimeException('Force transaction rollback.');
+                throw new \RuntimeException('Force transaction rollback.');
             });
 
             $this->fail('The transaction should have rolled back.');
-        } catch (\\RuntimeException $exception) {
+        } catch (\RuntimeException $exception) {
             $this->assertSame('Force transaction rollback.', $exception->getMessage());
         }
 
@@ -235,11 +235,11 @@ class MediaStorageDiskTest extends TestCase
                 Storage::disk('public')->assertExists($oldPath);
                 Storage::disk('s3')->assertExists($newMedia->file_path);
 
-                throw new \\RuntimeException('Force replacement rollback.');
+                throw new \RuntimeException('Force replacement rollback.');
             });
 
             $this->fail('The replacement transaction should have rolled back.');
-        } catch (\\RuntimeException $exception) {
+        } catch (\RuntimeException $exception) {
             $this->assertSame('Force replacement rollback.', $exception->getMessage());
         }
 
@@ -300,11 +300,11 @@ class MediaStorageDiskTest extends TestCase
                 $this->assertDatabaseMissing('media', ['id' => $media->id]);
                 Storage::disk('s3')->assertExists($path);
 
-                throw new \\RuntimeException('Force delete rollback.');
+                throw new \RuntimeException('Force delete rollback.');
             });
 
             $this->fail('The delete transaction should have rolled back.');
-        } catch (\\RuntimeException $exception) {
+        } catch (\RuntimeException $exception) {
             $this->assertSame('Force delete rollback.', $exception->getMessage());
         }
 
