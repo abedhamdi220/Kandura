@@ -18,6 +18,7 @@
                 <div class="nav-item theme-text">
                     <a href="{{ $adminHomeUrl }}" class="nav-link">
                         <span class="kandura-brand-name">{{ __('menu.brand_name') }}</span>
+                    <small class="kandura-sidebar-caption">{{ app()->getLocale() === 'ar' ? 'استوديو الإدارة' : 'ADMIN STUDIO' }}</small>
                     </a>
                 </div>
             </div>
