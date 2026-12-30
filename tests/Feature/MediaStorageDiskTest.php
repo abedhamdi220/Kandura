@@ -3,7 +3,7 @@
 namespace Tests\\Feature;
 
 use App\\Models\\Customer;
-use Illuminate\\Foundation\\Testing\\RefreshDatabase;
+use Illuminate\\Foundation\\Testing\\DatabaseMigrations;
 use Illuminate\\Http\\UploadedFile;
 use Illuminate\\Support\\Facades\\DB;
 use Illuminate\\Support\\Facades\\Storage;
