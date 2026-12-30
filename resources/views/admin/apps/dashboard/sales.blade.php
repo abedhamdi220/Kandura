@@ -9,7 +9,19 @@
 @endsection
 
 @section('content')
-    <div class="row layout-top-spacing kandura-dashboard-sales">
+    <section class="ka-admin-page-intro ka-admin-page-intro--sales" aria-labelledby="ka-sales-title">
+        <div class="ka-admin-page-intro__copy">
+            <span class="ka-admin-page-intro__eyebrow">KANDURA ATELIER <span aria-hidden="true">/</span> ADMIN STUDIO</span>
+            <h1 id="ka-sales-title">{{ __('menu.sales_overview') }}</h1>
+            <p>{{ __('menu.revenue') }} · {{ date('Y') }}</p>
+        </div>
+        <div class="ka-admin-page-intro__meta">
+            <span class="ka-admin-page-intro__meta-label">{{ app()->getLocale() === 'ar' ? 'التاريخ' : 'Date' }}</span>
+            <time datetime="{{ now()->toDateString() }}">{{ now()->translatedFormat('l، d F Y') }}</time>
+        </div>
+    </section>
+
+<div class="row layout-top-spacing kandura-dashboard-sales">
         {{-- Revenue Chart Widget (Monthly) --}}
         <div class="col-xl-8 col-lg-12 col-md-12 col-sm-12 col-12 layout-spacing">
             <div class="widget widget-chart-one">
