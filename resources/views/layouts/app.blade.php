@@ -82,7 +82,7 @@
         Request::routeIs('cover2sv')) ? 'form' : ''
     }}
     {{ Request::routeIs('collapsed') ? 'alt-menu' : '' }}
-    {{ isset($simplePage) && $simplePage ? '' : 'kandura-admin-shell' }}
+    {{ auth('admin')->check() ? 'kandura-admin-shell' : '' }}
 " layout="{{ Request::routeIs('boxed') ? 'boxed' : 'full-width' }}">
 
     <!-- BEGIN LOADER -->
