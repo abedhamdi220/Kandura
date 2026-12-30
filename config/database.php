@@ -2,6 +2,14 @@
 
 use Illuminate\Support\Str;
 
+// PHP 8.5 deprecates PDO::MYSQL_ATTR_* aliases; use the driver constants when available.
+$mysqlSslCaOption = null;
+if (extension_loaded('pdo_mysql')) {
+    $mysqlSslCaOption = class_exists(\\Pdo\\Mysql::class)
+        ? \\Pdo\\Mysql::ATTR_SSL_CA
+        : \\PDO::MYSQL_ATTR_SSL_CA;
+}
+
 return [
 
     /*
@@ -57,8 +65,8 @@ return [
             'prefix_indexes' => true,
             'strict' => true,
             'engine' => null,
-            'options' => extension_loaded('pdo_mysql') ? array_filter([
-                PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+            'options' => $mysqlSslCaOption !== null ? array_filter([
+                $mysqlSslCaOption => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
         ],
 
@@ -77,8 +85,8 @@ return [
             'prefix_indexes' => true,
             'strict' => true,
             'engine' => null,
-            'options' => extension_loaded('pdo_mysql') ? array_filter([
-                PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+            'options' => $mysqlSslCaOption !== null ? array_filter([
+                $mysqlSslCaOption => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
         ],
 
