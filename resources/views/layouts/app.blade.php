@@ -5,7 +5,7 @@
 <head>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>
         @isset($title)
@@ -59,75 +59,6 @@
     @endisset
     <!-- END GLOBAL MANDATORY STYLES -->
 
-    <style>
-
-        body {
-
-            font-family: 'Cairo', 'Nunito', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-        }
-
-        body.dark {
-            font-weight: 500;
-        }
-
-
-        h1, h2, h3, h4, h5, h6 {
-            font-family: 'Cairo', 'Nunito', sans-serif;
-        }
-
-        body.rtl .sidebar-wrapper {
-            right: 0;
-            left: auto;
-            border-left: 1px solid #e0e6ed;
-            border-right: none;
-        }
-
-        body.dark.rtl .sidebar-wrapper {
-            border-left: 1px solid #3b3f5c;
-            border-right: none;
-        }
-
-
-        body.rtl .sidebar-wrapper ul.menu-categories li.menu > .dropdown-toggle svg:not(.badge-icon) {
-            margin-left: 10px;
-            margin-right: 0;
-        }
-
-        body.rtl .sidebar-wrapper ul.menu-categories li.menu > .dropdown-toggle svg.feather-chevron-right {
-            transform: rotate(180deg);
-        }
-
-        body.rtl .sidebar-wrapper ul.menu-categories li.menu > .dropdown-toggle[aria-expanded="true"] svg.feather-chevron-right {
-            transform: rotate(270deg);
-        }
-
-
-        body.rtl .sidebar-search-wrapper input {
-            padding-right: 20px;
-            padding-left: 35px;
-        }
-
-        body.rtl .sidebar-search-wrapper svg {
-            right: auto;
-            left: 30px;
-        }
-
-
-        body.rtl .ms-auto { margin-right: auto !important; margin-left: 0 !important; }
-        body.rtl .me-auto { margin-left: auto !important; margin-right: 0 !important; }
-        body.rtl .ms-0 { margin-right: 0 !important; }
-        body.rtl .me-0 { margin-left: 0 !important; }
-
-
-        body:not(.dark) .logo-light { display: block; }
-        body:not(.dark) .logo-dark { display: none; }
-        body.dark .logo-light { display: none; }
-        body.dark .logo-dark { display: block; }
-
-    </style>
     <!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM STYLES -->
     @yield('styles')
     <!-- END PAGE LEVEL PLUGINS/CUSTOM STYLES -->
@@ -151,6 +82,7 @@
         Request::routeIs('cover2sv')) ? 'form' : ''
     }}
     {{ Request::routeIs('collapsed') ? 'alt-menu' : '' }}
+    {{ isset($simplePage) && $simplePage ? '' : 'kandura-admin-shell' }}
 " layout="{{ Request::routeIs('boxed') ? 'boxed' : 'full-width' }}">
 
     <!-- BEGIN LOADER -->
@@ -249,8 +181,5 @@
     <!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM SCRIPTS -->
     @yield('scripts')
     <!-- END PAGE LEVEL PLUGINS/CUSTOM SCRIPTS -->
-    <script src="{{ asset('assets/js/sidebar-search.js') }}"></script>
-    <script src="{{ asset('assets/js/loader-enhanced.js') }}"></script>
-    <script src="{{ asset('assets/js/sidebar-logic.js') }}"></script>
 </body>
 </html>
