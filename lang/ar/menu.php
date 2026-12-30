@@ -21,6 +21,8 @@ return [
     'customers_overview' => 'مراجعة سجلات العملاء وتعيينات الصلاحيات.',
     'wallets_overview' => 'مراجعة أرصدة المحافظ وسجل المعاملات.',
     'orders_overview' => 'متابعة تقدم الطلبات ومراحل التجهيز.',
+    'order' => 'الطلب',
+    'order_invoice' => 'فاتورة الطلب',
     'configuration' => 'الإعدادات',
     'clear_filters' => 'مسح عوامل التصفية',
     'no_coupons_found' => 'لا توجد كوبونات.',
