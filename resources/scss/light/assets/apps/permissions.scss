@@ -1,31 +1,30 @@
-// Light Mode Override
-body.light, body.layout-light {
-    --perm-card-bg: #ffffff;
-    --perm-card-border: #e0e6ed;
-    --perm-text-main: #3b3f5c;
-    --perm-footer-bg: rgba(255, 255, 255, 0.9);
+/* Light admin permissions — Kandura Atelier */
+body.kandura-admin-shell:not(.dark) {
+    --perm-card-bg: #fdfcfb;
+    --perm-card-border: rgba(42, 26, 23, .12);
+    --perm-text-main: #34231e;
+    --perm-footer-bg: rgba(253, 252, 251, .92);
 
     .permission-group-card {
-        background: #fff;
-        border: 1px solid #e0e6ed;
-        border-radius: 8px;
-        box-shadow: 0 2px 4px rgba(224, 230, 237, 0.4);
+        background: var(--perm-card-bg);
+        border: 1px solid var(--perm-card-border);
+        border-radius: 14px;
+        box-shadow: 0 2px 10px rgba(42, 26, 23, .04);
     }
 
     .group-header {
-        background: #fbfcff;
+        background: #f5f0e8;
         padding: 12px 15px;
-        border-bottom: 1px solid #e0e6ed;
+        border-bottom: 1px solid rgba(42, 26, 23, .10);
         border-radius: 8px 8px 0 0;
+        color: #34231e;
     }
 
-    .group-body {
-        padding: 15px;
-    }
+    .group-body { padding: 15px; }
 
     .permission-footer {
         background-color: var(--perm-footer-bg);
-        border-top: 1px solid #e0e6ed;
+        border-top: 1px solid rgba(42, 26, 23, .10);
         backdrop-filter: blur(5px);
     }
 }
