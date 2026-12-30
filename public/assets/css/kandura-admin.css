@@ -1196,3 +1196,19 @@ body.kandura-admin-shell .withdraw-card {
     padding: 20px;
     background: rgba(199, 62, 73, .045);
 }
+
+
+/* Design catalogue placeholders and rating details. */
+body.kandura-admin-shell .card-img-top-placeholder {
+    background-color: var(--ka-ivory);
+    color: var(--ka-muted);
+}
+
+body.dark.kandura-admin-shell .card-img-top-placeholder {
+    background-color: #1d1512;
+    color: #c2b5a8;
+}
+
+body.kandura-admin-shell .rating-stars i {
+    font-size: .8rem;
+}
