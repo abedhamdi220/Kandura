@@ -57,6 +57,7 @@ return [
     'search_placeholder' => 'بحث...',
     'search_addresses' => 'بحث في العناوين...',
     'results' => 'النتائج:',
+    'results_per_page' => 'عدد النتائج في الصفحة',
     'index' => 'الفهرس',
     'preview' => 'السابق',
     'list' => 'قائمة',
