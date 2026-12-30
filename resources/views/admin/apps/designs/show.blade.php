@@ -16,9 +16,7 @@
 
 @vite(['resources/scss/assets/custom/design-details.scss'])
 
-<style>
-  
-</style>
+
 
 @endsection
 
