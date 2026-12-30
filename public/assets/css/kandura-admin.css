@@ -2349,3 +2349,42 @@ body.kandura-admin-shell .kandura-design-option-form > .col-xxl-9 {
         height: 160px;
     }
 }
+
+/* Phase 9 — make permission controls keyboard and screen-reader accessible. */
+body.kandura-admin-shell .kandura-permissions-page .ka-sr-only-control {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    clip-path: inset(50%) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+}
+
+body.kandura-admin-shell .kandura-permissions-page .role-checkbox:focus-visible + .role-card {
+    outline: 3px solid var(--ka-gold-muted);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 5px rgba(212, 175, 55, .14);
+}
+
+body.kandura-admin-shell .kandura-permissions-page .permission-item:focus-within {
+    outline: 3px solid var(--ka-gold-muted);
+    outline-offset: 2px;
+}
+
+body.kandura-admin-shell .kandura-permissions-page .select-all-group:focus-visible,
+body.kandura-admin-shell .kandura-permissions-page #permissionSearch:focus-visible,
+body.kandura-admin-shell .kandura-permissions-page #btnToggleAllGlobal:focus-visible,
+body.kandura-admin-shell .kandura-permissions-page .permission-footer a:focus-visible,
+body.kandura-admin-shell .kandura-permissions-page .permission-footer button:focus-visible {
+    outline: 3px solid var(--ka-gold-muted);
+    outline-offset: 3px;
+}
+
+body.dark.kandura-admin-shell .kandura-permissions-page .role-checkbox:focus-visible + .role-card,
+body.dark.kandura-admin-shell .kandura-permissions-page .permission-item:focus-within {
+    box-shadow: 0 0 0 5px rgba(212, 175, 55, .18);
+}
