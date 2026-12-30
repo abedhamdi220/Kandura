@@ -14,14 +14,20 @@
 @section('content')
 <div class="layout-px-spacing admins-page">
 
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h4 class="mb-0">{{ __('menu.Admin Management') }}</h4>
-        <div class="d-flex gap-2">
+<section class="ka-admin-page-intro" aria-labelledby="ka-admins-title">
+        <div class="ka-admin-page-intro__copy">
+            <span class="ka-admin-page-intro__eyebrow">KANDURA ATELIER <span aria-hidden="true">/</span> ADMIN STUDIO</span>
+            <h1 id="ka-admins-title">{{ __('menu.Admin Management') }}</h1>
+            <p>{{ __('menu.admins_overview') }}</p>
+        </div>
+        <div class="ka-admin-page-intro__meta">
+            <span class="ka-admin-page-intro__meta-label">{{ app()->getLocale() === 'ar' ? 'التاريخ' : 'Date' }}</span>
+            <time datetime="{{ now()->toDateString() }}">{{ now()->translatedFormat('l، d F Y') }}</time>
             @can('create', App\Models\Admin::class)
-            <a href="{{ route('admin.admins.create') }}" class="btn btn-primary">{{ __('menu.add_new_admin') }}</a>
+            <a href="{{ route('admin.admins.create') }}" class="btn btn-primary btn-sm">{{ __('menu.add_new_admin') }}</a>
             @endcan
         </div>
-    </div>
+    </section>
 
     <div class="row layout-top-spacing">
         <div class="col-12">
