@@ -14,7 +14,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // 1. تهيئة AOS (Animation On Scroll)
     // نتحقق من وجود المكتبة قبل البدء
     if (window.AOS) {
-        AOS.init({
+        window.AOS.init({
             duration: 600,
             easing: 'ease-out-cubic',
             once: true,
