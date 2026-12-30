@@ -61,8 +61,10 @@ class CustomerManagementController extends Controller
 
     public function updatePermissions(UpdatePermissionsRequest $request, Customer $customer)
     {
-        $customer->syncRoles($request->roles ?? []);
-        $customer->syncPermissions($request->permissions ?? []);
+        $validated = $request->validated();
+
+        $customer->syncRoles($validated['roles'] ?? []);
+        $customer->syncPermissions($validated['permissions'] ?? []);
 
         return redirect()->route('admin.customers.index')
             ->with('success', __('messages.customer_permissions_updated'));
