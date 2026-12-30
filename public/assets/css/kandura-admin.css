@@ -1822,3 +1822,161 @@ body.dark.kandura-admin-shell .table .badge-light-purple {
     background: rgba(153, 117, 196, .18);
     color: #d0b8ef;
 }
+
+/* Phase 6 — Coupon create/edit forms.
+   Scoped by wrapper class so invoice forms and their workflows remain unaffected. */
+body.kandura-admin-shell .kandura-coupon-form {
+    width: 100%;
+    min-width: 0;
+}
+
+body.kandura-admin-shell .kandura-coupon-form > form {
+    margin: 0;
+}
+
+body.kandura-admin-shell .kandura-coupon-form .invoice-content {
+    overflow: hidden;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+body.kandura-admin-shell .kandura-coupon-form .invoice-detail-body {
+    border: 1px solid var(--ka-border);
+    border-radius: 22px;
+    background: var(--ka-paper);
+    box-shadow: var(--ka-shadow);
+}
+
+body.kandura-admin-shell .kandura-coupon-form .invoice-detail-title {
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--ka-border);
+}
+
+body.kandura-admin-shell .kandura-coupon-form .invoice-detail-title h4 {
+    margin: 0;
+    color: var(--ka-espresso);
+    font-family: 'Playfair Display', 'Tajawal', serif;
+    font-size: clamp(20px, 2vw, 26px);
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+body.kandura-admin-shell .kandura-coupon-form .invoice-detail-header {
+    padding-top: 4px;
+}
+
+body.kandura-admin-shell .kandura-coupon-form .form-group {
+    min-width: 0;
+}
+
+body.kandura-admin-shell .kandura-coupon-form .form-label {
+    display: inline-block;
+    margin-bottom: 8px;
+    color: var(--ka-espresso);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+body.kandura-admin-shell .kandura-coupon-form .invoice-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    height: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+body.kandura-admin-shell .kandura-coupon-form .invoice-action-currency,
+body.kandura-admin-shell .kandura-coupon-form .invoice-action-tax {
+    margin: 0 !important;
+    padding: 18px;
+    border: 1px solid var(--ka-border);
+    border-radius: 18px;
+    background: var(--ka-paper);
+    box-shadow: var(--ka-shadow);
+}
+
+body.kandura-admin-shell .kandura-coupon-form .invoice-action-tax h5 {
+    margin-bottom: 14px;
+    color: var(--ka-espresso);
+    font-size: 15px;
+    font-weight: 800;
+}
+
+body.kandura-admin-shell .kandura-coupon-form .form-check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 24px;
+    padding-inline-start: 0;
+}
+
+body.kandura-admin-shell .kandura-coupon-form .form-check-input {
+    float: none;
+    flex: 0 0 auto;
+    margin: 0;
+    cursor: pointer;
+}
+
+body.kandura-admin-shell .kandura-coupon-form .form-check-input:checked {
+    border-color: var(--ka-espresso);
+    background-color: var(--ka-espresso);
+}
+
+body.kandura-admin-shell .kandura-coupon-form .form-check-label {
+    color: var(--ka-ink);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+body.kandura-admin-shell .kandura-coupon-form .invoice-actions-btn,
+body.kandura-admin-shell .kandura-coupon-form .invoice-action-btn {
+    width: 100%;
+}
+
+body.kandura-admin-shell .kandura-coupon-form .btn-send {
+    min-height: 46px;
+    border-radius: 12px;
+    font-weight: 700;
+}
+
+body.dark.kandura-admin-shell .kandura-coupon-form .invoice-detail-body,
+body.dark.kandura-admin-shell .kandura-coupon-form .invoice-action-currency,
+body.dark.kandura-admin-shell .kandura-coupon-form .invoice-action-tax {
+    border-color: rgba(255, 255, 255, .10);
+    background: #251b17;
+    box-shadow: 0 14px 38px rgba(0, 0, 0, .18);
+}
+
+body.dark.kandura-admin-shell .kandura-coupon-form .invoice-detail-title {
+    border-bottom-color: rgba(255, 255, 255, .10);
+}
+
+body.dark.kandura-admin-shell .kandura-coupon-form .invoice-detail-title h4,
+body.dark.kandura-admin-shell .kandura-coupon-form .invoice-detail-title .text-primary,
+body.dark.kandura-admin-shell .kandura-coupon-form .invoice-action-tax h5 {
+    color: #f1e7da !important;
+}
+
+body.dark.kandura-admin-shell .kandura-coupon-form .form-label,
+body.dark.kandura-admin-shell .kandura-coupon-form .form-check-label {
+    color: #e8dccd;
+}
+
+@media (max-width: 767px) {
+    body.kandura-admin-shell .kandura-coupon-form .invoice-detail-body {
+        padding: 18px !important;
+        border-radius: 18px;
+    }
+
+    body.kandura-admin-shell .kandura-coupon-form .invoice-action-currency,
+    body.kandura-admin-shell .kandura-coupon-form .invoice-action-tax {
+        padding: 16px;
+        border-radius: 16px;
+    }
+}
