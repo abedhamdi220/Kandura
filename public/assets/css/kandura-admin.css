@@ -1324,21 +1324,21 @@ body.dark.kandura-admin-shell .switch-input:disabled {
 }
 
 /* Invoice preview RTL alignment. */
-body.kandura-admin-shell[lang="ar"] .text-sm-end {
+html[lang="ar"] body.kandura-admin-shell .text-sm-end {
     text-align: left !important;
 }
 
-body.kandura-admin-shell[lang="ar"] .inv--total-amounts .text-sm-end .row div {
+html[lang="ar"] body.kandura-admin-shell .inv--total-amounts .text-sm-end .row div {
     text-align: right !important;
 }
 
-body.kandura-admin-shell[dir="rtl"] .table th,
-body.kandura-admin-shell[dir="rtl"] .table td {
+html[dir="rtl"] body.kandura-admin-shell .table th,
+html[dir="rtl"] body.kandura-admin-shell .table td {
     text-align: right;
 }
 
-body.kandura-admin-shell[dir="rtl"] .table th.text-end,
-body.kandura-admin-shell[dir="rtl"] .table td.text-end {
+html[dir="rtl"] body.kandura-admin-shell .table th.text-end,
+html[dir="rtl"] body.kandura-admin-shell .table td.text-end {
     text-align: left;
 }
 
@@ -1401,4 +1401,9 @@ body.kandura-admin-shell #mailbox-inbox .nav-pills .nav-link.active {
 body.dark.kandura-admin-shell #mailbox-inbox .nav-pills .nav-link.active {
     background-color: #30221d;
     color: #f0d58d;
+}
+
+
+body.kandura-admin-shell .image-preview--pending {
+    display: none;
 }
