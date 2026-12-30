@@ -3181,3 +3181,190 @@ body.dark.kandura-admin-shell .ka-sales-page .widget-table-three .table tbody td
     }
 }
 
+/* Phase 12 — Shared management list surfaces (admins, addresses and coupons). */
+body.kandura-admin-shell .ka-admin-management-list .widget-content.widget-content-area {
+    padding: 22px;
+    border-radius: 22px;
+}
+
+body.kandura-admin-shell .ka-admin-management-list .filter-bar {
+    margin-bottom: 16px;
+}
+
+body.kandura-admin-shell .ka-admin-management-list .table-responsive {
+    overflow-x: auto;
+    border: 1px solid var(--ka-border);
+    border-radius: 16px;
+    background: var(--ka-paper);
+}
+
+body.kandura-admin-shell .ka-admin-management-list .table {
+    min-width: 720px;
+    margin-bottom: 0;
+    background: transparent;
+}
+
+body.kandura-admin-shell .ka-admin-management-list .table thead th {
+    padding: 14px 15px;
+    border-bottom: 1px solid var(--ka-border);
+    background: var(--ka-ivory);
+    color: #74645a;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .04em;
+    white-space: nowrap;
+}
+
+body.kandura-admin-shell .ka-admin-management-list .table tbody td {
+    padding: 13px 15px;
+    border-bottom: 1px solid rgba(42, 26, 23, .065);
+    color: var(--ka-ink);
+    vertical-align: middle;
+}
+
+body.kandura-admin-shell .ka-admin-management-list .table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+body.kandura-admin-shell .ka-admin-management-list .table tbody tr {
+    transition: background-color .16s ease;
+}
+
+body.kandura-admin-shell .ka-admin-management-list .table tbody tr:hover {
+    background: rgba(212, 175, 55, .055);
+}
+
+body.kandura-admin-shell .ka-admin-management-list .usr-img-frame {
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    overflow: hidden;
+    border: 2px solid rgba(212, 175, 55, .22);
+    border-radius: 50%;
+    background: var(--ka-ivory);
+}
+
+body.kandura-admin-shell .ka-admin-management-list .usr-img-frame img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+}
+
+body.kandura-admin-shell .ka-admin-management-list .table .text-primary {
+    color: var(--ka-espresso) !important;
+}
+
+body.kandura-admin-shell .ka-admin-management-list .badge-light-success {
+    background: #eaf1e8;
+    color: #4f7355;
+}
+
+body.kandura-admin-shell .ka-admin-management-list .badge-light-warning {
+    background: #fff3d8;
+    color: #805c1c;
+}
+
+body.kandura-admin-shell .ka-admin-management-list .badge-light-danger {
+    background: #f7e9e6;
+    color: #94564c;
+}
+
+body.kandura-admin-shell .ka-admin-management-list .badge-light-info {
+    background: #e9f1ef;
+    color: #426e69;
+}
+
+body.kandura-admin-shell .ka-admin-management-list .badge-light-secondary {
+    background: #f1eee8;
+    color: #756a5e;
+}
+
+body.kandura-admin-shell .ka-admin-management-list .table .dropdown > .dropdown-toggle {
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid transparent;
+    border-radius: 50%;
+    color: var(--ka-muted);
+    text-decoration: none;
+}
+
+body.kandura-admin-shell .ka-admin-management-list .table .dropdown > .dropdown-toggle:hover,
+body.kandura-admin-shell .ka-admin-management-list .table .dropdown.show > .dropdown-toggle {
+    border-color: rgba(212, 175, 55, .28);
+    background: rgba(212, 175, 55, .12);
+    color: var(--ka-espresso);
+}
+
+body.kandura-admin-shell .ka-admin-management-list .table .dropdown-menu {
+    min-width: 170px;
+    padding: 7px;
+    border: 1px solid var(--ka-border);
+    border-radius: 13px;
+    background: var(--ka-paper);
+    box-shadow: 0 12px 30px rgba(42, 26, 23, .12);
+}
+
+body.kandura-admin-shell .ka-admin-management-list .table .dropdown-item {
+    display: flex;
+    align-items: center;
+    min-height: 38px;
+    border-radius: 8px;
+    color: var(--ka-ink);
+    font-size: 12px;
+}
+
+body.kandura-admin-shell .ka-admin-management-list .table .dropdown-item:hover {
+    background: rgba(212, 175, 55, .12);
+    color: var(--ka-espresso);
+}
+
+body.kandura-admin-shell .ka-admin-management-list .btn-primary {
+    border-radius: 999px;
+    font-weight: 700;
+}
+
+body.dark.kandura-admin-shell .ka-admin-management-list .table-responsive {
+    border-color: rgba(255, 255, 255, .09);
+    background: #251b17;
+}
+
+body.dark.kandura-admin-shell .ka-admin-management-list .table thead th {
+    border-bottom-color: rgba(255, 255, 255, .09);
+    background: #30231e;
+    color: #d1c0ad;
+}
+
+body.dark.kandura-admin-shell .ka-admin-management-list .table tbody td {
+    border-bottom-color: rgba(255, 255, 255, .07);
+    color: #eee4d6;
+}
+
+body.dark.kandura-admin-shell .ka-admin-management-list .table .dropdown-menu {
+    border-color: rgba(255, 255, 255, .10);
+    background: #2b201b;
+}
+
+body.dark.kandura-admin-shell .ka-admin-management-list .table .dropdown-item {
+    color: #eee4d6;
+}
+
+body.dark.kandura-admin-shell .ka-admin-management-list .table .dropdown-item:hover {
+    background: rgba(212, 175, 55, .14);
+    color: #f1e7da;
+}
+
+@media (max-width: 767px) {
+    body.kandura-admin-shell .ka-admin-management-list .widget-content.widget-content-area {
+        padding: 14px;
+    }
+
+    body.kandura-admin-shell .ka-admin-management-list .table thead th,
+    body.kandura-admin-shell .ka-admin-management-list .table tbody td {
+        padding: 11px 12px;
+    }
+}
+
