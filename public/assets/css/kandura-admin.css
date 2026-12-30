@@ -3963,3 +3963,214 @@ body.dark.kandura-admin-shell .ka-coupon-form .form-check-label {
     }
 }
 
+/* Phase 15 — Design option create/edit forms and image handling. */
+body.kandura-admin-shell .ka-design-option-form {
+    align-items: flex-start;
+}
+
+body.kandura-admin-shell .ka-design-option-form > .col-xxl-9 {
+    width: 100%;
+    max-width: 1080px;
+    flex: 0 1 100%;
+}
+
+body.kandura-admin-shell .ka-design-option-form form {
+    width: 100%;
+}
+
+body.kandura-admin-shell .ka-design-option-form .ecommerce-create-section {
+    padding: clamp(20px, 3vw, 30px);
+    border: 1px solid var(--ka-border);
+    border-radius: 22px;
+    background: var(--ka-paper);
+    box-shadow: var(--ka-shadow);
+}
+
+body.kandura-admin-shell .ka-design-option-form .ecommerce-create-section > .row > .col-sm-12 > h4 {
+    margin-bottom: 22px !important;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--ka-border);
+    color: var(--ka-espresso);
+    font-family: 'Playfair Display', 'Tajawal', serif;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+body.kandura-admin-shell .ka-design-option-form label {
+    display: inline-block;
+    margin-bottom: 8px;
+    color: var(--ka-espresso);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+body.kandura-admin-shell .ka-design-option-form .form-control,
+body.kandura-admin-shell .ka-design-option-form .form-select {
+    min-height: 44px;
+    padding: 10px 13px;
+    border: 1px solid rgba(42, 26, 23, .14);
+    border-radius: 12px;
+    background-color: #fff;
+    color: var(--ka-ink);
+    font-size: 13px;
+    box-shadow: none;
+    transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+}
+
+body.kandura-admin-shell .ka-design-option-form .form-control:focus,
+body.kandura-admin-shell .ka-design-option-form .form-select:focus {
+    border-color: var(--ka-gold-muted);
+    background-color: #fff;
+    color: var(--ka-ink);
+    box-shadow: var(--ka-focus);
+}
+
+body.kandura-admin-shell .ka-design-option-form .form-control[readonly],
+body.kandura-admin-shell .ka-design-option-form .form-select:disabled {
+    border-color: rgba(42, 26, 23, .10);
+    background-color: rgba(245, 240, 232, .7);
+    color: #74645a;
+    cursor: default;
+}
+
+body.kandura-admin-shell .ka-design-option-form .form-control[type="file"] {
+    min-height: 48px;
+    padding: 8px;
+    border: 1px dashed rgba(184, 143, 69, .55);
+    background: rgba(245, 240, 232, .48);
+    cursor: pointer;
+}
+
+body.kandura-admin-shell .ka-design-option-form .form-control[type="file"]::file-selector-button {
+    min-height: 30px;
+    margin-inline-end: 10px;
+    padding: 5px 13px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ka-espresso);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+body.kandura-admin-shell .ka-design-option-form .image-preview {
+    display: block;
+    width: min(100%, 360px);
+    max-height: 260px;
+    margin-top: 14px;
+    padding: 8px;
+    border: 1px solid var(--ka-border);
+    border-radius: 16px;
+    background: var(--ka-ivory);
+    object-fit: contain;
+}
+
+body.kandura-admin-shell .ka-design-option-form .image-preview--pending {
+    display: none;
+}
+
+body.kandura-admin-shell .ka-design-option-form .switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 28px;
+    padding: 6px 10px;
+    border: 1px solid var(--ka-border);
+    border-radius: 999px;
+    background: rgba(245, 240, 232, .55);
+}
+
+body.kandura-admin-shell .ka-design-option-form .switch-input {
+    float: none;
+    margin: 0;
+}
+
+body.kandura-admin-shell .ka-design-option-form .switch-label {
+    margin: 0;
+    color: var(--ka-espresso);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+body.kandura-admin-shell .ka-design-option-form .btn-success,
+body.kandura-admin-shell .ka-design-option-form .btn-primary {
+    min-height: 46px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ka-espresso);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    box-shadow: 0 8px 18px rgba(42, 26, 23, .12);
+}
+
+body.kandura-admin-shell .ka-design-option-form .btn-success:hover,
+body.kandura-admin-shell .ka-design-option-form .btn-primary:hover {
+    background: var(--ka-espresso-soft);
+    color: #fff;
+    box-shadow: 0 10px 22px rgba(42, 26, 23, .16);
+    transform: translateY(-1px);
+}
+
+body.kandura-admin-shell .ka-design-option-form .badge-info {
+    border-radius: 999px;
+    background: rgba(212, 175, 55, .14);
+    color: var(--ka-espresso);
+    font-size: 10px;
+}
+
+body.dark.kandura-admin-shell .ka-design-option-form .ecommerce-create-section {
+    border-color: rgba(255, 255, 255, .09);
+    background: #251b17;
+    box-shadow: 0 14px 38px rgba(0, 0, 0, .18);
+}
+
+body.dark.kandura-admin-shell .ka-design-option-form .ecommerce-create-section > .row > .col-sm-12 > h4 {
+    border-bottom-color: rgba(255, 255, 255, .08);
+    color: #f1e7da;
+}
+
+body.dark.kandura-admin-shell .ka-design-option-form label,
+body.dark.kandura-admin-shell .ka-design-option-form .switch-label {
+    color: #f1e7da;
+}
+
+body.dark.kandura-admin-shell .ka-design-option-form .form-control,
+body.dark.kandura-admin-shell .ka-design-option-form .form-select {
+    border-color: rgba(255, 255, 255, .13);
+    background-color: #1d1512;
+    color: #f1e7da;
+}
+
+body.dark.kandura-admin-shell .ka-design-option-form .form-control[readonly],
+body.dark.kandura-admin-shell .ka-design-option-form .form-select:disabled {
+    background-color: rgba(255, 255, 255, .04);
+    color: #c2b5a8;
+}
+
+body.dark.kandura-admin-shell .ka-design-option-form .form-control[type="file"] {
+    border-color: rgba(212, 175, 55, .38);
+    background: rgba(255, 255, 255, .035);
+}
+
+body.dark.kandura-admin-shell .ka-design-option-form .image-preview {
+    border-color: rgba(255, 255, 255, .10);
+    background: #1d1512;
+}
+
+body.dark.kandura-admin-shell .ka-design-option-form .switch {
+    border-color: rgba(255, 255, 255, .10);
+    background: rgba(255, 255, 255, .04);
+}
+
+@media (max-width: 767px) {
+    body.kandura-admin-shell .ka-design-option-form .ecommerce-create-section {
+        padding: 18px;
+        border-radius: 18px;
+    }
+
+    body.kandura-admin-shell .ka-design-option-form .image-preview {
+        max-height: 220px;
+    }
+}
+
