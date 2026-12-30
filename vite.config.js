@@ -235,7 +235,7 @@ export default defineConfig({
                 'resources/js/apps/todoList.js',
 
                 // Auth
-                'resources/js/authentication/auth-cover.js',
+                
                 'resources/js/authentication/form-2.js',
                 'resources/js/authentication/2-Step-Verification.js',
 
