@@ -9,7 +9,7 @@
 @endsection
 
 @section('content')
-<div class="layout-px-spacing">
+<div class="layout-px-spacing ka-wallet-page">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h4 class="mb-0">{{ __('menu.Customer Wallet') }}</h4>
     </div>
