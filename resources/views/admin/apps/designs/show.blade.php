@@ -21,7 +21,7 @@
 @endsection
 
 @section('content')
-<div class="layout-px-spacing">
+<div class="layout-px-spacing ka-design-details-page">
 
     <div class="row layout-top-spacing">
 
