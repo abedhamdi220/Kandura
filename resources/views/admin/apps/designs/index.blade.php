@@ -148,11 +148,11 @@
                     {{ $designs->appends(request()->query())->links() }}
                 </div>
                 @else
-                <div class="alert alert-info d-flex align-items-center mt-3" role="alert">
-                    <i class="bi bi-info-circle-fill me-2"></i>
+                <div class="ka-empty-state ka-empty-state--designs mt-3 d-flex align-items-center" role="alert">
+                    <i class="bi bi-inbox me-2" aria-hidden="true"></i>
                     <div>
                         {{ __('menu.there is no  record match your search.') }}
-                        <a href="{{ route('admin.designs.index') }}" class="alert-link"> {{ __('menu.All') }}</a>
+                        <a href="{{ route('admin.designs.index') }}" class="alert-link"> {{ __('menu.clear_filters') }}</a>
                     </div>
                 </div>
                 @endif
