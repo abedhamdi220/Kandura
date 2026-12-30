@@ -28,12 +28,12 @@
                             <span class="search-icon">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                             </span>
-                            <input type="search" name="search" class="form-control filter-input" placeholder="{{ __('menu.Search Order, Name, Phone...') }}" value="{{ request('search') }}">
+                            <input type="search" name="search" class="form-control filter-input" aria-label="{{ __('menu.Search Order, Name, Phone...') }}" placeholder="{{ __('menu.Search Order, Name, Phone...') }}" value="{{ request('search') }}">
                         </div>
 
                         {{-- Status Filter --}}
                         <div class="filter-item">
-                            <select name="status" class="form-select filter-select" onchange="this.form.submit()">
+                            <select name="status" class="form-select filter-select" aria-label="{{ __('menu.All Status') }}" onchange="this.form.submit()">
                                 <option value="">{{ __('menu.All Status') }}</option>
                                 @foreach($statuses as $status)
                                 <option value="{{ $status }}" {{ request('status') == $status ? 'selected' : '' }}>
@@ -45,12 +45,12 @@
 
                         {{-- Date From --}}
                         <div class="filter-item">
-                            <input type="text" name="date_from" class="form-control filter-input flatpickr" value="{{ request('date_from') }}" placeholder="{{ __('menu.From Date') }}" onfocus="(this.type='date')" onblur="(this.type='text')">
+                            <input type="text" name="date_from" class="form-control filter-input flatpickr" aria-label="{{ __('menu.From Date') }}" value="{{ request('date_from') }}" placeholder="{{ __('menu.From Date') }}" onfocus="(this.type='date')" onblur="(this.type='text')">
                         </div>
 
                         {{-- Date To --}}
                         <div class="filter-item">
-                            <input type="text" name="date_to" class="form-control filter-input flatpickr" value="{{ request('date_to') }}" placeholder="{{ __('menu.To Date') }}" onfocus="(this.type='date')" onblur="(this.type='text')">
+                            <input type="text" name="date_to" class="form-control filter-input flatpickr" aria-label="{{ __('menu.To Date') }}" value="{{ request('date_to') }}" placeholder="{{ __('menu.To Date') }}" onfocus="(this.type='date')" onblur="(this.type='text')">
                         </div>
 
                         {{-- Buttons --}}
@@ -109,7 +109,7 @@
                                 <td>{{ $order->created_at->format('Y/m/d H:i') }}</td>
                                 <td class="text-center">
                                     <div class="dropdown">
-                                        <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink{{$order->id}}" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                        <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink{{$order->id}}" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="{{ __('menu.Action') }}">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal text-muted">
                                                 <circle cx="12" cy="12" r="1"></circle>
                                                 <circle cx="19" cy="12" r="1"></circle>
