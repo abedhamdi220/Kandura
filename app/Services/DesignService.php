@@ -178,11 +178,16 @@ class DesignService
         if (app()->environment('production')) {
             $diskConfig = config("filesystems.disks.{$disk}", []);
             $publicMediaDisk = (string) config('filesystems.media_disk', 'public');
+            $publicDiskConfig = config("filesystems.disks.{$publicMediaDisk}", []);
+            $privateBucket = $diskConfig['bucket'] ?? null;
+            $publicBucket = $publicDiskConfig['bucket'] ?? null;
+
             $isDedicatedPrivateS3Disk = ($diskConfig['driver'] ?? null) === 's3'
                 && ($diskConfig['visibility'] ?? null) === 'private'
-                && is_string($diskConfig['bucket'] ?? null)
-                && trim($diskConfig['bucket']) !== ''
-                && $disk !== $publicMediaDisk;
+                && is_string($privateBucket)
+                && trim($privateBucket) !== ''
+                && $disk !== $publicMediaDisk
+                && $privateBucket !== $publicBucket;
 
             if (! $isDedicatedPrivateS3Disk) {
                 throw new RuntimeException(
