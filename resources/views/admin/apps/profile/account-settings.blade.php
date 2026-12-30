@@ -27,7 +27,7 @@
 @endsection
 
 @section('content')
-<div class="account-settings-container layout-top-spacing">
+<div class="account-settings-container layout-top-spacing ka-admin-account-settings">
 
     <div class="account-content">
         <div class="row mb-3">
