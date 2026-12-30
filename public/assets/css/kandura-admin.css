@@ -1980,3 +1980,219 @@ body.dark.kandura-admin-shell .kandura-coupon-form .form-check-label {
         border-radius: 16px;
     }
 }
+
+/* Phase 7 — customer permission screen identity.
+   Keep inherited/manual permission colors semantic; scope the remaining brand surfaces to this page. */
+body.kandura-admin-shell .kandura-permissions-page {
+    --perm-primary: var(--ka-espresso);
+    --perm-primary-soft: rgba(212, 175, 55, .14);
+    --perm-gray-bg: var(--ka-ivory);
+}
+
+body.dark.kandura-admin-shell .kandura-permissions-page {
+    --perm-primary: #d4af37;
+    --perm-primary-soft: rgba(212, 175, 55, .18);
+    --perm-gray-bg: #1d1512;
+}
+
+body.kandura-admin-shell .kandura-permissions-page > .d-flex h3.text-success {
+    color: var(--ka-espresso) !important;
+    font-weight: 800;
+    letter-spacing: -.02em;
+}
+
+body.dark.kandura-admin-shell .kandura-permissions-page > .d-flex h3.text-success {
+    color: #f1e7da !important;
+}
+
+body.kandura-admin-shell .kandura-permissions-page > .d-flex p .text-dark {
+    color: var(--ka-espresso-soft) !important;
+}
+
+body.dark.kandura-admin-shell .kandura-permissions-page > .d-flex p .text-dark {
+    color: #eee4d6 !important;
+}
+
+body.kandura-admin-shell .kandura-permissions-page .card {
+    overflow: hidden;
+    border: 1px solid var(--ka-border) !important;
+    border-radius: 20px !important;
+    background: var(--ka-paper);
+    box-shadow: var(--ka-shadow);
+}
+
+body.kandura-admin-shell .kandura-permissions-page .card-header {
+    border-bottom: 1px solid var(--ka-border);
+    background: var(--ka-paper) !important;
+}
+
+body.kandura-admin-shell .kandura-permissions-page .card-header h5 {
+    color: var(--ka-espresso);
+}
+
+body.dark.kandura-admin-shell .kandura-permissions-page .card-header h5 {
+    color: #f1e7da;
+}
+
+body.kandura-admin-shell .kandura-permissions-page .role-card {
+    border-color: var(--ka-border) !important;
+    border-radius: 14px !important;
+    background: #fff !important;
+    box-shadow: 0 4px 14px rgba(42, 26, 23, .045) !important;
+}
+
+body.kandura-admin-shell .kandura-permissions-page .role-card:hover {
+    border-color: rgba(212, 175, 55, .55) !important;
+    box-shadow: 0 10px 22px rgba(42, 26, 23, .08) !important;
+}
+
+body.kandura-admin-shell .kandura-permissions-page .role-name {
+    color: var(--ka-espresso) !important;
+}
+
+body.dark.kandura-admin-shell .kandura-permissions-page .role-card {
+    border-color: rgba(255, 255, 255, .12) !important;
+    background: #2b201b !important;
+    box-shadow: none !important;
+}
+
+body.dark.kandura-admin-shell .kandura-permissions-page .role-name {
+    color: #f1e7da !important;
+}
+
+body.kandura-admin-shell .kandura-permissions-page .sticky-controls {
+    border-color: var(--ka-border);
+    border-radius: 16px;
+    background: rgba(253, 252, 251, .94);
+    box-shadow: 0 8px 24px rgba(42, 26, 23, .07);
+}
+
+body.dark.kandura-admin-shell .kandura-permissions-page .sticky-controls {
+    border-color: rgba(255, 255, 255, .10);
+    background: rgba(37, 27, 23, .94);
+}
+
+body.kandura-admin-shell .kandura-permissions-page .sticky-controls > .d-flex .badge.bg-success {
+    border: 1px solid rgba(212, 175, 55, .32);
+    background: var(--ka-espresso) !important;
+    color: #f5f0e8 !important;
+    box-shadow: none !important;
+}
+
+body.kandura-admin-shell .kandura-permissions-page #totalActivePermissions {
+    background: #f5f0e8 !important;
+    color: var(--ka-espresso) !important;
+}
+
+body.dark.kandura-admin-shell .kandura-permissions-page .sticky-controls > .d-flex .badge.bg-success {
+    border-color: rgba(212, 175, 55, .44);
+    background: #d4af37 !important;
+    color: #2a1a17 !important;
+}
+
+body.dark.kandura-admin-shell .kandura-permissions-page #totalActivePermissions {
+    background: #2a1a17 !important;
+    color: #f1d994 !important;
+}
+
+body.kandura-admin-shell .kandura-permissions-page #permissionSearch {
+    border-radius: 11px;
+    background: #fff;
+}
+
+body.dark.kandura-admin-shell .kandura-permissions-page #permissionSearch {
+    border-color: rgba(255, 255, 255, .14);
+    background: #1d1512;
+    color: #f1e7da;
+}
+
+body.kandura-admin-shell .kandura-permissions-page [data-feather="search"] {
+    inset-inline-start: 0;
+    inset-inline-end: auto;
+    left: auto !important;
+    right: auto !important;
+    margin-inline-start: 12px !important;
+    margin-inline-end: 0 !important;
+    pointer-events: none;
+}
+
+body.kandura-admin-shell .kandura-permissions-page .permission-group-card {
+    border-color: var(--ka-border);
+    border-radius: 16px;
+    background: var(--ka-paper);
+    box-shadow: 0 5px 18px rgba(42, 26, 23, .045);
+}
+
+body.kandura-admin-shell .kandura-permissions-page .permission-group-card .group-header {
+    border-bottom-color: var(--ka-border);
+    background: var(--ka-ivory);
+}
+
+body.kandura-admin-shell .kandura-permissions-page .permission-group-card .group-header h6 {
+    color: var(--ka-espresso);
+}
+
+body.dark.kandura-admin-shell .kandura-permissions-page .permission-group-card {
+    border-color: rgba(255, 255, 255, .10);
+    background: #251b17;
+    box-shadow: none;
+}
+
+body.dark.kandura-admin-shell .kandura-permissions-page .permission-group-card .group-header {
+    border-bottom-color: rgba(255, 255, 255, .10);
+    background: #30221d;
+}
+
+body.dark.kandura-admin-shell .kandura-permissions-page .permission-group-card .group-header h6 {
+    color: #f1e7da;
+}
+
+body.kandura-admin-shell .kandura-permissions-page .permission-footer {
+    border-top-color: var(--ka-border);
+    background: rgba(253, 252, 251, .95);
+    box-shadow: 0 -8px 24px rgba(42, 26, 23, .06);
+}
+
+body.dark.kandura-admin-shell .kandura-permissions-page .permission-footer {
+    border-top-color: rgba(255, 255, 255, .10);
+    background: rgba(37, 27, 23, .95);
+}
+
+body.kandura-admin-shell .kandura-permissions-page .permission-footer .btn-light {
+    border: 1px solid var(--ka-border);
+    background: var(--ka-paper);
+    color: var(--ka-espresso);
+}
+
+body.dark.kandura-admin-shell .kandura-permissions-page .permission-footer .btn-light {
+    border-color: rgba(255, 255, 255, .14);
+    background: #30221d;
+    color: #f1e7da;
+}
+
+@media (max-width: 767px) {
+    body.kandura-admin-shell .kandura-permissions-page .sticky-controls {
+        top: 72px;
+        gap: 12px !important;
+    }
+
+    body.kandura-admin-shell .kandura-permissions-page .sticky-controls > .d-flex {
+        flex-wrap: wrap;
+        min-width: 0;
+    }
+
+    body.kandura-admin-shell .kandura-permissions-page .sticky-controls > .d-flex > .position-relative {
+        width: 100%;
+        min-width: 0 !important;
+    }
+
+    body.kandura-admin-shell .kandura-permissions-page .permission-footer {
+        padding: 10px !important;
+    }
+
+    body.kandura-admin-shell .kandura-permissions-page .permission-footer .btn {
+        flex: 1 1 auto;
+        padding-inline: 12px !important;
+        white-space: normal;
+    }
+}
