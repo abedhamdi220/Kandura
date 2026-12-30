@@ -1,10 +1,10 @@
 <?php
 
-use Illuminate\\Database\\Eloquent\\Model;
-use Illuminate\\Http\\UploadedFile;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Support\\Facades\\Log;
-use Illuminate\\Support\\Facades\\Storage;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 
 if (! function_exists('resolve_media_disk')) {
     function resolve_media_disk(?string $disk = null): string
