@@ -9,7 +9,7 @@
 @endsection
 
 @section('content')
-<div class="container-xxl layout-spacing layout-top-spacing">
+<div class="container-xxl layout-spacing layout-top-spacing ka-admin-permissions">
 
 
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
