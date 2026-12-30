@@ -3786,3 +3786,22 @@ body.dark.kandura-admin-shell #sidebar ul.menu-categories li.menu ul.submenu > l
         transform: none;
     }
 }
+
+
+/* Phase 28 — restore touch scrolling inside the navigation panel. */
+body.kandura-admin-shell .sidebar-wrapper {
+    touch-action: pan-y;
+    user-select: auto;
+    -webkit-user-drag: none;
+}
+
+body.kandura-admin-shell #sidebar .theme-brand,
+body.kandura-admin-shell #sidebar .sidebar-toggle {
+    user-select: none;
+}
+
+body.kandura-admin-shell #sidebar ul.menu-categories {
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+}
