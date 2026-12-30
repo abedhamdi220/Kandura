@@ -2,7 +2,7 @@
 
 > **Kandura** is a custom apparel platform that brings together a Laravel operations portal, a versioned customer API, and a React customer experience. It supports the lifecycle of a garment design from customer profile and design management through order handling, invoicing, payments, wallet activity, notifications, and administration.
 
-The repository contains the current release represented by the `Kandura-16` line of development. The backend is built with Laravel 11 and PHP 8.2+, while the customer application is maintained as a separate React workspace in [`frontend/`](./frontend).
+The repository tracks the current application release on `main`. The backend is built with Laravel 12 and PHP 8.2+, while the customer application is maintained as a separate React workspace in [`frontend/`](./frontend).
 
 ## Product capabilities
 
@@ -23,7 +23,7 @@ Kandura separates the customer-facing application from the Laravel application w
 flowchart LR
     C[Customer] --> R[React customer app]
     A[Administrator] --> W[Laravel operations portal]
-    R -->|HTTPS /api/v1| L[Laravel 11 application]
+    R -->|HTTPS /api/v1| L[Laravel 12 application]
     W --> L
     L --> D[(MySQL)]
     L --> S[Object storage / S3]
@@ -172,13 +172,13 @@ The public authentication surface begins at `/api/v1/auth`. Customer operations 
 
 Kandura handles customer data, payments-adjacent workflows, and administrative capabilities. In production, set `APP_ENV=production` and `APP_DEBUG=false`, enforce HTTPS, restrict database and storage access, run queues under a supervised process manager, and configure webhooks with vendor-provided signature verification. Treat signed invoice links as sensitive URLs and avoid logging tokens, payment data, or secrets.
 
-For a production database whose storefront lookup endpoints return empty city, size, or design-option lists, seed only the required reference data after confirming the current records:
+For a production database whose storefront lookup endpoints return empty city, size, or design-option lists, take a database backup, confirm the current records, then seed only the required reference data:
 
 ```bash
-php artisan db:seed --class=Database\\Seeders\\StorefrontMasterDataSeeder
+php artisan db:seed --class='Database\Seeders\StorefrontMasterDataSeeder' --force
 ```
 
-This dedicated seeder is safe to run repeatedly and does not create demo users or reset existing data. Do not run `migrate:fresh` or the full `DatabaseSeeder` against production as a shortcut; the full seeder also creates role/permission and user records.
+This dedicated seeder is safe to run repeatedly and does not create demo users or reset existing data. Do not run `migrate:fresh` or the full `DatabaseSeeder` against production as a shortcut: it invokes `UserSeeder`, which can create demo admin/customer accounts with the hard-coded shared password `12345678`, in addition to role and permission records.
 
 Report a potential vulnerability privately to the repository maintainer. Do not disclose it in a public issue before a fix and coordinated disclosure plan exist.
 
@@ -213,8 +213,8 @@ client on rollback so existing customer tokens are not invalidated.
 
 ## References
 
-[1] [Laravel 11 documentation](https://laravel.com/docs/11.x)
-[2] [Laravel Passport documentation](https://laravel.com/docs/11.x/passport)
+[1] [Laravel 12 documentation](https://laravel.com/docs/12.x)
+[2] [Laravel Passport documentation](https://laravel.com/docs/12.x/passport)
 [3] [React documentation](https://react.dev/)
 [4] [Firebase Cloud Messaging documentation](https://firebase.google.com/docs/cloud-messaging)
 [5] [Stripe API documentation](https://docs.stripe.com/api)
