@@ -2299,7 +2299,9 @@ body.kandura-admin-shell .kandura-design-option-form .switch.form-switch-custom 
     align-items: center;
     gap: 12px;
     min-height: 44px;
-    padding: 4px 0;
+    margin: 0;
+    padding: 4px 0 !important;
+    direction: inherit;
 }
 
 body.kandura-admin-shell .kandura-design-option-form .switch.form-switch-custom .switch-input {
