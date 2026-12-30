@@ -159,7 +159,7 @@ export default defineConfig({
                 'resources/scss/dark/assets/apps/todolist.scss',
 
                 // --- Authentication
-                'resources/scss/dark/assets/authentication/auth-boxed.scss',
+                
                 
 
 
