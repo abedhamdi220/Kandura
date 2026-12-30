@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Services;
+namespace App\\Services;
 
-use App\Models\Customer;
-use App\Models\Design;
-use Illuminate\Support\Facades\DB;
+use App\\Models\\Customer;
+use App\\Models\\Design;
+use Illuminate\\Support\\Facades\\DB;
 
 class DesignService
 {
@@ -139,7 +139,10 @@ class DesignService
 
     public function deleteDesign(Design $design)
     {
-        delete_media($design);
-        $design->delete();
+        return DB::transaction(function () use ($design) {
+            delete_media($design);
+
+            return $design->delete();
+        });
     }
 }
