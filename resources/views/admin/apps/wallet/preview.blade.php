@@ -37,7 +37,7 @@
                                                     <p class="inv-created-date mt-sm-5 mt-3">
                                                         <span class="inv-title">{{ __('menu.current_balance') }} : </span>
                                                         <span class="inv-date ka-wallet-balance-value">
-                                                            {{ number_format($wallet->balance, 2) }} {{ __('menu.AED') }}
+                                                            {{ number_format($wallet->balance, 2) }} {{ __('menu.currency_code') }}
                                                         </span>
                                                     </p>
                                                 </div>
@@ -84,9 +84,9 @@
                                                             <td class="text-end">
 
                                                                 @if($isCredit)
-                                                                    <span class="text-success">+ {{ number_format($transaction->amount, 2) }} {{ __('menu.AED') }}</span>
+                                                                    <span class="text-success">+ {{ number_format($transaction->amount, 2) }} {{ __('menu.currency_code') }}</span>
                                                                 @else
-                                                                    <span class="text-danger">- {{ number_format($transaction->amount, 2) }} {{ __('menu.AED') }}</span>
+                                                                    <span class="text-danger">- {{ number_format($transaction->amount, 2) }} {{ __('menu.currency_code') }}</span>
                                                                 @endif
                                                             </td>
                                                         </tr>

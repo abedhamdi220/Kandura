@@ -96,7 +96,10 @@ class WalletController extends Controller
             );
             WalletTransactionProcessed::dispatch($customer, $request->amount, WalletTransactionType::DEPOSIT->value);
 
-            return redirect()->route('admin.wallet.index')->with('success', 'Successfully deposited amount: $' . $request->amount);
+            return redirect()->route('admin.wallet.index')->with('success', __('menu.wallet_deposit_success', [
+                'amount' => number_format((float) $request->amount, 2),
+                'currency' => __('menu.currency_code'),
+            ]));
         } catch (\Exception $e) {
             Log::error("Wallet Deposit Error: " . $e->getMessage());
             return redirect()->back()->with('error', "Failed to deposit: " . $e->getMessage());
@@ -118,7 +121,10 @@ class WalletController extends Controller
             );
             WalletTransactionProcessed::dispatch($customer, $request->amount, WalletTransactionType::WITHDRAW->value);
 
-            return redirect()->route('admin.wallet.index')->with('success', 'Successfully withdrawn amount: $' . $request->amount);
+            return redirect()->route('admin.wallet.index')->with('success', __('menu.wallet_withdraw_success', [
+                'amount' => number_format((float) $request->amount, 2),
+                'currency' => __('menu.currency_code'),
+            ]));
         } catch (\Exception $e) {
             return redirect()->back()->with('error', $e->getMessage());
         }

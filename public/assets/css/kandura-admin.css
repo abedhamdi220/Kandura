@@ -2854,3 +2854,18 @@ body.kandura-admin-shell .kandura-admin-wallet-preview .ka-wallet-reference-desc
     line-height: 1.5;
     overflow-wrap: anywhere;
 }
+
+
+/* Phase 24 — keep wallet action form currency and balance presentation consistent. */
+body.kandura-admin-shell .kandura-admin-wallet-action-form .ka-wallet-currency-label {
+    min-width: 58px;
+    justify-content: center;
+    font-size: .78rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+body.kandura-admin-shell .kandura-admin-wallet-action-form .ka-wallet-balance-amount {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
