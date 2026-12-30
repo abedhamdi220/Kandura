@@ -11,7 +11,7 @@ use Tests\\TestCase;
 
 class MediaStorageDiskTest extends TestCase
 {
-    use RefreshDatabase;
+    use DatabaseMigrations;
 
     public function test_new_media_uses_the_configured_media_disk_and_records_its_size(): void
     {
