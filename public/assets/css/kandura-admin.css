@@ -4890,3 +4890,271 @@ body.dark.kandura-admin-shell .ka-design-details-page .review-summary-card h2 {
     }
 }
 
+/* Phase 19 — Wallet deposit/withdraw: focused financial action forms. */
+body.kandura-admin-shell .ka-wallet-action-form .doc-container {
+    width: 100%;
+    max-width: 1180px;
+    margin-inline: auto;
+}
+
+body.kandura-admin-shell .ka-wallet-action-form .invoice-content,
+body.kandura-admin-shell .ka-wallet-action-form .invoice-actions {
+    overflow: hidden;
+    border: 1px solid var(--ka-border);
+    border-radius: 22px;
+    background: var(--ka-paper);
+    box-shadow: var(--ka-shadow);
+}
+
+body.kandura-admin-shell .ka-wallet-action-form .invoice-detail-body {
+    padding: clamp(20px, 3vw, 32px) !important;
+}
+
+body.kandura-admin-shell .ka-wallet-action-form .invoice-detail-title {
+    padding-bottom: 17px;
+    border-bottom: 1px solid var(--ka-border);
+}
+
+body.kandura-admin-shell .ka-wallet-action-form .invoice-detail-title h4 {
+    margin: 0;
+    font-family: 'Playfair Display', 'Tajawal', serif;
+    font-size: 23px;
+    font-weight: 700;
+}
+
+body.kandura-admin-shell .ka-wallet-action-form .customer-card,
+body.kandura-admin-shell .ka-wallet-action-form .withdraw-card {
+    padding: 16px;
+    border: 1px solid rgba(212, 175, 55, .23);
+    border-radius: 16px;
+    background: rgba(245, 240, 232, .46);
+}
+
+body.kandura-admin-shell .ka-wallet-action-form .customer-card .avatar,
+body.kandura-admin-shell .ka-wallet-action-form .withdraw-card .avatar {
+    width: 54px;
+    height: 54px;
+    flex: 0 0 54px;
+}
+
+body.kandura-admin-shell .ka-wallet-action-form .customer-card .avatar img,
+body.kandura-admin-shell .ka-wallet-action-form .withdraw-card .avatar img {
+    width: 100%;
+    height: 100%;
+    border: 2px solid rgba(212, 175, 55, .28) !important;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+body.kandura-admin-shell .ka-wallet-action-form .customer-card h5,
+body.kandura-admin-shell .ka-wallet-action-form .withdraw-card h5 {
+    margin-bottom: 4px;
+    color: var(--ka-espresso);
+    font-size: 14px;
+}
+
+body.kandura-admin-shell .ka-wallet-action-form .customer-card p,
+body.kandura-admin-shell .ka-wallet-action-form .withdraw-card p {
+    color: var(--ka-muted);
+    font-size: 11px;
+}
+
+body.kandura-admin-shell .ka-wallet-action-form .invoice-detail-header {
+    padding-top: 8px;
+}
+
+body.kandura-admin-shell .ka-wallet-action-form .form-label {
+    margin-bottom: 8px;
+    color: var(--ka-espresso);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+body.kandura-admin-shell .ka-wallet-action-form .form-control {
+    min-height: 46px;
+    padding: 10px 14px;
+    border: 1px solid rgba(42, 26, 23, .14);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--ka-ink);
+    font-size: 13px;
+    box-shadow: none;
+}
+
+body.kandura-admin-shell .ka-wallet-action-form .form-control:focus {
+    border-color: var(--ka-gold-muted);
+    background: #fff;
+    color: var(--ka-ink);
+    box-shadow: var(--ka-focus);
+}
+
+body.kandura-admin-shell .ka-wallet-action-form .input-group {
+    flex-wrap: nowrap;
+}
+
+body.kandura-admin-shell .ka-wallet-action-form .input-group-text {
+    min-width: 46px;
+    justify-content: center;
+    border-radius: 12px 0 0 12px;
+    background: var(--ka-espresso) !important;
+    color: #fff;
+    font-weight: 800;
+}
+
+body.kandura-admin-shell .ka-wallet-action-form .input-group .form-control {
+    border-radius: 0 12px 12px 0;
+    font-variant-numeric: tabular-nums;
+}
+
+body.kandura-admin-shell .ka-wallet-action-form .invoice-actions {
+    position: sticky;
+    top: 100px;
+    padding: 20px;
+}
+
+body.kandura-admin-shell .ka-wallet-action-form .invoice-action-currency {
+    padding: 18px 14px !important;
+    border: 1px solid var(--ka-border);
+    border-radius: 16px !important;
+    background: rgba(245, 240, 232, .55) !important;
+    box-shadow: none !important;
+}
+
+body.kandura-admin-shell .ka-wallet-action-form .invoice-action-currency .form-label {
+    display: block;
+    margin-bottom: 9px;
+    color: var(--ka-muted) !important;
+    font-size: 10px;
+    letter-spacing: .06em;
+}
+
+body.kandura-admin-shell .ka-wallet-action-form .invoice-action-currency .h3 {
+    color: var(--ka-espresso) !important;
+    font-family: 'Playfair Display', 'Tajawal', serif;
+    font-size: 27px;
+    font-variant-numeric: tabular-nums;
+}
+
+body.kandura-admin-shell .ka-wallet-action-form .invoice-actions-btn .btn-send {
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 0;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    box-shadow: 0 8px 18px rgba(42, 26, 23, .10) !important;
+}
+
+body.kandura-admin-shell .ka-wallet-action-form .invoice-actions-btn .btn-send.btn-success {
+    background: var(--ka-espresso);
+    color: #fff;
+}
+
+body.kandura-admin-shell .ka-wallet-action-form .invoice-actions-btn .btn-send.btn-success:hover {
+    background: var(--ka-espresso-soft);
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+body.kandura-admin-shell .ka-wallet-action-form .invoice-actions-btn .btn-send.btn-danger {
+    background: #96594f;
+    color: #fff;
+}
+
+body.kandura-admin-shell .ka-wallet-action-form .invoice-actions-btn .btn-send.btn-danger:hover {
+    background: #82483f;
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+body.kandura-admin-shell .ka-wallet-action-form .invoice-actions-btn .btn-outline-secondary {
+    min-height: 42px;
+    border: 1px solid var(--ka-border);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ka-muted);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+body.kandura-admin-shell .ka-wallet-action-form .invoice-actions-btn .btn-outline-secondary:hover {
+    border-color: var(--ka-espresso);
+    background: var(--ka-espresso);
+    color: #fff;
+}
+
+body.kandura-admin-shell .ka-wallet-action-form .alert-danger {
+    border: 1px solid rgba(150, 89, 79, .22);
+    border-radius: 14px;
+    background: #f8ece9;
+    color: #82483f;
+}
+
+body.dark.kandura-admin-shell .ka-wallet-action-form .invoice-content,
+body.dark.kandura-admin-shell .ka-wallet-action-form .invoice-actions {
+    border-color: rgba(255, 255, 255, .09);
+    background: #251b17;
+    box-shadow: 0 14px 38px rgba(0, 0, 0, .18);
+}
+
+body.dark.kandura-admin-shell .ka-wallet-action-form .invoice-detail-title {
+    border-bottom-color: rgba(255, 255, 255, .08);
+}
+
+body.dark.kandura-admin-shell .ka-wallet-action-form .customer-card,
+body.dark.kandura-admin-shell .ka-wallet-action-form .withdraw-card {
+    border-color: rgba(212, 175, 55, .15);
+    background: rgba(255, 255, 255, .035);
+}
+
+body.dark.kandura-admin-shell .ka-wallet-action-form .customer-card h5,
+body.dark.kandura-admin-shell .ka-wallet-action-form .withdraw-card h5,
+body.dark.kandura-admin-shell .ka-wallet-action-form .form-label {
+    color: #f1e7da;
+}
+
+body.dark.kandura-admin-shell .ka-wallet-action-form .form-control {
+    border-color: rgba(255, 255, 255, .13);
+    background: #1d1512;
+    color: #f1e7da;
+}
+
+body.dark.kandura-admin-shell .ka-wallet-action-form .invoice-action-currency {
+    border-color: rgba(255, 255, 255, .09);
+    background: rgba(255, 255, 255, .035) !important;
+}
+
+body.dark.kandura-admin-shell .ka-wallet-action-form .invoice-action-currency .h3 {
+    color: #f1e7da !important;
+}
+
+body.dark.kandura-admin-shell .ka-wallet-action-form .invoice-actions-btn .btn-outline-secondary {
+    border-color: rgba(255, 255, 255, .14);
+    color: #d7c7b5;
+}
+
+body.dark.kandura-admin-shell .ka-wallet-action-form .alert-danger {
+    border-color: rgba(150, 89, 79, .35);
+    background: rgba(150, 89, 79, .14);
+    color: #efc6bd;
+}
+
+@media (max-width: 1199px) {
+    body.kandura-admin-shell .ka-wallet-action-form .invoice-actions {
+        position: static;
+    }
+}
+
+@media (max-width: 767px) {
+    body.kandura-admin-shell .ka-wallet-action-form .invoice-detail-body {
+        padding: 16px !important;
+    }
+
+    body.kandura-admin-shell .ka-wallet-action-form .invoice-actions {
+        padding: 16px;
+    }
+}
+
