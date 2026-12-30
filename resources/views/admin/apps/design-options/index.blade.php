@@ -74,9 +74,9 @@
 
                     {{-- Image Handling --}}
                     @if($option->media)
-                        <img src="{{ $option->image_url }}" class="card-img-top" alt="{{ $option->name }}">
+                        <img src="{{ $option->image_url }}" class="card-img-top" alt="{{ $option->name }}" onerror="this.onerror=null; this.src='{{ asset('assets/kandura-mark.svg') }}'">
                     @else
-                        <img src="{{ asset('assets/img/no-image.png') }}" class="card-img-top" alt="no-img">
+                        <img src="{{ asset('assets/kandura-mark.svg') }}" class="card-img-top" alt="Image unavailable">
                     @endif
 
                     <div class="card-footer">

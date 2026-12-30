@@ -87,8 +87,8 @@ export default defineConfig({
                 'resources/scss/light/assets/apps/todolist.scss',
 
                 // --- Authentication
-                'resources/scss/light/assets/authentication/auth-boxed.scss',
-                'resources/scss/light/assets/authentication/auth-cover.scss',
+                
+                
 
 
                 // --- Componenets
@@ -159,8 +159,8 @@ export default defineConfig({
                 'resources/scss/dark/assets/apps/todolist.scss',
 
                 // --- Authentication
-                'resources/scss/dark/assets/authentication/auth-boxed.scss',
-                'resources/scss/dark/assets/authentication/auth-cover.scss',
+                
+                
 
 
                 // --- Componenets
@@ -235,9 +235,9 @@ export default defineConfig({
                 'resources/js/apps/todoList.js',
 
                 // Auth
-                'resources/js/authentication/auth-cover.js',
-                'resources/js/authentication/form-2.js',
-                'resources/js/authentication/2-Step-Verification.js',
+                
+                
+                
 
                 // Components
                 'resources/js/components/notification/custom-snackbar.js',
