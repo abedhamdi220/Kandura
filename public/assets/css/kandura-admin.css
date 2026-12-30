@@ -5158,3 +5158,354 @@ body.dark.kandura-admin-shell .ka-wallet-action-form .alert-danger {
     }
 }
 
+/* Phase 20 — Financial previews: wallet history and customer invoice presentation. */
+body.kandura-admin-shell .ka-wallet-preview-page .invoice-container,
+body.kandura-admin-shell .ka-invoice-preview-page .invoice-container {
+    overflow: hidden;
+    border: 1px solid var(--ka-border);
+    border-radius: 22px;
+    background: var(--ka-paper);
+    box-shadow: var(--ka-shadow);
+}
+
+body.kandura-admin-shell .ka-wallet-preview-page .invoice-inbox,
+body.kandura-admin-shell .ka-invoice-preview-page .invoice-inbox {
+    background: transparent;
+}
+
+body.kandura-admin-shell .ka-wallet-preview-page .content-section,
+body.kandura-admin-shell .ka-invoice-preview-page .content-section {
+    padding: clamp(20px, 3vw, 34px);
+    background: var(--ka-paper);
+    color: var(--ka-ink);
+}
+
+body.kandura-admin-shell .ka-wallet-preview-page .inv--head-section,
+body.kandura-admin-shell .ka-invoice-preview-page .inv--head-section {
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--ka-border);
+}
+
+body.kandura-admin-shell .ka-wallet-preview-page .in-heading,
+body.kandura-admin-shell .ka-invoice-preview-page .in-heading {
+    color: var(--ka-espresso);
+    font-family: 'Playfair Display', 'Tajawal', serif;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+body.kandura-admin-shell .ka-wallet-preview-page .inv-title,
+body.kandura-admin-shell .ka-invoice-preview-page .inv-title {
+    color: var(--ka-muted);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+body.kandura-admin-shell .ka-wallet-preview-page .inv-number,
+body.kandura-admin-shell .ka-invoice-preview-page .inv-number {
+    color: var(--ka-espresso);
+    font-size: 13px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+body.kandura-admin-shell .ka-wallet-preview-page .inv-date,
+body.kandura-admin-shell .ka-invoice-preview-page .inv-date,
+body.kandura-admin-shell .ka-wallet-preview-page .inv-street-addr,
+body.kandura-admin-shell .ka-invoice-preview-page .inv-street-addr,
+body.kandura-admin-shell .ka-wallet-preview-page .inv-email-address,
+body.kandura-admin-shell .ka-invoice-preview-page .inv-email-address {
+    color: var(--ka-muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+body.kandura-admin-shell .ka-wallet-preview-page .inv--product-table-section,
+body.kandura-admin-shell .ka-invoice-preview-page .inv--product-table-section {
+    padding-top: 20px;
+}
+
+body.kandura-admin-shell .ka-wallet-preview-page .inv--product-table-section h5 {
+    padding: 0 0 14px !important;
+    color: var(--ka-espresso);
+    font-family: 'Playfair Display', 'Tajawal', serif;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+body.kandura-admin-shell .ka-wallet-preview-page .table-responsive,
+body.kandura-admin-shell .ka-invoice-preview-page .table-responsive {
+    overflow-x: auto;
+    border: 1px solid var(--ka-border);
+    border-radius: 15px;
+    background: var(--ka-paper);
+}
+
+body.kandura-admin-shell .ka-wallet-preview-page .table,
+body.kandura-admin-shell .ka-invoice-preview-page .table {
+    min-width: 680px;
+    margin: 0;
+    background: transparent;
+}
+
+body.kandura-admin-shell .ka-wallet-preview-page .table thead th,
+body.kandura-admin-shell .ka-invoice-preview-page .table thead th {
+    padding: 14px 15px;
+    border-bottom: 1px solid var(--ka-border);
+    background: var(--ka-ivory);
+    color: #74645a;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .04em;
+    white-space: nowrap;
+}
+
+body.kandura-admin-shell .ka-wallet-preview-page .table tbody td,
+body.kandura-admin-shell .ka-invoice-preview-page .table tbody td {
+    padding: 13px 15px;
+    border-bottom: 1px solid rgba(42, 26, 23, .065);
+    background: transparent;
+    color: var(--ka-ink);
+    vertical-align: middle;
+    font-size: 12px;
+}
+
+body.kandura-admin-shell .ka-wallet-preview-page .table tbody tr:last-child td,
+body.kandura-admin-shell .ka-invoice-preview-page .table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+body.kandura-admin-shell .ka-wallet-preview-page .table tbody tr:hover td,
+body.kandura-admin-shell .ka-invoice-preview-page .table tbody tr:hover td {
+    background: rgba(212, 175, 55, .045);
+}
+
+body.kandura-admin-shell .ka-wallet-preview-page .badge,
+body.kandura-admin-shell .ka-invoice-preview-page .badge {
+    border-radius: 999px;
+    padding: 6px 10px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+body.kandura-admin-shell .ka-wallet-preview-page .text-success {
+    color: #4f7355 !important;
+    font-weight: 700;
+}
+
+body.kandura-admin-shell .ka-wallet-preview-page .text-danger {
+    color: #96594f !important;
+    font-weight: 700;
+}
+
+body.kandura-admin-shell .ka-wallet-preview-page .table tbody td:last-child,
+body.kandura-admin-shell .ka-invoice-preview-page .table tbody td:last-child {
+    font-variant-numeric: tabular-nums;
+}
+
+body.kandura-admin-shell .ka-invoice-preview-page .inv--customer-detail-section {
+    padding: 20px 0;
+    border-bottom: 1px solid var(--ka-border);
+}
+
+body.kandura-admin-shell .ka-invoice-preview-page .inv-to,
+body.kandura-admin-shell .ka-invoice-preview-page .inv-customer-name {
+    color: var(--ka-espresso);
+    font-weight: 700;
+}
+
+body.kandura-admin-shell .ka-invoice-preview-page .inv-customer-name {
+    font-size: 15px;
+}
+
+body.kandura-admin-shell .ka-invoice-preview-page .company-logo {
+    width: 42px;
+    height: 42px;
+    margin-inline-end: 12px;
+    padding: 4px;
+    border: 1px solid var(--ka-border);
+    border-radius: 50%;
+    object-fit: contain;
+}
+
+body.kandura-admin-shell .ka-invoice-preview-page .inv--total-amounts {
+    margin-top: 18px;
+    padding: 18px;
+    border: 1px solid var(--ka-border);
+    border-radius: 16px;
+    background: rgba(245, 240, 232, .5);
+    color: var(--ka-ink);
+}
+
+body.kandura-admin-shell .ka-invoice-preview-page .inv--total-amounts p,
+body.kandura-admin-shell .ka-invoice-preview-page .inv--total-amounts h4 {
+    color: var(--ka-ink);
+    font-variant-numeric: tabular-nums;
+}
+
+body.kandura-admin-shell .ka-invoice-preview-page .grand-total-title h4,
+body.kandura-admin-shell .ka-invoice-preview-page .grand-total-amount h4 {
+    color: var(--ka-espresso) !important;
+    font-family: 'Playfair Display', 'Tajawal', serif;
+    font-weight: 800;
+}
+
+body.kandura-admin-shell .ka-invoice-preview-page .inv--note {
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid var(--ka-border);
+    color: var(--ka-muted);
+    font-size: 12px;
+}
+
+body.kandura-admin-shell .ka-wallet-preview-page .invoice-actions-btn,
+body.kandura-admin-shell .ka-invoice-preview-page .invoice-actions-btn {
+    position: sticky;
+    top: 100px;
+    padding: 12px;
+    border: 1px solid var(--ka-border);
+    border-radius: 18px;
+    background: var(--ka-paper);
+    box-shadow: var(--ka-shadow);
+}
+
+body.kandura-admin-shell .ka-wallet-preview-page .invoice-actions-btn .btn,
+body.kandura-admin-shell .ka-invoice-preview-page .invoice-actions-btn .btn {
+    min-height: 42px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+body.kandura-admin-shell .ka-wallet-preview-page .invoice-actions-btn .btn-secondary,
+body.kandura-admin-shell .ka-invoice-preview-page .invoice-actions-btn .btn-secondary {
+    border-color: var(--ka-espresso);
+    background: var(--ka-espresso);
+    color: #fff;
+}
+
+body.kandura-admin-shell .ka-invoice-preview-page .invoice-actions-btn .btn-success {
+    border-color: #4f7355;
+    background: #4f7355;
+    color: #fff;
+}
+
+body.kandura-admin-shell .ka-invoice-preview-page .invoice-actions-btn .btn-primary {
+    border-color: var(--ka-espresso);
+    background: var(--ka-espresso);
+    color: #fff;
+}
+
+body.dark.kandura-admin-shell .ka-wallet-preview-page .invoice-container,
+body.dark.kandura-admin-shell .ka-invoice-preview-page .invoice-container {
+    border-color: rgba(255, 255, 255, .09);
+    background: #251b17;
+    box-shadow: 0 14px 38px rgba(0, 0, 0, .18);
+}
+
+body.dark.kandura-admin-shell .ka-wallet-preview-page .content-section,
+body.dark.kandura-admin-shell .ka-invoice-preview-page .content-section {
+    background: #251b17;
+    color: #eee4d6;
+}
+
+body.dark.kandura-admin-shell .ka-wallet-preview-page .inv--head-section,
+body.dark.kandura-admin-shell .ka-invoice-preview-page .inv--head-section,
+body.dark.kandura-admin-shell .ka-invoice-preview-page .inv--customer-detail-section,
+body.dark.kandura-admin-shell .ka-invoice-preview-page .inv--note {
+    border-color: rgba(255, 255, 255, .08);
+}
+
+body.dark.kandura-admin-shell .ka-wallet-preview-page .in-heading,
+body.dark.kandura-admin-shell .ka-invoice-preview-page .in-heading,
+body.dark.kandura-admin-shell .ka-wallet-preview-page .inv-number,
+body.dark.kandura-admin-shell .ka-invoice-preview-page .inv-number,
+body.dark.kandura-admin-shell .ka-invoice-preview-page .inv-to,
+body.dark.kandura-admin-shell .ka-invoice-preview-page .inv-customer-name {
+    color: #f1e7da;
+}
+
+body.dark.kandura-admin-shell .ka-wallet-preview-page .table-responsive,
+body.dark.kandura-admin-shell .ka-invoice-preview-page .table-responsive {
+    border-color: rgba(255, 255, 255, .09);
+    background: #251b17;
+}
+
+body.dark.kandura-admin-shell .ka-wallet-preview-page .table thead th,
+body.dark.kandura-admin-shell .ka-invoice-preview-page .table thead th {
+    border-bottom-color: rgba(255, 255, 255, .09);
+    background: #30231e;
+    color: #d1c0ad;
+}
+
+body.dark.kandura-admin-shell .ka-wallet-preview-page .table tbody td,
+body.dark.kandura-admin-shell .ka-invoice-preview-page .table tbody td {
+    border-bottom-color: rgba(255, 255, 255, .07);
+    color: #eee4d6;
+}
+
+body.dark.kandura-admin-shell .ka-invoice-preview-page .inv--total-amounts {
+    border-color: rgba(255, 255, 255, .09);
+    background: #1d1512;
+    color: #eee4d6;
+}
+
+body.dark.kandura-admin-shell .ka-invoice-preview-page .inv--total-amounts p,
+body.dark.kandura-admin-shell .ka-invoice-preview-page .inv--total-amounts h4 {
+    color: #eee4d6;
+}
+
+body.dark.kandura-admin-shell .ka-wallet-preview-page .invoice-actions-btn,
+body.dark.kandura-admin-shell .ka-invoice-preview-page .invoice-actions-btn {
+    border-color: rgba(255, 255, 255, .09);
+    background: #251b17;
+}
+
+@media (max-width: 1199px) {
+    body.kandura-admin-shell .ka-wallet-preview-page .invoice-actions-btn,
+    body.kandura-admin-shell .ka-invoice-preview-page .invoice-actions-btn {
+        position: static;
+        margin-top: 18px;
+    }
+}
+
+@media (max-width: 767px) {
+    body.kandura-admin-shell .ka-wallet-preview-page .content-section,
+    body.kandura-admin-shell .ka-invoice-preview-page .content-section {
+        padding: 16px;
+    }
+
+    body.kandura-admin-shell .ka-invoice-preview-page .inv--total-amounts {
+        padding: 14px;
+    }
+}
+
+@media print {
+    body.kandura-admin-shell .ka-invoice-preview-page .invoice-container {
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: #fff !important;
+        box-shadow: none !important;
+    }
+
+    body.kandura-admin-shell .ka-invoice-preview-page .content-section {
+        padding: 0 !important;
+        background: #fff !important;
+        color: #000 !important;
+    }
+
+    body.kandura-admin-shell .ka-invoice-preview-page .table-responsive {
+        overflow: visible !important;
+        border: 0 !important;
+    }
+
+    body.kandura-admin-shell .ka-invoice-preview-page .table {
+        min-width: 0 !important;
+    }
+
+    body.kandura-admin-shell .ka-invoice-preview-page .inv--total-amounts {
+        background: #f5f0e8 !important;
+        color: #000 !important;
+    }
+}
+
