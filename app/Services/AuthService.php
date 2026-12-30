@@ -30,7 +30,7 @@ class AuthService
             ]);
 
             if (!empty($attrs['profile_image'])) {
-                store_media($profile, $attrs['profile_image'], 'profile-images', 'public');
+                store_media($profile, $attrs['profile_image'], 'profile-images');
             }
               $defaultRole = Role::where('name', 'customer')
                                 ->where('guard_name', 'customer')
