@@ -8,7 +8,7 @@
 @endsection
 
 @section('content')
-<div class="row layout-top-spacing">
+<div class="row layout-top-spacing ka-analytics-page">
 
     {{-- Statistics Widget: Customers --}}
     <div class="col-xl-4 col-lg-12 col-md-12 col-sm-12 col-12 layout-spacing">
