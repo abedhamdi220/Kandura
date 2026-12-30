@@ -7,7 +7,7 @@
 @endsection
 
 @section('content')
-<div class="row invoice layout-top-spacing layout-spacing" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
+<div class="row invoice layout-top-spacing layout-spacing ka-invoice-preview-page" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
     <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
         <div class="doc-container">
             <div class="row">
