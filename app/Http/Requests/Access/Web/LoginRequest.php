@@ -13,9 +13,12 @@ class LoginRequest extends FormRequest
 
     public function rules(): array
     {
+        // Do not query whether an admin email exists before authentication.
+        // Auth::attempt returns the same generic failure for unknown emails
+        // and incorrect passwords.
         return [
-          'email'=> 'required|string|exists:admins,email',
-          'password'=> 'required|string',
+            'email' => ['required', 'string', 'email', 'max:255'],
+            'password' => ['required', 'string'],
         ];
     }
 }
