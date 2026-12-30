@@ -28,7 +28,7 @@ if (! function_exists('remove_media_object')) {
                     'path' => $path,
                 ]);
             }
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             report($exception);
         }
     }
