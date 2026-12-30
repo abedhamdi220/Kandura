@@ -88,7 +88,12 @@
                         <div class="row align-items-center">
                             <div class="col-12 mb-2">
                                 <b class="text-truncate d-block" title="{{ $option->name }}">{{ $option->name }}</b>
-                                <small class="text-muted d-block text-truncate">{{ $option->getTranslation('name', 'en') }}</small>
+                                @php
+                                    $englishOptionName = $option->getTranslation('name', 'en');
+                                @endphp
+                                @if($englishOptionName !== $option->name)
+                                    <small class="text-muted d-block text-truncate">{{ $englishOptionName }}</small>
+                                @endif
                             </div>
 
                             <div class="col-7">
