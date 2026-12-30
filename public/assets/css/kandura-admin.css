@@ -4159,3 +4159,15 @@ body.kandura-admin-shell .ka-admin-page-intro__meta > .btn {
         align-items: flex-start;
     }
 }
+
+
+/* Phase 33 — harmonize informational accents with Kandura's warm gold. */
+body.kandura-admin-shell .text-info,
+body.kandura-admin-shell .text-primary-emphasis {
+    color: var(--ka-gold-muted) !important;
+}
+
+body.dark.kandura-admin-shell .text-info,
+body.dark.kandura-admin-shell .text-primary-emphasis {
+    color: #e4c568 !important;
+}
