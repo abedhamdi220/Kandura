@@ -17,7 +17,7 @@
         @endisset
     </title>
 
-    <link rel="icon" type="image/x-icon" href="{{Vite::asset('resources/images/error.svg')}}" />
+    <link rel="icon" type="image/svg+xml" href="{{ asset('assets/kandura-mark.svg') }}">
 
     @vite(['resources/scss/layouts/horizontal-light-menu/light/loader.scss'])
     @vite(['resources/scss/layouts/horizontal-light-menu/dark/loader.scss'])
