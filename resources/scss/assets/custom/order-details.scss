@@ -67,7 +67,6 @@ body.dark.kandura-admin-shell .info-group-title {
 body.kandura-admin-shell .customer-detail-row {
     display: flex;
     align-items: flex-start;
-    gap: 12px;
     margin-bottom: 14px;
 }
 
@@ -90,7 +89,7 @@ body.kandura-admin-shell .table-modern img {
 
 body.kandura-admin-shell .order-summary-box .text-primary,
 body.kandura-admin-shell .widget-content-area > h5 .text-primary {
-    color: var(--ka-gold-muted) !important;
+    color: #8c6b2f !important;
 }
 
 body.dark.kandura-admin-shell .order-summary-box .text-primary,
