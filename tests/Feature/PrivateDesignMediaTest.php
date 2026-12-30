@@ -116,7 +116,8 @@ class PrivateDesignMediaTest extends TestCase
         $this->assertStringContainsString('no-store', $cacheControl);
         $this->assertStringContainsString('max-age=0', $cacheControl);
         $response->assertHeader('X-Content-Type-Options', 'nosniff');
-        $response->assertContent('private-media-payload');
+        $response->assertStreamed();
+        $response->assertStreamedContent('private-media-payload');
     }
 
     public function test_private_media_rejects_tampered_and_expired_signed_urls(): void
