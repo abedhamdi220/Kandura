@@ -178,7 +178,7 @@ For a production database whose storefront lookup endpoints return empty city, s
 php artisan db:seed --class='Database\Seeders\StorefrontMasterDataSeeder' --force
 ```
 
-This dedicated seeder is safe to run repeatedly and does not create demo users or reset existing data. Do not run `migrate:fresh` or the full `DatabaseSeeder` against production as a shortcut; the full seeder also creates role/permission and user records.
+This dedicated seeder is safe to run repeatedly and does not create demo users or reset existing data. Do not run `migrate:fresh` or the full `DatabaseSeeder` against production as a shortcut: it invokes `UserSeeder`, which can create demo admin/customer accounts with the hard-coded shared password `12345678`, in addition to role and permission records.
 
 Report a potential vulnerability privately to the repository maintainer. Do not disclose it in a public issue before a fix and coordinated disclosure plan exist.
 
