@@ -2670,3 +2670,244 @@ body.dark.kandura-admin-shell .ka-design-options-page .alert-light-warning {
     }
 }
 
+/* Phase 10 — Analytics dashboard: warm surfaces and brand-consistent chart panels. */
+body.kandura-admin-shell .ka-analytics-page > [class*="col-"] {
+    margin-bottom: 22px;
+}
+
+body.kandura-admin-shell .ka-analytics-page .widget {
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid var(--ka-border);
+    border-radius: 22px;
+    background: var(--ka-paper);
+    box-shadow: var(--ka-shadow);
+}
+
+body.kandura-admin-shell .ka-analytics-page .widget-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 20px 22px 12px;
+    border-bottom: 1px solid rgba(42, 26, 23, .055);
+}
+
+body.kandura-admin-shell .ka-analytics-page .widget-heading h5,
+body.kandura-admin-shell .ka-analytics-page .widget-heading h6 {
+    margin: 0;
+    color: var(--ka-espresso);
+    font-family: 'Playfair Display', 'Tajawal', serif;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+body.kandura-admin-shell .ka-analytics-page .widget-content {
+    color: var(--ka-ink);
+}
+
+body.kandura-admin-shell .ka-analytics-page .widget-six .w-chart {
+    padding: 5px 20px 16px;
+}
+
+body.kandura-admin-shell .ka-analytics-page .widget-six .w-chart-section {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid rgba(42, 26, 23, .07);
+}
+
+body.kandura-admin-shell .ka-analytics-page .widget-six .w-chart-section:last-child {
+    border-bottom: 0;
+}
+
+body.kandura-admin-shell .ka-analytics-page .widget-six .w-title {
+    margin: 0 0 5px;
+    color: var(--ka-muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+body.kandura-admin-shell .ka-analytics-page .widget-six .w-stats {
+    margin: 0;
+    color: var(--ka-espresso);
+    font-family: 'Playfair Display', 'Tajawal', serif;
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+body.kandura-admin-shell .ka-analytics-page .widget-six .w-chart-render-one {
+    width: 42%;
+    min-width: 105px;
+}
+
+body.kandura-admin-shell .ka-analytics-page .widget-card-four .widget-content,
+body.kandura-admin-shell .ka-analytics-page .widget-card-five .widget-content {
+    height: 100%;
+    padding: 22px;
+}
+
+body.kandura-admin-shell .ka-analytics-page .widget-card-four .w-header h6,
+body.kandura-admin-shell .ka-analytics-page .widget-card-five .balance-info h6 {
+    color: var(--ka-muted);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+body.kandura-admin-shell .ka-analytics-page .widget-card-four .w-content .value,
+body.kandura-admin-shell .ka-analytics-page .widget-card-five .balance-info p {
+    margin: 10px 0;
+    color: var(--ka-espresso);
+    font-family: 'Playfair Display', 'Tajawal', serif;
+    font-size: clamp(24px, 2.4vw, 34px);
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+body.kandura-admin-shell .ka-analytics-page .widget-card-four .w-content .value span {
+    color: var(--ka-muted);
+    font-family: 'Tajawal', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+body.kandura-admin-shell .ka-analytics-page .widget-card-four .w-progress-stats .progress {
+    height: 8px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--ka-ivory);
+}
+
+body.kandura-admin-shell .ka-analytics-page .widget-card-four .progress-bar {
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--ka-gold-muted), var(--ka-gold));
+}
+
+body.kandura-admin-shell .ka-analytics-page .widget-card-five .account-box {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+body.kandura-admin-shell .ka-analytics-page .widget-card-five .info-box {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+body.kandura-admin-shell .ka-analytics-page .widget-card-five .info-box .icon {
+    width: 54px;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 54px;
+    border: 1px solid rgba(212, 175, 55, .25);
+    border-radius: 16px;
+    background: rgba(212, 175, 55, .10);
+}
+
+body.kandura-admin-shell .ka-analytics-page .widget-card-five .info-box .icon img {
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+}
+
+body.kandura-admin-shell .ka-analytics-page .widget-card-five .card-bottom-section {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 14px;
+    border-top: 1px solid var(--ka-border);
+}
+
+body.kandura-admin-shell .ka-analytics-page .widget-card-five .card-bottom-section a {
+    color: var(--ka-gold-muted);
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+body.kandura-admin-shell .ka-analytics-page .widget-chart-three .widget-content {
+    padding: 12px 18px 18px;
+}
+
+body.kandura-admin-shell .ka-analytics-page #uniqueVisits {
+    min-height: 330px;
+}
+
+body.kandura-admin-shell .ka-analytics-page .widget-activity-five .widget-content {
+    padding: 8px 18px 18px;
+}
+
+body.kandura-admin-shell .ka-analytics-page .widget-activity-five .item-timeline {
+    padding: 13px 0;
+    border-bottom: 1px solid rgba(42, 26, 23, .065);
+}
+
+body.kandura-admin-shell .ka-analytics-page .widget-activity-five .item-timeline:last-child {
+    border-bottom: 0;
+}
+
+body.kandura-admin-shell .ka-analytics-page .widget-activity-five .t-content h5 {
+    color: var(--ka-espresso);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+body.kandura-admin-shell .ka-analytics-page .widget-activity-five .t-content p {
+    margin: 4px 0 0;
+    color: var(--ka-muted);
+    font-size: 11px;
+}
+
+body.dark.kandura-admin-shell .ka-analytics-page .widget {
+    border-color: rgba(255, 255, 255, .09);
+    background: #251b17;
+    box-shadow: 0 14px 38px rgba(0, 0, 0, .18);
+}
+
+body.dark.kandura-admin-shell .ka-analytics-page .widget-heading {
+    border-bottom-color: rgba(255, 255, 255, .07);
+}
+
+body.dark.kandura-admin-shell .ka-analytics-page .widget-heading h5,
+body.dark.kandura-admin-shell .ka-analytics-page .widget-heading h6,
+body.dark.kandura-admin-shell .ka-analytics-page .widget-six .w-stats,
+body.dark.kandura-admin-shell .ka-analytics-page .widget-card-four .w-content .value,
+body.dark.kandura-admin-shell .ka-analytics-page .widget-card-five .balance-info p,
+body.dark.kandura-admin-shell .ka-analytics-page .widget-activity-five .t-content h5 {
+    color: #f1e7da;
+}
+
+body.dark.kandura-admin-shell .ka-analytics-page .widget-six .w-chart-section,
+body.dark.kandura-admin-shell .ka-analytics-page .widget-card-five .card-bottom-section,
+body.dark.kandura-admin-shell .ka-analytics-page .widget-activity-five .item-timeline {
+    border-color: rgba(255, 255, 255, .08);
+}
+
+body.dark.kandura-admin-shell .ka-analytics-page .widget-card-four .w-progress-stats .progress {
+    background: #3a2d26;
+}
+
+@media (max-width: 767px) {
+    body.kandura-admin-shell .ka-analytics-page .widget-card-four .widget-content,
+    body.kandura-admin-shell .ka-analytics-page .widget-card-five .widget-content {
+        padding: 18px;
+    }
+
+    body.kandura-admin-shell .ka-analytics-page .widget-six .w-chart {
+        padding-inline: 16px;
+    }
+
+    body.kandura-admin-shell .ka-analytics-page #uniqueVisits {
+        min-height: 280px;
+    }
+}
+
