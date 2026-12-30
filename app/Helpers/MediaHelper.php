@@ -36,11 +36,10 @@ if (! function_exists('remove_media_object')) {
 
 if (! function_exists('store_media')) {
     /**
-     * Store the object and metadata in one transaction-aware lifecycle.
-     *
-     * Objects are written before their database rows are committed. If the
-     * surrounding transaction rolls back, the registered rollback callback
-     * removes the uploaded object so no orphan is left behind.
+     * Store uploaded objects before writing their metadata. If the caller's
+     * transaction later rolls back, remove the objects through its rollback
+     * callback. Do not start a nested transaction here: Laravel associates
+     * rollback callbacks with the current transaction level.
      */
     function store_media(Model $model, $files, string $folder = 'uploads', ?string $disk = null)
     {
@@ -60,16 +59,21 @@ if (! function_exists('store_media')) {
         }
 
         $disk = resolve_media_disk($disk);
+        $savedMedia = [];
+        $storedObjects = [];
 
-        return DB::transaction(function () use ($model, $uploads, $isMultiple, $folder, $disk) {
-            $savedMedia = [];
-
+        try {
             foreach ($uploads as $file) {
                 $path = $file->store($folder, $disk);
 
                 if (! is_string($path) || $path === '') {
-                    throw new RuntimeException("Unable to store uploaded media on disk [{$disk}].");
+                    throw new \RuntimeException("Unable to store uploaded media on disk [{$disk}].");
                 }
+
+                $storedObjects[] = [
+                    'disk' => $disk,
+                    'path' => $path,
+                ];
 
                 DB::afterRollBack(static function () use ($disk, $path): void {
                     remove_media_object($disk, $path);
@@ -88,9 +92,23 @@ if (! function_exists('store_media')) {
                     'disk' => $disk,
                 ]);
             }
+        } catch (\Throwable $exception) {
+            foreach ($savedMedia as $media) {
+                try {
+                    $media->delete();
+                } catch (\Throwable $cleanupException) {
+                    report($cleanupException);
+                }
+            }
 
-            return $isMultiple ? $savedMedia : $savedMedia[0];
-        });
+            foreach ($storedObjects as $object) {
+                remove_media_object($object['disk'], $object['path']);
+            }
+
+            throw $exception;
+        }
+
+        return $isMultiple ? $savedMedia : $savedMedia[0];
     }
 }
 
@@ -177,18 +195,18 @@ if (! function_exists('update_media')) {
             return null;
         }
 
-        return DB::transaction(function () use ($model, $files, $folder, $disk) {
-            $previousMedia = $model->media()->get();
-            $newMedia = store_media($model, $files, $folder, $disk);
+        // Keep this method in the caller's transaction so new-file rollback
+        // cleanup and old-file after-commit cleanup share the same boundary.
+        $previousMedia = $model->media()->get();
+        $newMedia = store_media($model, $files, $folder, $disk);
 
-            if (! $newMedia) {
-                return null;
-            }
+        if (! $newMedia) {
+            return null;
+        }
 
-            delete_media_records($previousMedia);
-            $model->unsetRelation('media');
+        delete_media_records($previousMedia);
+        $model->unsetRelation('media');
 
-            return $newMedia;
-        });
+        return $newMedia;
     }
 }
