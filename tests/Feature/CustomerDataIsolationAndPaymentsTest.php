@@ -1479,6 +1479,46 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
         return $wallet;
     }
 
+    public function test_invoice_ready_notification_uses_a_signed_customer_download_route(): void
+    {
+        $customer = $this->makeCustomer('invoice-ready-notification-link');
+        $customer->profile()->create([
+            'name' => ['en' => 'Invoice Customer', 'ar' => 'عميل الفاتورة'],
+            'is_active' => true,
+        ]);
+        $order = $this->makeOrder($customer);
+
+        $notification = new \App\Notifications\Customer\InvoiceReadyNotification($order);
+        $databasePayload = $notification->toDatabase($customer);
+        $whatsappPayload = $notification->toWhatsapp($customer);
+        $expectedPath = route('invoice.download.api.public', ['order' => $order->id], false);
+
+        $this->assertSame($expectedPath, parse_url($databasePayload['link'], PHP_URL_PATH));
+        $this->assertSame($expectedPath, parse_url($whatsappPayload['link'], PHP_URL_PATH));
+
+        $pdf = new class {
+            public function download(string $filename)
+            {
+                return response('pdf-content', 200, [
+                    'Content-Type' => 'application/pdf',
+                    'X-Invoice-Filename' => $filename,
+                ]);
+            }
+        };
+
+        $service = \Mockery::mock(InvoiceService::class)->makePartial();
+        $service->shouldReceive('generatePdf')
+            ->once()
+            ->with(\Mockery::on(fn ($candidate) => $candidate->is($order)))
+            ->andReturn($pdf);
+        $this->app->instance(InvoiceService::class, $service);
+
+        // This is a bearer-style signed customer link: no admin/customer login is required.
+        $this->get($databasePayload['link'])
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf');
+    }
+
     private function makeCustomer(string $suffix): Customer
     {
         return Customer::create([
