@@ -243,7 +243,12 @@
     };
     window.mailboxMessages = {
         markedRead: @json(__('menu.notification_marked_read')),
-        allMarkedRead: @json(__('menu.notifications_marked_read'))
+        allMarkedRead: @json(__('menu.notifications_marked_read')),
+        deleteConfirmTitle: @json(__('menu.notification_delete_confirm_title')),
+        deleteConfirmText: @json(__('menu.notification_delete_confirm_text')),
+        deleteConfirmButton: @json(__('menu.notification_delete_confirm_button')),
+        deletedTitle: @json(__('menu.notification_deleted_title')),
+        deletedMessage: @json(__('menu.notification_deleted_message'))
     };
 
 </script>
