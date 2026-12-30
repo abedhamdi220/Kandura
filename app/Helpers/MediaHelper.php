@@ -5,7 +5,6 @@ use Illuminate\\Http\\UploadedFile;
 use Illuminate\\Support\\Facades\\DB;
 use Illuminate\\Support\\Facades\\Log;
 use Illuminate\\Support\\Facades\\Storage;
-use Throwable;
 
 if (! function_exists('resolve_media_disk')) {
     function resolve_media_disk(?string $disk = null): string
@@ -29,7 +28,7 @@ if (! function_exists('remove_media_object')) {
                     'path' => $path,
                 ]);
             }
-        } catch (Throwable $exception) {
+        } catch (\\Throwable $exception) {
             report($exception);
         }
     }
