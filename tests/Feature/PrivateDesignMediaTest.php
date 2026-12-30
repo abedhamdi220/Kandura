@@ -5,8 +5,6 @@ namespace Tests\Feature;
 use App\Http\Resources\MediaResource;
 use App\Models\Customer;
 use App\Models\Design;
-use App\Models\Permission;
-use App\Models\Profile;
 use App\Policies\DesignPolicy;
 use App\Services\DesignService;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
@@ -16,6 +14,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Laravel\Passport\Passport;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
