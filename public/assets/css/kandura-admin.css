@@ -3075,3 +3075,150 @@ body.dark.kandura-admin-shell .kandura-dashboard-sales .widget-two:hover {
         transform: none;
     }
 }
+
+
+/* Phase 26 — fix live QA findings in wallet summary and empty sales charts. */
+body.kandura-admin-shell .kandura-dashboard-analytics .widget-card-five {
+    border: 1px solid var(--ka-border) !important;
+    border-radius: 20px !important;
+    background: var(--ka-paper) !important;
+}
+
+body.kandura-admin-shell .kandura-dashboard-analytics .widget-card-five .info-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+body.kandura-admin-shell .kandura-dashboard-analytics .widget-card-five .info-box .icon {
+    flex: 0 0 76px;
+    width: 76px;
+    min-width: 76px;
+}
+
+body.kandura-admin-shell .kandura-dashboard-analytics .widget-card-five .info-box .icon::before {
+    background: rgba(212, 175, 55, .16);
+}
+
+body.kandura-admin-shell .kandura-dashboard-analytics .widget-card-five .info-box .balance-info {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 100%;
+    text-align: end;
+    overflow-wrap: anywhere;
+}
+
+body.kandura-admin-shell .kandura-dashboard-analytics .widget-card-five .balance-info h6 {
+    margin: 0 0 4px;
+    color: var(--ka-gold-muted) !important;
+    font: 700 clamp(.82rem, 1.15vw, 1rem)/1.45 'Tajawal', sans-serif;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+body.kandura-admin-shell .kandura-dashboard-analytics .widget-card-five .balance-info p {
+    margin: 0;
+    color: var(--ka-espresso) !important;
+    font: 800 clamp(1.2rem, 1.8vw, 1.55rem)/1.25 'Tajawal', sans-serif;
+    font-variant-numeric: tabular-nums;
+}
+
+body.kandura-admin-shell .kandura-dashboard-analytics .widget-card-five .card-bottom-section {
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 54px;
+}
+
+body.kandura-admin-shell .kandura-dashboard-analytics .widget-card-five .card-bottom-section a {
+    color: var(--ka-gold-muted) !important;
+}
+
+body.dark.kandura-admin-shell .kandura-dashboard-analytics .widget-card-five {
+    border-color: rgba(255, 255, 255, .10) !important;
+    background: #251b17 !important;
+}
+
+body.dark.kandura-admin-shell .kandura-dashboard-analytics .widget-card-five .info-box .icon::before {
+    background: rgba(212, 175, 55, .12);
+}
+
+body.dark.kandura-admin-shell .kandura-dashboard-analytics .widget-card-five .balance-info h6 {
+    color: #d9bd78 !important;
+}
+
+body.dark.kandura-admin-shell .kandura-dashboard-analytics .widget-card-five .balance-info p {
+    color: #f1e7da !important;
+}
+
+body.dark.kandura-admin-shell .kandura-dashboard-analytics .widget-card-five .card-bottom-section a {
+    color: #d9bd78 !important;
+}
+
+body.kandura-admin-shell .ka-chart-empty-state {
+    min-height: 350px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 32px 20px;
+    border: 1px dashed rgba(184, 143, 69, .32);
+    border-radius: 16px;
+    background:
+        radial-gradient(circle at 50% 0%, rgba(212, 175, 55, .09), transparent 58%),
+        rgba(245, 240, 232, .38);
+    text-align: center;
+}
+
+body.kandura-admin-shell .ka-chart-empty-state__mark {
+    width: 54px;
+    height: 54px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(212, 175, 55, .34);
+    border-radius: 50%;
+    background: linear-gradient(135deg, #d4af37, #b8941f);
+    color: #fff;
+    font: 700 24px/1 'Playfair Display', Georgia, serif;
+    box-shadow: 0 8px 22px rgba(212, 175, 55, .18);
+}
+
+body.kandura-admin-shell .ka-chart-empty-state p {
+    max-width: 28rem;
+    margin: 0;
+    color: var(--ka-muted);
+    font: 600 .95rem/1.65 'Tajawal', sans-serif;
+}
+
+body.dark.kandura-admin-shell .ka-chart-empty-state {
+    border-color: rgba(212, 175, 55, .22);
+    background:
+        radial-gradient(circle at 50% 0%, rgba(212, 175, 55, .08), transparent 58%),
+        rgba(37, 27, 23, .65);
+}
+
+body.dark.kandura-admin-shell .ka-chart-empty-state p {
+    color: #b9aa9b;
+}
+
+@media (max-width: 767px) {
+    body.kandura-admin-shell .kandura-dashboard-analytics .widget-card-five .info-box {
+        gap: 10px;
+    }
+
+    body.kandura-admin-shell .kandura-dashboard-analytics .widget-card-five .info-box .icon {
+        flex-basis: 66px;
+        width: 66px;
+        min-width: 66px;
+    }
+
+    body.kandura-admin-shell .kandura-dashboard-analytics .widget-card-five .card-bottom-section {
+        margin-top: 42px;
+    }
+
+    body.kandura-admin-shell .ka-chart-empty-state {
+        min-height: 260px;
+    }
+}
