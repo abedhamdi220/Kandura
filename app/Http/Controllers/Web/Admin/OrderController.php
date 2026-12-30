@@ -35,6 +35,8 @@ class OrderController extends Controller
         $order = Order::with([
             'customer.profile.media',
             'customer.addresses',
+            'address.city',
+            'address.country',
             'items.design.media',
             'items.size',
             'items.selectedOptions',
