@@ -53,6 +53,23 @@ class DashboardSalesMetricsTest extends TestCase
         $this->assertSame(100.0, (float) $salesData['totalRevenue']);
     }
 
+    public function test_sales_summary_exposes_tax_shipping_total_without_changing_net_profit_calculation(): void
+    {
+        $customer = Customer::create([
+            'phone' => '09' . substr(hash('sha256', (string) Str::uuid()), 0, 20),
+            'password' => 'test-password',
+        ]);
+
+        $this->makeOrder($customer, OrderStatus::COMPLETED, 135, 20, 15);
+
+        $salesData = app(DashboardService::class)->getSalesData();
+
+        $this->assertSame(20.0, (float) $salesData['totalShipping']);
+        $this->assertSame(15.0, (float) $salesData['totalTax']);
+        $this->assertSame(35.0, (float) $salesData['totalExpenses']);
+        $this->assertSame(100.0, (float) $salesData['netProfit']);
+    }
+
     private function makeDesign(Customer $customer, Size $size, string $name): Design
     {
         return Design::create([
@@ -65,13 +82,13 @@ class DashboardSalesMetricsTest extends TestCase
         ]);
     }
 
-    private function makeOrder(Customer $customer, OrderStatus $status, float $grandTotal): Order
+    private function makeOrder(Customer $customer, OrderStatus $status, float $grandTotal, float $shippingCost = 0, float $tax = 0): Order
     {
         return Order::create([
             'customer_id' => $customer->id,
             'designs_total' => $grandTotal,
-            'shipping_cost' => 0,
-            'tax' => 0,
+            'shipping_cost' => $shippingCost,
+            'tax' => $tax,
             'grand_total' => $grandTotal,
             'payment_method' => PaymentMethod::CASH->value,
             'status' => $status->value,

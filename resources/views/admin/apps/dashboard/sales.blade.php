@@ -59,9 +59,6 @@
             </div>
         </div>
 
-        {{-- Summary Widget, Orders, Top Selling (بقيت كما هي مختصرة لعدم التكرار، الكود الأصلي سليم) --}}
-        {{-- ... باقي محتوى الـ HTML للـ Summary و Orders ... --}}
-        {{-- سأضع ويدجت التلخيص كمثال وبقية الصفحة كما هي --}}
         <div class="col-xl-4 col-lg-6 col-md-6 col-sm-6 col-12 layout-spacing">
              <div class="widget widget-three">
                 <div class="widget-heading">
@@ -86,7 +83,7 @@
                                 </div>
                             </div>
                         </div>
-                        {{-- Net Profit & Expenses (مختصر) --}}
+                        {{-- Net Profit --}}
                          <div class="summary-list">
                             <div class="w-icon">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-tag"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7" y2="7"></line></svg>
@@ -100,6 +97,23 @@
                                     <div class="progress">
                                         <div class="progress-bar bg-gradient-success" role="progressbar" style="width: {{ $totalRevenue > 0 ? ($netProfit / $totalRevenue) * 100 : 0 }}%"></div>
                                     </div>
+                                </div>
+                            </div>
+                        </div>
+                        {{-- Tax and Shipping --}}
+                        <div class="summary-list">
+                            <div class="w-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-truck">
+                                    <path d="M10 17h4V5H2v12h3"></path>
+                                    <path d="M14 9h4l4 4v4h-3"></path>
+                                    <circle cx="7.5" cy="17.5" r="2.5"></circle>
+                                    <circle cx="17.5" cy="17.5" r="2.5"></circle>
+                                </svg>
+                            </div>
+                            <div class="w-summary-details">
+                                <div class="w-summary-info">
+                                    <h6>{{ __('menu.tax_shipping') }}</h6>
+                                    <p class="summary-count">{{ __('menu.AED') }} {{ number_format($totalExpenses, 2) }}</p>
                                 </div>
                             </div>
                         </div>
@@ -170,7 +184,7 @@
             </div>
         </div>
 
-        {{-- Top Selling Table (كما هي في ملفك الأصلي) --}}
+        {{-- Top Selling Designs --}}
          <div class="col-xl-6 col-lg-12 col-md-12 col-sm-12 col-12 layout-spacing">
             <div class="widget widget-table-three">
                 <div class="widget-heading">
