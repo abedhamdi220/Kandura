@@ -1294,3 +1294,111 @@ body.kandura-admin-shell .ka-empty-state-icon {
     height: 40px;
     opacity: .5;
 }
+
+
+/* Design option image preview and disabled form controls. */
+body.kandura-admin-shell .image-preview {
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+    border: 2px solid var(--ka-border);
+    border-radius: 10px;
+    margin-top: 10px;
+}
+
+body.kandura-admin-shell .form-control[readonly],
+body.kandura-admin-shell .form-select:disabled,
+body.kandura-admin-shell .switch-input:disabled {
+    background-color: var(--ka-ivory);
+    cursor: not-allowed;
+    color: var(--ka-muted);
+    opacity: .82;
+}
+
+body.dark.kandura-admin-shell .form-control[readonly],
+body.dark.kandura-admin-shell .form-select:disabled,
+body.dark.kandura-admin-shell .switch-input:disabled {
+    background-color: #1d1512;
+    border-color: rgba(255, 255, 255, .12);
+    color: #c2b5a8;
+}
+
+/* Invoice preview RTL alignment. */
+body.kandura-admin-shell[lang="ar"] .text-sm-end {
+    text-align: left !important;
+}
+
+body.kandura-admin-shell[lang="ar"] .inv--total-amounts .text-sm-end .row div {
+    text-align: right !important;
+}
+
+body.kandura-admin-shell[dir="rtl"] .table th,
+body.kandura-admin-shell[dir="rtl"] .table td {
+    text-align: right;
+}
+
+body.kandura-admin-shell[dir="rtl"] .table th.text-end,
+body.kandura-admin-shell[dir="rtl"] .table td.text-end {
+    text-align: left;
+}
+
+/* Mailbox controls — aligned with the shared admin theme. */
+body.kandura-admin-shell #mailbox-inbox .pagination {
+    justify-content: center;
+    margin-top: 20px;
+}
+
+body.kandura-admin-shell #mailbox-inbox .pagination .page-item.active .page-link {
+    background-color: var(--ka-espresso);
+    border-color: var(--ka-espresso);
+    color: #fff;
+}
+
+body.kandura-admin-shell .mail-content-container {
+    padding: 20px;
+}
+
+body.kandura-admin-shell #btn-compose-mail {
+    width: 100%;
+    margin: 10px 0;
+    border-radius: 8px;
+}
+
+body.kandura-admin-shell #mailbox-inbox .search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding: 10px 15px;
+    background: transparent;
+}
+
+body.kandura-admin-shell #mailbox-inbox .search svg {
+    position: absolute;
+    inset-inline-start: 25px;
+    color: var(--ka-muted);
+    z-index: 1;
+}
+
+body.kandura-admin-shell #mailbox-inbox .search .input-search {
+    padding-inline-start: 45px;
+    border: 1px solid var(--ka-border);
+    border-radius: 8px;
+    background-color: var(--ka-paper);
+    color: var(--ka-ink);
+}
+
+body.dark.kandura-admin-shell #mailbox-inbox .search .input-search {
+    background-color: #1d1512;
+    border-color: rgba(255, 255, 255, .12);
+    color: #f1e7da;
+}
+
+body.kandura-admin-shell #mailbox-inbox .nav-pills .nav-link.active {
+    background-color: var(--ka-ivory);
+    color: var(--ka-espresso);
+}
+
+body.dark.kandura-admin-shell #mailbox-inbox .nav-pills .nav-link.active {
+    background-color: #30221d;
+    color: #f0d58d;
+}
