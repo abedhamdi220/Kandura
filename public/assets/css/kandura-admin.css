@@ -4137,3 +4137,25 @@ body.dark.kandura-admin-shell .nav-tabs .nav-link.active {
     background: rgba(212, 175, 55, .16);
     color: #f4dda0 !important;
 }
+
+
+/* Phase 32 — shared header actions for the remaining admin list pages. */
+body.kandura-admin-shell .ka-admin-page-intro__meta > .btn {
+    margin-top: 8px;
+    min-height: 34px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+    body.kandura-admin-shell .ka-admin-page-intro {
+        align-items: stretch;
+        gap: 14px;
+    }
+
+    body.kandura-admin-shell .ka-admin-page-intro__meta {
+        align-items: flex-start;
+    }
+}
