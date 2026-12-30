@@ -65,7 +65,7 @@
                                              width="60" height="60"
                                              class="rounded shadow-sm"
                                              style="object-fit: cover;"
-                                             onerror="this.src='{{ asset('assets/kandura-mark.svg') }}'">
+                                             onerror="this.onerror=null; this.src='{{ asset('assets/kandura-mark.svg') }}'">
                                     </div>
                                     <div class="flex-grow-1 ms-3">
                                         <h6 class="mb-1 fw-bold">{{ $item->design->name['ar'] ?? $item->design->name['en'] ?? $item->design->name }}</h6>
