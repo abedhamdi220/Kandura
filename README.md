@@ -116,7 +116,7 @@ The checked-in [`.env.example`](./.env.example) contains safe Laravel defaults. 
 | Database | `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | MySQL connectivity. |
 | Sessions, cache, queues | `SESSION_DRIVER`, `CACHE_STORE`, `QUEUE_CONNECTION`, `REDIS_*` | Stateful workloads, background jobs, and caching. |
 | Mail | `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | Delivery of application email. |
-| Object storage | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION`, `AWS_BUCKET` | Filesystem/S3-backed media workflows. |
+| Object storage | `MEDIA_DISK`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION`, `AWS_BUCKET`, `AWS_ENDPOINT`, `AWS_URL` | Select the disk used for uploaded customer/store media; use `s3` in production after configuring the S3-compatible bucket. |
 | Firebase | `FIREBASE_CREDENTIALS` or `GOOGLE_APPLICATION_CREDENTIALS`, `FIREBASE_DATABASE_URL` | Firebase integration and FCM credentials. |
 | Messaging | `ULTRAMSG_INSTANCE_ID`, `ULTRAMSG_TOKEN` | UltraMsg service integration. |
 | Passport | `PASSPORT_PRIVATE_KEY`, `PASSPORT_PUBLIC_KEY` | Explicit Passport key configuration when not using the default key files. |
@@ -209,6 +209,7 @@ client on rollback so existing customer tokens are not invalidated.
 | [Architecture guide](./docs/ARCHITECTURE.md) | Components, data boundaries, request flows, and operational design. |
 | [API guide](./docs/API.md) | Endpoint groups, authentication model, and API testing guidance. |
 | [Customer application guide](./frontend/README.md) | React workspace setup, routes, environment variables, and build commands. |
+| [EthioDeploy media storage](./docs/ETHIODEPLOY-MEDIA-STORAGE.md) | Configure persistent S3-compatible media storage and migrate existing uploads safely. |
 
 ## References
 

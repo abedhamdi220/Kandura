@@ -9,7 +9,14 @@ use Illuminate\Support\Facades\Storage;
 
 class Media extends Model
 {
-    protected $fillable = ['file_name', 'file_path', 'mime_type', 'file_type', 'file_size'];
+    protected $fillable = [
+        'file_name',
+        'file_path',
+        'mime_type',
+        'file_type',
+        'file_size',
+        'disk',
+    ];
 
     protected $appends = ['file_url'];
 
@@ -18,10 +25,23 @@ class Media extends Model
         return $this->morphTo();
     }
 
+    /**
+     * Older media rows do not have a disk value and were stored on public.
+     * Keep that fallback stable even after MEDIA_DISK is changed to S3.
+     */
+    public function storageDisk(): string
+    {
+        return is_string($this->disk) && $this->disk !== ''
+            ? $this->disk
+            : 'public';
+    }
+
     protected function fileUrl(): Attribute
     {
         return Attribute::make(
-            get: fn() => $this->file_path ? Storage::url($this->file_path) : null
+            get: fn () => $this->file_path
+                ? Storage::disk($this->storageDisk())->url($this->file_path)
+                : null
         );
     }
 
@@ -30,9 +50,13 @@ class Media extends Model
         if (!$this->file_path) {
             return null;
         }
+
+        $disk = Storage::disk($this->storageDisk());
+
         if ($conversion !== 'thumb') {
-            return $this->file_url;
+            return $disk->url($this->file_path);
         }
+
         $pathInfo = pathinfo($this->file_path);
         $filename = $pathInfo['filename'] ?? null;
         $extension = $pathInfo['extension'] ?? '';
@@ -42,10 +66,13 @@ class Media extends Model
             return $this->file_url;
         }
 
-        $thumbPath = ($dirname !== '.' ? $dirname . '/' : '') . $filename . '_thumb' . ($extension ? '.' . $extension : '');
-        if (Storage::disk('public')->exists($thumbPath)) {
-            return Storage::url($thumbPath);
-        }
-        return $this->file_url;
+        $thumbPath = ($dirname !== '.' ? $dirname . '/' : '')
+            . $filename
+            . '_thumb'
+            . ($extension ? '.' . $extension : '');
+
+        return $disk->exists($thumbPath)
+            ? $disk->url($thumbPath)
+            : $this->file_url;
     }
 }
