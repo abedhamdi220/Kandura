@@ -33,6 +33,7 @@ return [
     'search_placeholder' => 'Search...',
     'search_addresses' => 'Search Addresses...',
     'results' => 'Results:',
+    'results_per_page' => 'Results per page',
     'add_new' => 'Add New',
     'index' => 'Index',
     'preview' => 'Preview',
