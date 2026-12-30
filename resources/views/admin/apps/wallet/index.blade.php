@@ -10,9 +10,17 @@
 
 @section('content')
 <div class="layout-px-spacing">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h4 class="mb-0">{{ __('menu.Customer Wallet') }}</h4>
-    </div>
+<section class="ka-admin-page-intro" aria-labelledby="ka-wallets-title">
+        <div class="ka-admin-page-intro__copy">
+            <span class="ka-admin-page-intro__eyebrow">KANDURA ATELIER <span aria-hidden="true">/</span> ADMIN STUDIO</span>
+            <h1 id="ka-wallets-title">{{ __('menu.Customer Wallet') }}</h1>
+            <p>{{ __('menu.wallets_overview') }}</p>
+        </div>
+        <div class="ka-admin-page-intro__meta">
+            <span class="ka-admin-page-intro__meta-label">{{ app()->getLocale() === 'ar' ? 'التاريخ' : 'Date' }}</span>
+            <time datetime="{{ now()->toDateString() }}">{{ now()->translatedFormat('l، d F Y') }}</time>
+        </div>
+    </section>
 
     <div class="row layout-top-spacing">
         <div class="col-12">
