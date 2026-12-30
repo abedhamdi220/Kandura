@@ -56,6 +56,7 @@ return [
     'search' => 'بحث...',
     'search_placeholder' => 'بحث...',
     'search_addresses' => 'بحث في العناوين...',
+    'search_customers_by_name_or_phone' => 'ابحث باسم العميل أو رقم الهاتف',
     'results' => 'النتائج:',
     'results_per_page' => 'عدد النتائج في الصفحة',
     'index' => 'الفهرس',
