@@ -2,7 +2,7 @@
 
 ## Purpose and scope
 
-This guide describes the architecture present in the `Kandura-16` release. It is intended to help contributors understand system boundaries before changing application behavior, integrations, or deployment configuration. It describes the repository as implemented and does not imply that every third-party integration is configured in every environment.
+This guide describes the current architecture on the repository's `main` branch after the Laravel 12 upgrade. It is intended to help contributors understand system boundaries before changing application behavior, integrations, or deployment configuration. It describes the repository as implemented and does not imply that every third-party integration is configured in every environment.
 
 ## System context
 
@@ -40,7 +40,7 @@ flowchart TB
 | Operations portal | Laravel Blade routes and Vite-built assets | Administrative workflows, reporting, and browser-based operations. |
 | API layer | Laravel routes, controllers, Passport guard, throttling | Stable `/api/v1` contract for customer account and shop workflows. |
 | Domain and authorization | Laravel, Spatie Permission | Application services, authorization checks, roles, and granular permissions. |
-| Persistence and media | MySQL, Laravel filesystem, S3-compatible adapter | Relational application data and media/file storage. |
+| Persistence and media | MySQL, Laravel filesystem, S3-compatible adapter | Relational records are stored in MySQL. New uploads use the independently configured `MEDIA_DISK`, and each media row records its owning disk for URL generation and deletion. Legacy rows with a null disk continue to use `public` until their objects are copied and verified in S3-compatible storage. See the [EthioDeploy media storage guide](./ETHIODEPLOY-MEDIA-STORAGE.md). |
 | Integrations | Stripe, Firebase, UltraMsg, PDF and spreadsheet packages | Payments, notifications, messaging, invoices, and exports. |
 
 ## Application boundaries
@@ -53,9 +53,9 @@ The backend distinguishes administrative browser access from customer API access
 
 ### Customer React application
 
-The React application resides in [`../frontend`](../frontend) and owns client-side navigation and user-session state. Its API client receives the backend URL from `REACT_APP_API_URL`, attaches a bearer token from browser storage, and directs unauthenticated users back to the public experience when a `401` response is received.
+The React application resides in [`../frontend`](../frontend) and owns client-side navigation and user-session state. Its Vite API client reads `VITE_API_URL` (with `VITE_BACKEND_URL` as a legacy fallback), attaches a bearer token from browser storage, and dispatches an unauthorized event when the API responds with `401`.
 
-The customer app currently exposes routes for `/`, `/dashboard`, and `/admin/showcase`. The latter two are protected client routes. Backend authorization remains authoritative: client-side protection is only a user-experience control and must not be treated as a replacement for API middleware.
+The customer app exposes public routes `/` and `/explore`, guest-only routes `/login` and `/register`, and protected customer routes including `/dashboard`, `/dashboard/designs`, `/dashboard/orders`, `/dashboard/wallet`, `/dashboard/profile`, `/dashboard/addresses`, `/dashboard/notifications`, `/builder`, and `/cart`. Backend authorization remains authoritative: client-side protection is only a user-experience control and must not be treated as a replacement for API middleware.
 
 ### Operations portal
 
@@ -115,14 +115,14 @@ Customer endpoints are versioned using the `/api/v1` prefix. Maintain backward c
 | `/api/v1/shop` | Designs, orders, and reviews | Customer guard, API throttle, ownership/action permissions. |
 | `/api/v1/fcm-token` | Device-token lifecycle | Customer guard and notification-device-token permission. |
 
-Detailed endpoints are maintained in the [API guide](./API.md). The request collection under [`../storage/postman`](../storage/postman) is the practical companion for manual request verification.
+Detailed endpoints are maintained in the [API guide](./API.md). The request collection under [`../storage/postman`](../storage/postman) is the practical companion for manual request verification. For object-storage setup and the safe migration of legacy media, follow the [EthioDeploy media storage guide](./ETHIODEPLOY-MEDIA-STORAGE.md).
 
 ## Data and integration boundaries
 
 | Boundary | Data or event | Engineering expectation |
 | --- | --- | --- |
 | MySQL | Customers, administrators, roles, orders, designs, wallet and invoice records | Apply schema changes through migrations and provide safe data migration plans for production. |
-| Object storage | Media and uploaded assets | Store only stable references in the database; scope bucket access to the application. |
+| Media files | Customer avatars, designs, and design-option uploads | Each new `Media` row records its filesystem disk; URL generation, thumbnails, and deletion use that same disk. Storefront media URLs must be readable through a read-only bucket policy or CDN. Keep invoices and other private documents off the public media disk, and migrate existing objects before switching `MEDIA_DISK` to `s3`. See the [media storage rollout guide](./ETHIODEPLOY-MEDIA-STORAGE.md). |
 | Stripe | Payment workflow data | Keep secret keys server-side; validate webhooks with signature verification before mutating order or payment state. |
 | Firebase / FCM | Device tokens and push messages | Protect service credentials, remove stale tokens, and treat push payloads as non-sensitive by default. |
 | Signed invoice download | Time-bound document URL | Do not publish or log signed URLs unnecessarily; preserve existing signing and throttle middleware. |
@@ -157,7 +157,7 @@ For production hardening, Laravel's deployment configuration, Passport token man
 
 ## References
 
-[1] [Laravel deployment documentation](https://laravel.com/docs/11.x/deployment)  
-[2] [Laravel Passport documentation](https://laravel.com/docs/11.x/passport)  
+[1] [Laravel deployment documentation](https://laravel.com/docs/12.x/deployment)  
+[2] [Laravel Passport documentation](https://laravel.com/docs/12.x/passport)  
 [3] [Firebase Admin SDK setup](https://firebase.google.com/docs/admin/setup)  
 [4] [Stripe webhook signature verification](https://docs.stripe.com/webhooks/signature)
