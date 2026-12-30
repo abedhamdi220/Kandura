@@ -28,6 +28,19 @@ if (! function_exists('resolve_media_visibility')) {
     }
 }
 
+if (! function_exists('assert_private_media_disk')) {
+    function assert_private_media_disk(string $disk): void
+    {
+        $diskVisibility = config("filesystems.disks.{$disk}.visibility");
+
+        if ($diskVisibility !== 'private') {
+            throw new \InvalidArgumentException(
+                'Private media must be stored on a disk configured with private visibility.'
+            );
+        }
+    }
+}
+
 if (! function_exists('remove_media_object')) {
     /**
      * Best-effort object cleanup that must not mask a database exception.
@@ -73,6 +86,11 @@ if (! function_exists('store_media')) {
 
         $disk = resolve_media_disk($disk);
         $visibility = resolve_media_visibility($visibility);
+
+        if ($visibility === 'private') {
+            assert_private_media_disk($disk);
+        }
+
         $savedMedia = [];
         $storedObjects = [];
 
