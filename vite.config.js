@@ -160,7 +160,7 @@ export default defineConfig({
 
                 // --- Authentication
                 'resources/scss/dark/assets/authentication/auth-boxed.scss',
-                'resources/scss/dark/assets/authentication/auth-cover.scss',
+                
 
 
                 // --- Componenets
