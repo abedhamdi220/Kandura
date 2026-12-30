@@ -1558,7 +1558,7 @@ body.kandura-admin-shell .filter-bar .search-icon {
     transform: translateY(-50%);
 }
 
-body.kandura-admin-shell .filter-bar .filter-input {
+body.kandura-admin-shell .filter-bar .input-with-icon .filter-input {
     padding-inline-start: 42px;
 }
 
