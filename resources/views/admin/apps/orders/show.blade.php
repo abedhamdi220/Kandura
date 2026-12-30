@@ -6,7 +6,7 @@
 
 @section('content')
 
-<div class="row layout-top-spacing">
+<div class="row layout-top-spacing ka-order-details-page">
 
     <div class="col-12 mb-4 d-print-none">
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
