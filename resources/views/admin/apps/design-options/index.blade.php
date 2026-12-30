@@ -9,7 +9,7 @@
 @endsection
 
 @section('content')
-<div class="layout-px-spacing">
+<div class="layout-px-spacing ka-design-options-page">
     <div class="middle-content container-xxl p-0">
 
         <!-- Header & Create Button -->
