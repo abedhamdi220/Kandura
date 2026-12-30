@@ -2,7 +2,7 @@
 
 > **Kandura** is a custom apparel platform that brings together a Laravel operations portal, a versioned customer API, and a React customer experience. It supports the lifecycle of a garment design from customer profile and design management through order handling, invoicing, payments, wallet activity, notifications, and administration.
 
-The repository contains the current release represented by the `Kandura-16` line of development. The backend is built with Laravel 11 and PHP 8.2+, while the customer application is maintained as a separate React workspace in [`frontend/`](./frontend).
+The repository tracks the current application release on `main`. The backend is built with Laravel 12 and PHP 8.2+, while the customer application is maintained as a separate React workspace in [`frontend/`](./frontend).
 
 ## Product capabilities
 
@@ -23,7 +23,7 @@ Kandura separates the customer-facing application from the Laravel application w
 flowchart LR
     C[Customer] --> R[React customer app]
     A[Administrator] --> W[Laravel operations portal]
-    R -->|HTTPS /api/v1| L[Laravel 11 application]
+    R -->|HTTPS /api/v1| L[Laravel 12 application]
     W --> L
     L --> D[(MySQL)]
     L --> S[Object storage / S3]
@@ -213,7 +213,7 @@ client on rollback so existing customer tokens are not invalidated.
 
 ## References
 
-[1] [Laravel 11 documentation](https://laravel.com/docs/11.x)
+[1] [Laravel 12 documentation](https://laravel.com/docs/12.x)
 [2] [Laravel Passport documentation](https://laravel.com/docs/11.x/passport)
 [3] [React documentation](https://react.dev/)
 [4] [Firebase Cloud Messaging documentation](https://firebase.google.com/docs/cloud-messaging)
