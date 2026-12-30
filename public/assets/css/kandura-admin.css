@@ -4021,3 +4021,119 @@ body.dark.kandura-admin-shell .ka-empty-state--designs {
         gap: 8px;
     }
 }
+
+
+/* Phase 31 — align permission screens and action controls with the Atelier palette. */
+body.kandura-admin-shell .btn-success,
+body.kandura-admin-shell .btn-outline-success {
+    border-color: var(--ka-gold-muted) !important;
+    background: var(--ka-gold) !important;
+    color: var(--ka-espresso) !important;
+}
+
+body.kandura-admin-shell .btn-success:hover,
+body.kandura-admin-shell .btn-success:focus,
+body.kandura-admin-shell .btn-outline-success:hover,
+body.kandura-admin-shell .btn-outline-success:focus {
+    border-color: var(--ka-gold) !important;
+    background: #e4c568 !important;
+    color: var(--ka-espresso) !important;
+}
+
+body.dark.kandura-admin-shell .btn-success,
+body.dark.kandura-admin-shell .btn-outline-success {
+    border-color: #d4af37 !important;
+    background: #d4af37 !important;
+    color: #2a1a17 !important;
+}
+
+body.dark.kandura-admin-shell .btn-success:hover,
+body.dark.kandura-admin-shell .btn-success:focus,
+body.dark.kandura-admin-shell .btn-outline-success:hover,
+body.dark.kandura-admin-shell .btn-outline-success:focus {
+    border-color: #e4c568 !important;
+    background: #e4c568 !important;
+    color: #2a1a17 !important;
+}
+
+body.kandura-admin-shell .kandura-permissions-page > .d-flex:first-child h3.text-success {
+    color: var(--ka-espresso) !important;
+    font-weight: 800;
+}
+
+body.dark.kandura-admin-shell .kandura-permissions-page > .d-flex:first-child h3.text-success {
+    color: #f1e7da !important;
+}
+
+body.kandura-admin-shell .kandura-permissions-page .btn-light-primary {
+    border-color: rgba(212, 175, 55, .28) !important;
+    background: rgba(212, 175, 55, .13) !important;
+    color: var(--ka-espresso) !important;
+}
+
+body.kandura-admin-shell .kandura-permissions-page .btn-light-primary:hover,
+body.kandura-admin-shell .kandura-permissions-page .btn-light-primary:focus {
+    border-color: rgba(212, 175, 55, .48) !important;
+    background: rgba(212, 175, 55, .22) !important;
+    color: var(--ka-espresso) !important;
+}
+
+body.kandura-admin-shell .kandura-permissions-page .sticky-controls .badge.bg-success,
+body.kandura-admin-shell .kandura-permissions-page .sticky-controls .badge.bg-primary {
+    border: 1px solid rgba(212, 175, 55, .32);
+    background: var(--ka-gold) !important;
+    color: var(--ka-espresso) !important;
+}
+
+body.dark.kandura-admin-shell .kandura-permissions-page .sticky-controls .badge.bg-success,
+body.dark.kandura-admin-shell .kandura-permissions-page .sticky-controls .badge.bg-primary {
+    border-color: rgba(212, 175, 55, .4);
+    background: #d4af37 !important;
+    color: #2a1a17 !important;
+}
+
+body.kandura-admin-shell .kandura-permissions-page .card-header .text-success,
+body.kandura-admin-shell .kandura-permissions-page .card-header .text-primary {
+    color: var(--ka-gold-muted) !important;
+}
+
+body.kandura-admin-shell .kandura-permissions-page .card-header h5 {
+    color: var(--ka-espresso);
+}
+
+body.dark.kandura-admin-shell .kandura-permissions-page .card-header h5 {
+    color: #f1e7da;
+}
+
+body.kandura-admin-shell .kandura-permissions-page .permission-footer .btn-primary {
+    border-color: var(--ka-espresso);
+    background: var(--ka-espresso);
+    color: #fff;
+}
+
+body.kandura-admin-shell .kandura-permissions-page .permission-footer .btn-primary:hover,
+body.kandura-admin-shell .kandura-permissions-page .permission-footer .btn-primary:focus {
+    border-color: var(--ka-espresso-soft);
+    background: var(--ka-espresso-soft);
+    color: #fff;
+}
+
+body.dark.kandura-admin-shell .kandura-permissions-page .permission-footer .btn-primary {
+    border-color: #d4af37;
+    background: #d4af37;
+    color: #2a1a17;
+}
+
+body.kandura-admin-shell .kandura-admin-shell .nav-tabs .nav-link.active,
+body.kandura-admin-shell .nav-tabs .nav-link.active {
+    border-color: rgba(212, 175, 55, .24);
+    background: rgba(212, 175, 55, .12);
+    color: var(--ka-espresso) !important;
+    font-weight: 800;
+}
+
+body.dark.kandura-admin-shell .nav-tabs .nav-link.active {
+    border-color: rgba(212, 175, 55, .32);
+    background: rgba(212, 175, 55, .16);
+    color: #f4dda0 !important;
+}
