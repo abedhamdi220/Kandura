@@ -87,7 +87,7 @@ export default defineConfig({
                 'resources/scss/light/assets/apps/todolist.scss',
 
                 // --- Authentication
-                'resources/scss/light/assets/authentication/auth-boxed.scss',
+                
                 
 
 
