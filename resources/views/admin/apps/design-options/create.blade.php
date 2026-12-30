@@ -82,7 +82,7 @@
 
             <div class="row mt-4">
                 <div class="col-sm-12">
-                    <button class="btn btn-success w-100">{{ __('menu.Create Design Option') }}</button>
+                    <button class="btn btn-primary w-100">{{ __('menu.Create Design Option') }}</button>
                 </div>
             </div>
 
