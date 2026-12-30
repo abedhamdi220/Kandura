@@ -1,82 +1,115 @@
-// هذا الملف يحتوي على التنسيقات الخاصة بصفحة تفاصيل الطلب
-// المسار المقترح: resources/scss/assets/custom/order-details.scss
+// Kandura Atelier styling for the admin order detail page.
+// Keep order values, status transitions and print behaviour in the Blade/controller layer.
 
-/* --- تخصيصات الوضع الليلي والنهاري لصفحة الطلب --- */
-
-:root {
-    --order-card-bg: #ffffff;
-    --order-text-main: #3b3f5c;
-    --order-border: #e0e6ed;
-    --order-th-bg: #f8f9fa;
-    --order-summary-bg: #f2f4f8;
+body.kandura-admin-shell {
+    --order-card-bg: var(--ka-paper);
+    --order-text-main: var(--ka-ink);
+    --order-border: var(--ka-border);
+    --order-th-bg: var(--ka-ivory);
+    --order-summary-bg: #f4ede1;
 }
 
-body.dark, body.layout-dark {
-    --order-card-bg: #191e3a;
-    --order-text-main: #bfc9d4;
-    --order-border: #1b2e4b;
-    --order-th-bg: #1b2e4b;
-    --order-summary-bg: #0e1726;
+body.dark.kandura-admin-shell {
+    --order-card-bg: #251b17;
+    --order-text-main: #eee4d6;
+    --order-border: rgba(255, 255, 255, .10);
+    --order-th-bg: #30221d;
+    --order-summary-bg: #1d1512;
 }
 
-.widget-content-area {
+body.kandura-admin-shell .widget-content-area {
     background-color: var(--order-card-bg);
     color: var(--order-text-main);
     border: 1px solid var(--order-border);
 }
 
-.table-modern th {
+body.kandura-admin-shell .table-modern th {
     background-color: var(--order-th-bg);
     color: var(--order-text-main);
     border-color: var(--order-border);
-    font-weight: 600;
+    font-weight: 700;
     text-transform: uppercase;
-    font-size: 0.75rem;
-    letter-spacing: 0.5px;
+    font-size: .75rem;
+    letter-spacing: .04em;
 }
 
-.table-modern td {
+body.kandura-admin-shell .table-modern td {
     border-color: var(--order-border);
     color: var(--order-text-main);
     vertical-align: middle;
 }
 
-.order-summary-box {
+body.kandura-admin-shell .order-summary-box {
     background-color: var(--order-summary-bg);
-    border-radius: 8px;
+    border: 1px solid var(--order-border);
+    border-radius: 16px;
     padding: 20px;
+    color: var(--order-text-main);
 }
 
-.info-group-title {
-    font-size: 0.9rem;
-    font-weight: 700;
-    color: #888ea8;
+body.kandura-admin-shell .order-summary-box .border-bottom {
+    border-color: var(--order-border) !important;
+}
+
+body.kandura-admin-shell .info-group-title {
+    font-size: .9rem;
+    font-weight: 800;
+    color: var(--ka-espresso);
     text-transform: uppercase;
-    margin-bottom: 10px;
-    letter-spacing: 1px;
+    margin-bottom: 14px;
+    letter-spacing: .04em;
 }
 
-.customer-detail-row {
+body.dark.kandura-admin-shell .info-group-title {
+    color: #f1e7da;
+}
+
+body.kandura-admin-shell .customer-detail-row {
     display: flex;
-    align-items: center;
-    margin-bottom: 12px;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 14px;
 }
 
-.form-select, .form-control {
-    background-color: var(--order-card-bg);
-    border-color: var(--order-border);
-    color: var(--order-text-main);
+body.kandura-admin-shell .customer-detail-row:last-child {
+    margin-bottom: 0;
 }
 
-.form-select:focus, .form-control:focus {
-    background-color: var(--order-card-bg);
-    color: var(--order-text-main);
-    border-color: #4361ee;
+body.kandura-admin-shell .customer-detail-row .icon-wrapper {
+    flex: 0 0 30px;
+    color: var(--ka-gold-muted);
 }
 
-/* --- تنسيقات الطباعة (جديد) --- */
+body.dark.kandura-admin-shell .customer-detail-row .icon-wrapper {
+    color: #d9bd78;
+}
+
+body.kandura-admin-shell .table-modern img {
+    border: 1px solid var(--order-border);
+}
+
+body.kandura-admin-shell .order-summary-box .text-primary,
+body.kandura-admin-shell .widget-content-area > h5 .text-primary {
+    color: var(--ka-gold-muted) !important;
+}
+
+body.dark.kandura-admin-shell .order-summary-box .text-primary,
+body.dark.kandura-admin-shell .widget-content-area > h5 .text-primary {
+    color: #e2c16d !important;
+}
+
+@media (max-width: 767px) {
+    body.kandura-admin-shell .order-summary-box {
+        padding: 16px;
+    }
+
+    body.kandura-admin-shell .table-modern {
+        min-width: 620px;
+    }
+}
+
+/* Keep the existing printable invoice experience free of admin chrome. */
 @media print {
-    /* إخفاء العناصر غير المرغوبة */
     .header-container,
     .sidebar-wrapper,
     .footer-wrapper,
@@ -87,7 +120,6 @@ body.dark, body.layout-dark {
         display: none !important;
     }
 
-    /* تنسيق الحاوية الرئيسية */
     .layout-px-spacing,
     .container,
     .container-xxl,
@@ -98,20 +130,24 @@ body.dark, body.layout-dark {
         padding: 0 !important;
     }
 
-    .widget-content-area {
+    body.kandura-admin-shell .widget-content-area {
         border: none !important;
         box-shadow: none !important;
     }
 
-    /* ضمان الألوان */
     body {
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
         background-color: #fff !important;
     }
 
-    .table-modern th {
-        background-color: #f8f9fa !important;
-        color: #000 !important;
+    body.kandura-admin-shell .table-modern th {
+        background-color: #f5f0e8 !important;
+        color: #34231e !important;
+    }
+
+    body.kandura-admin-shell .order-summary-box {
+        background-color: #f4ede1 !important;
+        color: #34231e !important;
     }
 }
