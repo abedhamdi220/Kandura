@@ -9,7 +9,7 @@
 @endsection
 
 @section('content')
-    <div class="row layout-top-spacing">
+    <div class="row layout-top-spacing kandura-dashboard-sales">
         {{-- Revenue Chart Widget (Monthly) --}}
         <div class="col-xl-8 col-lg-12 col-md-12 col-sm-12 col-12 layout-spacing">
             <div class="widget widget-chart-one">
