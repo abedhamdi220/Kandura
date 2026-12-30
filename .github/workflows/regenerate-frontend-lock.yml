@@ -1,0 +1,50 @@
+name: Regenerate frontend lockfile (temporary)
+
+on:
+  push:
+    branches:
+      - ui/admin-signin-react-parity
+
+permissions:
+  contents: write
+
+jobs:
+  regenerate:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v5
+        with:
+          ref: ui/admin-signin-react-parity
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22.24.0
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Regenerate lockfile with consistent npm configuration
+        working-directory: frontend
+        run: |
+          npm config set legacy-peer-deps true --location=project
+          npm install --package-lock-only --ignore-scripts
+          npm ci --ignore-scripts
+          npm test
+          npm run build
+
+      - name: Commit only the lockfile and npm configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add frontend/.npmrc frontend/package-lock.json
+          if git diff --cached --quiet; then
+            echo "The committed frontend lockfile is already synchronized."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff --cached --stat
+          git commit -m "fix(frontend): synchronize npm lockfile"
+          git push origin HEAD:refs/heads/ui/admin-signin-react-parity
