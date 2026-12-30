@@ -60,7 +60,11 @@ class DashboardSalesMetricsTest extends TestCase
             'password' => 'test-password',
         ]);
 
-        $this->makeOrder($customer, OrderStatus::COMPLETED, 135, 20, 15);
+        $order = $this->makeOrder($customer, OrderStatus::COMPLETED, 100, 20, 15);
+
+        // A valid order total is the discounted products amount plus shipping and tax.
+        $this->assertSame(100.0, (float) $order->designs_total);
+        $this->assertSame(135.0, (float) $order->grand_total);
 
         $salesData = app(DashboardService::class)->getSalesData();
 
@@ -82,14 +86,14 @@ class DashboardSalesMetricsTest extends TestCase
         ]);
     }
 
-    private function makeOrder(Customer $customer, OrderStatus $status, float $grandTotal, float $shippingCost = 0, float $tax = 0): Order
+    private function makeOrder(Customer $customer, OrderStatus $status, float $designsTotal, float $shippingCost = 0, float $tax = 0): Order
     {
         return Order::create([
             'customer_id' => $customer->id,
-            'designs_total' => $grandTotal,
+            'designs_total' => $designsTotal,
             'shipping_cost' => $shippingCost,
             'tax' => $tax,
-            'grand_total' => $grandTotal,
+            'grand_total' => round($designsTotal + $shippingCost + $tax, 2),
             'payment_method' => PaymentMethod::CASH->value,
             'status' => $status->value,
         ]);
