@@ -190,7 +190,7 @@ class DesignService
                 && $privateBucket !== $publicBucket;
 
             if (! $isDedicatedPrivateS3Disk) {
-                throw new RuntimeException(
+                throw new \RuntimeException(
                     'Private customer design media requires a dedicated S3 disk with private visibility and a separate bucket.'
                 );
             }
