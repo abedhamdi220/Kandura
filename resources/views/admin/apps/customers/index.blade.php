@@ -25,7 +25,7 @@
                 <form method="GET" id="filterForm" class="mb-3">
                     <div class="filter-bar d-flex flex-wrap gap-2 align-items-center">
                         {{-- Search Input --}}
-                        <div class="filter-item input-with-icon flex-grow-1" style="min-width: 200px;">
+                        <div class="filter-item input-with-icon flex-grow-1 ka-filter-search">
                             <span class="search-icon">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search">
                                     <circle cx="11" cy="11" r="8"></circle>
@@ -36,7 +36,7 @@
                         </div>
 
                          {{-- Role Filter --}}
-                        <div class="filter-item" style="min-width: 150px;">
+                        <div class="filter-item ka-filter-control">
                             <select name="role" class="form-select filter-select">
                                 <option value="">{{ __('menu.All Roles') }}</option>
                                 @foreach($roles as $roleName)
@@ -48,7 +48,7 @@
                         </div>
 
                         {{-- Permission Filter --}}
-                        <div class="filter-item" style="min-width: 150px;">
+                        <div class="filter-item ka-filter-control">
                             <select name="permission" class="form-select filter-select">
                                 <option value="">{{ __('menu.All Permissions') }}</option>
                                 @foreach($permissions as $permName)
@@ -59,7 +59,7 @@
                             </select>
                         </div>
 
-                        <div class="filter-item" style="flex:0 0 100px;">
+                        <div class="filter-item ka-filter-page-size">
                             <select name="perPage" id="perPageSelect" class="form-select filter-select">
                                 @foreach([7, 10, 20, 50, 100] as $n)
                                 <option value="{{ $n }}" {{ (int)request('perPage', 10) === $n ? 'selected' : '' }}>
@@ -69,7 +69,7 @@
                             </select>
                         </div>
 
-                        <div style="display:flex;gap:.5rem;">
+                        <div class="ka-actions-inline">
                             <button class="btn btn-outline-primary filter-btn" type="submit">{{ __('menu.Filter') }}</button>
                             <a href="{{ route('admin.customers.index') }}" class="btn btn-outline-secondary filter-btn" title="{{ __('menu.Reset') }}">
                                 {{ __('menu.Reset') }}
@@ -141,7 +141,7 @@
                                             {{ $totalPerms }} {{ __('menu.Total') }}
                                         </span>
                                         @if($directPerms > 0)
-                                        <small class="text-muted" style="font-size: 10px;">
+                                        <small class="text-muted ka-caption-xs">
                                             ({{ $directPerms }} {{ __('menu.Direct') }})
                                         </small>
                                         @endif
