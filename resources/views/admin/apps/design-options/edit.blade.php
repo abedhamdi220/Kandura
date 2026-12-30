@@ -6,22 +6,7 @@
 @vite(['resources/scss/light/assets/apps/ecommerce-create.scss'])
 @vite(['resources/scss/dark/assets/apps/ecommerce-create.scss'])
 
-<style>
-    .image-preview {
-        width: 150px;
-        height: 150px;
-        object-fit: cover;
-        border-radius: 8px;
-        margin-top: 10px;
-        border: 2px solid #e0e6ed;
-    }
-    /* تحسين بصري للحقول المقفولة */
-    .form-control[readonly], .form-select:disabled, .switch-input:disabled {
-        background-color: #f3f4f6 !important;
-        cursor: not-allowed;
-        color: #6b7280;
-    }
-</style>
+
 
 
 @endsection
