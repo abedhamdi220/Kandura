@@ -90,7 +90,7 @@
                             </div>
                             <div class="w-summary-details">
                                 <div class="w-summary-info">
-                                    <h6>{{ __('menu.net_profit') }}</h6>
+                                    <h6>{{ __('menu.net_product_sales') }}</h6>
                                     <p class="summary-count">{{ __('menu.AED') }} {{ number_format($netProfit, 2) }}</p>
                                 </div>
                                 <div class="w-summary-stats">
