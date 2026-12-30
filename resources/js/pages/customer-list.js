@@ -5,8 +5,8 @@
  * يحتوي على المنطق المشترك بين جميع صفحات عرض العملاء والإداريين (AOS, Fade-in, Pagination, SweetAlert).
  *
  * ملاحظات الاعتمادية:
- * - يجب تحميل مكتبة SweetAlert2 ومكتبة AOS (Animation On Scroll) في ملفات Blade قبل استدعاء هذا الملف.
- * - يجب أن تقوم ملفات Blade بتعريف كائن `window.laravelData` لتمرير رسائل الجلسة (Session messages) للتنبيهات.
+ * - يستخدم المكتبات العامة من layouts/app عند توفرها، مع تأكيد حذف احتياطي دون SweetAlert.
+ * - تمرر قوالب Blade رسائل الجلسة والترجمات عبر window.laravelData.
  */
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -31,8 +31,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // 3. إعداد التنبيهات (SweetAlert2)
     // نتحقق من وجود المكتبة قبل البدء
-    if (typeof Swal !== 'undefined') {
-        const Toast = Swal.mixin({
+    if (window.Swal) {
+        const Toast = window.Swal.mixin({
             toast: true,
             position: 'top-end',
             showConfirmButton: false,
@@ -67,26 +67,33 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // 5. منطق تأكيد الحذف المشترك (يستخدم في صفحة admins)
-    if (typeof Swal !== 'undefined') {
-        document.querySelectorAll('.delete-admin, .delete-item').forEach(function(form) {
-            form.addEventListener('submit', function(e) {
+    // 5. Shared delete confirmation for admin/customer lists.
+    const deleteMessages = window.laravelData?.messages || {};
+    document.querySelectorAll('.delete-admin, .delete-item').forEach(function(form) {
+        form.addEventListener('submit', function(e) {
+            if (window.Swal) {
                 e.preventDefault();
-                Swal.fire({
-                    title: '{{ __("Are you sure?") }}', // يجب ترجمة هذه العبارات في ملفات اللغة
-                    text: '{{ __("This action cannot be undone.") }}',
+                window.Swal.fire({
+                    title: deleteMessages.confirmTitle || 'Are you sure?',
+                    text: deleteMessages.confirmText || 'This action cannot be undone.',
                     icon: 'warning',
                     showCancelButton: true,
-                    confirmButtonColor: '#d33',
-                    cancelButtonColor: '#3085d6',
-                    confirmButtonText: '{{ __("Yes, delete it!") }}',
-                    cancelButtonText: '{{ __("Cancel") }}'
+                    confirmButtonColor: '#9f3434',
+                    cancelButtonColor: '#83756c',
+                    confirmButtonText: deleteMessages.confirmButton || 'Yes, delete it!',
+                    cancelButtonText: deleteMessages.cancelButton || 'Cancel'
                 }).then((result) => {
                     if (result.isConfirmed) form.submit();
                 });
-            });
+                return;
+            }
+
+            // Keep delete protection when an extension blocks the SweetAlert CDN.
+            if (!window.confirm(deleteMessages.confirmText || 'Are you sure you want to delete this item?')) {
+                e.preventDefault();
+            }
         });
-    }
+    });
 
     // 6. تهيئة Dropdown Bootstrap (مهم لصفحة الإداريين)
     if (typeof bootstrap !== 'undefined' && bootstrap.Dropdown) {
