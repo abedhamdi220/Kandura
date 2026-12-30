@@ -6,7 +6,7 @@
     @vite(['resources/scss/dark/plugins/table/datatable/dt-global_style.scss'])
     @vite(['resources/scss/light/assets/apps/invoice-list.scss'])
     @vite(['resources/scss/dark/assets/apps/invoice-list.scss'])
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
     @vite(['resources/scss/light/assets/pages/customer-list.scss'])
     @vite(['resources/scss/dark/assets/pages/customer-list.scss'])
 @endsection
@@ -223,12 +223,17 @@
 @section('scripts')
 <script type="module" src="{{ asset('plugins/src/global/vendors.min.js') }}"></script>
 <script type="module" src="{{ asset('plugins/src/table/datatable/datatables.js') }}"></script>
-<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
 <script>
     window.laravelData = {
         success: @json(session('success')),
-        error: @json(session('error'))
+        error: @json(session('error')),
+        messages: {
+            confirmTitle: @json(__('Are you sure?')),
+            confirmText: @json(__('This action cannot be undone.')),
+            confirmButton: @json(__('Yes, delete it!')),
+            cancelButton: @json(__('Cancel'))
+        }
     };
 </script>
 @vite(['resources/js/pages/customer-list.js'])
