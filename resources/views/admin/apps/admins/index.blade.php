@@ -34,12 +34,12 @@
                       <span class="search-icon" aria-hidden="true">
                         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                       </span>
-                      <input type="search" name="q" class="form-control filter-input" value="{{ request('q') }}" placeholder="{{ __('menu.Search') }}">
+                      <input type="search" name="q" class="form-control filter-input" value="{{ request('q') }}" aria-label="{{ __('menu.Search') }}" placeholder="{{ __('menu.Search') }}">
                     </div>
 
                     {{-- Role Filter --}}
                     <div class="filter-item ka-filter-control">
-                        <select name="role" class="form-select filter-select">
+                        <select name="role" class="form-select filter-select" aria-label="{{ __('menu.All Roles') }}">
                             <option value="">{{ __('menu.All Roles') }}</option>
                             @foreach($roles as $roleName)
                                 <option value="{{ $roleName }}" {{ request('role') == $roleName ? 'selected' : '' }}>
@@ -51,7 +51,7 @@
 
                     {{-- Permission Filter --}}
                     <div class="filter-item ka-filter-control">
-                        <select name="permission" class="form-select filter-select">
+                        <select name="permission" class="form-select filter-select" aria-label="{{ __('menu.All Permissions') }}">
                             <option value="">{{ __('menu.All Permissions') }}</option>
                             @foreach($permissions as $permName)
                                 <option value="{{ $permName }}" {{ request('permission') == $permName ? 'selected' : '' }}>
@@ -63,7 +63,7 @@
 
                     {{-- Per Page --}}
                     <div class="filter-item ka-filter-page-size">
-                      <select name="perPage" id="perPageSelect" class="form-select filter-select">
+                      <select name="perPage" id="perPageSelect" class="form-select filter-select" aria-label="{{ __('menu.results') }}">
                         @foreach([7, 20, 50, 100] as $n)
                           <option value="{{ $n }}" {{ (int)request('perPage', 7) === $n ? 'selected' : '' }}>
                             {{ $n }} {{ __('menu.results') }}
@@ -161,7 +161,7 @@
 
                                 <td class="text-center">
                                     <div class="dropdown">
-                                        <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink{{ $admin->id }}" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                        <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink{{ $admin->id }}" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="{{ __('menu.Actions') }}">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
                                         </a>
 
