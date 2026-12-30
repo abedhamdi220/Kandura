@@ -1,8 +1,8 @@
     :root {
             --brand-color: #d4af37;        /* Gold */
-            --primary-dark: #1b2e4b;       /* Dark Navy */
-            --overlay-start: rgba(27, 46, 75, 0.9);
-            --overlay-end: rgba(27, 46, 75, 0.7);
+            --primary-dark: #2a1a17;       /* Dark Navy */
+            --overlay-start: rgba(42, 26, 23, 0.92);
+            --overlay-end: rgba(58, 41, 36, 0.78);
             --font-family: 'Nunito', sans-serif;
         }
 
@@ -175,19 +175,19 @@
   @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap');
 
         :root {
-            --royal-navy: #0f1c2e;       /* كحلي غامق جداً للخلفية */
-            --royal-navy-light: #1b2e4b; /* كحلي أفتح قليلاً للعناصر */
-            --royal-gold: #c5a47e;       /* الذهبي الخاص بكم */
-            --royal-gold-hover: #b08d62;
-            --pure-white: #ffffff;
-            --soft-gray: #f5f7fa;
+            --royal-navy: #2a1a17;       /* كحلي غامق جداً للخلفية */
+            --royal-navy-light: #3a2924; /* كحلي أفتح قليلاً للعناصر */
+            --royal-gold: #d4af37;       /* الذهبي الخاص بكم */
+            --royal-gold-hover: #b88f45;
+            --pure-white: #fdfcfb;
+            --soft-gray: #f5f0e8;
         }
 
         body {
             background-color: var(--royal-navy);
             /* خلفية الصفحة بنقش خفيف جداً لتعطي عمقاً */
             background-image:
-                linear-gradient(135deg, rgba(15, 28, 46, 0.95), rgba(15, 28, 46, 0.85)),
+                linear-gradient(135deg, rgba(42, 26, 23, 0.95), rgba(42, 26, 23, 0.85)),
                 url('{{ asset("assets/img/Gemini_Generated_Image_30jykn30jykn30jy.png") }}'); /* صورة النقش الخلفي */
             background-size: cover;
             background-position: center;
@@ -241,7 +241,7 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: linear-gradient(to bottom, rgba(15, 28, 46, 0.2), rgba(15, 28, 46, 0.6));
+            background: linear-gradient(to bottom, rgba(42, 26, 23, 0.2), rgba(42, 26, 23, 0.6));
             display: flex;
             flex-direction: column;
             justify-content: flex-end;
@@ -341,7 +341,7 @@
             padding: 15px;
             border: none;
             border-radius: 10px;
-            background: linear-gradient(135deg, var(--royal-navy) 0%, #2c3e50 100%);
+            background: linear-gradient(135deg, var(--royal-navy) 0%, #49332a 100%);
             color: white;
             font-weight: 700;
             font-size: 1rem;
@@ -350,7 +350,7 @@
             transition: all 0.3s ease;
             position: relative;
             overflow: hidden;
-            box-shadow: 0 10px 20px rgba(15, 28, 46, 0.15);
+            box-shadow: 0 10px 20px rgba(42, 26, 23, 0.15);
         }
 
         /* لمسة ذهبية عند التحويم */
@@ -368,7 +368,7 @@
 
         .btn-luxury:hover {
             transform: translateY(-2px);
-            box-shadow: 0 15px 30px rgba(15, 28, 46, 0.25);
+            box-shadow: 0 15px 30px rgba(42, 26, 23, 0.25);
         }
 
         .btn-luxury:hover::after {
