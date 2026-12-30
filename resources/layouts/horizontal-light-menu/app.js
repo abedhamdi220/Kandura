@@ -179,6 +179,11 @@ var App = function() {
 
             var togglethemeEl = document.querySelector('.theme-toggle');
             var getBodyEl = document.body;
+            var navbarLogo = document.querySelector('.navbar-logo');
+
+            if (!togglethemeEl) {
+                return;
+            }
 
             togglethemeEl.addEventListener('click', function() {
 
@@ -202,9 +207,9 @@ var App = function() {
                         document.body.classList.remove('dark')
                         let ifStarterKit = document.body.getAttribute('page') === 'starter-pack' ? true : false;
                         if (ifStarterKit) {
-                            document.querySelector('.navbar-logo').setAttribute('src', '../../src/assets/img/logo2.svg')
+                            if (navbarLogo) navbarLogo.setAttribute('src', '../../src/assets/img/logo2.svg')
                         } else {
-                            document.querySelector('.navbar-logo').setAttribute('src', getUpdatedParseObject.settings.layout.logo.lightLogo)
+                            if (navbarLogo) navbarLogo.setAttribute('src', getUpdatedParseObject.settings.layout.logo.lightLogo)
                         }
                     }
 
@@ -227,9 +232,9 @@ var App = function() {
                         let ifStarterKit = document.body.getAttribute('page') === 'starter-pack' ? true : false;
 
                         if (ifStarterKit) {
-                            document.querySelector('.navbar-logo').setAttribute('src', '../../src/assets/img/logo.svg')
+                            if (navbarLogo) navbarLogo.setAttribute('src', '../../src/assets/img/logo.svg')
                         } else {
-                            document.querySelector('.navbar-logo').setAttribute('src', getUpdatedParseObject.settings.layout.logo.darkLogo)
+                            if (navbarLogo) navbarLogo.setAttribute('src', getUpdatedParseObject.settings.layout.logo.darkLogo)
                         }
 
                     }
