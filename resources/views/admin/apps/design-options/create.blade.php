@@ -63,7 +63,7 @@
                         @error('image')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
-                        <img id="preview-img" src="#" alt="Preview" class="image-preview">
+                        <img id="preview-img" src="#" alt="Preview" class="image-preview image-preview--pending">
                     </div>
                 </div>
 
