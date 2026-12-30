@@ -9,7 +9,7 @@
 @endsection
 
 @section('content')
-<div class="container-xxl layout-spacing layout-top-spacing kandura-permissions-page">
+<div class="container-xxl layout-spacing layout-top-spacing kandura-permissions-page kandura-admin-permissions-page">
 
 
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">

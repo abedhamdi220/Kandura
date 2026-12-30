@@ -2703,3 +2703,120 @@ body.dark.kandura-admin-shell .kandura-dashboard-sales .apexcharts-tooltip-title
         margin-bottom: 8px;
     }
 }
+
+/* Phase 16 — finish the admin permissions page brand treatment. */
+body.kandura-admin-shell .kandura-admin-permissions-page > .d-flex:first-child h3.text-primary {
+    color: var(--ka-espresso) !important;
+    font-weight: 800;
+    letter-spacing: -.02em;
+}
+
+body.dark.kandura-admin-shell .kandura-admin-permissions-page > .d-flex:first-child h3.text-primary {
+    color: #f1e7da !important;
+}
+
+body.kandura-admin-shell .kandura-admin-permissions-page > .d-flex:first-child .btn-outline-secondary {
+    border-color: var(--ka-border);
+    color: var(--ka-espresso);
+}
+
+body.kandura-admin-shell .kandura-admin-permissions-page > .d-flex:first-child .btn-outline-secondary:hover,
+body.kandura-admin-shell .kandura-admin-permissions-page > .d-flex:first-child .btn-outline-secondary:focus {
+    border-color: var(--ka-gold-muted);
+    background: var(--ka-ivory);
+    color: var(--ka-espresso);
+}
+
+body.dark.kandura-admin-shell .kandura-admin-permissions-page > .d-flex:first-child .btn-outline-secondary {
+    border-color: rgba(255, 255, 255, .14);
+    color: #f1e7da;
+}
+
+body.dark.kandura-admin-shell .kandura-admin-permissions-page > .d-flex:first-child .btn-outline-secondary:hover,
+body.dark.kandura-admin-shell .kandura-admin-permissions-page > .d-flex:first-child .btn-outline-secondary:focus {
+    border-color: rgba(212, 175, 55, .5);
+    background: #30221d;
+    color: #f1e7da;
+}
+
+body.kandura-admin-shell .kandura-admin-permissions-page .card-header h5 {
+    color: var(--ka-espresso);
+}
+
+body.kandura-admin-shell .kandura-admin-permissions-page .card-header h5 .text-danger {
+    color: var(--ka-gold-muted) !important;
+}
+
+body.dark.kandura-admin-shell .kandura-admin-permissions-page .card-header h5 {
+    color: #f1e7da;
+}
+
+body.kandura-admin-shell .kandura-admin-permissions-page .sticky-controls > .d-flex .badge.bg-primary {
+    border: 1px solid rgba(212, 175, 55, .32);
+    background: var(--ka-espresso) !important;
+    color: #f5f0e8 !important;
+    box-shadow: none !important;
+}
+
+body.kandura-admin-shell .kandura-admin-permissions-page #totalActivePermissions {
+    background: #f5f0e8 !important;
+    color: var(--ka-espresso) !important;
+}
+
+body.dark.kandura-admin-shell .kandura-admin-permissions-page .sticky-controls > .d-flex .badge.bg-primary {
+    border-color: rgba(212, 175, 55, .44);
+    background: #d4af37 !important;
+    color: #2a1a17 !important;
+}
+
+body.dark.kandura-admin-shell .kandura-admin-permissions-page #totalActivePermissions {
+    background: #2a1a17 !important;
+    color: #f1d994 !important;
+}
+
+body.kandura-admin-shell .kandura-admin-permissions-page #btnToggleAllGlobal {
+    border: 1px solid var(--ka-border);
+    background: var(--ka-ivory);
+    color: var(--ka-espresso);
+    font-weight: 700;
+}
+
+body.kandura-admin-shell .kandura-admin-permissions-page #btnToggleAllGlobal:hover,
+body.kandura-admin-shell .kandura-admin-permissions-page #btnToggleAllGlobal:focus {
+    border-color: var(--ka-gold-muted);
+    background: #efe4cf;
+    color: var(--ka-espresso);
+}
+
+body.dark.kandura-admin-shell .kandura-admin-permissions-page #btnToggleAllGlobal {
+    border-color: rgba(212, 175, 55, .36);
+    background: #30221d;
+    color: #f1e7da;
+}
+
+body.kandura-admin-shell .kandura-admin-permissions-page .permission-footer .btn-primary {
+    border-color: var(--ka-espresso);
+    background: var(--ka-espresso);
+    color: #fff;
+    font-weight: 700;
+}
+
+body.kandura-admin-shell .kandura-admin-permissions-page .permission-footer .btn-primary:hover,
+body.kandura-admin-shell .kandura-admin-permissions-page .permission-footer .btn-primary:focus {
+    border-color: var(--ka-espresso-soft);
+    background: var(--ka-espresso-soft);
+    color: #fff;
+}
+
+body.dark.kandura-admin-shell .kandura-admin-permissions-page .permission-footer .btn-primary {
+    border-color: #d4af37;
+    background: #d4af37;
+    color: #2a1a17;
+}
+
+body.dark.kandura-admin-shell .kandura-admin-permissions-page .permission-footer .btn-primary:hover,
+body.dark.kandura-admin-shell .kandura-admin-permissions-page .permission-footer .btn-primary:focus {
+    border-color: #e4c568;
+    background: #e4c568;
+    color: #2a1a17;
+}
