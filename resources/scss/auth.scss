@@ -278,6 +278,10 @@ body.form {
     vertical-align: -3px;
 }
 
+[dir="rtl"] .auth-arrow-icon {
+    transform: rotate(180deg);
+}
+
 .kandura-auth-brand {
     display: flex;
     align-items: center;
