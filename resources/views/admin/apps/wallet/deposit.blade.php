@@ -112,8 +112,11 @@
     document.addEventListener('DOMContentLoaded', function() {
         const form = document.getElementById('depositForm');
         const btn = document.getElementById('submitBtn');
+        if (!form || !btn) return;
+
         const spinner = btn.querySelector('.spinner-border');
         const btnText = btn.querySelector('.btn-text-content');
+        if (!spinner || !btnText) return;
 
         const sessionError = @json(session('error'));
         const validationErrors = @json($errors->all());
@@ -135,8 +138,6 @@
             }
         }
 
-        if (!form || !btn || !spinner || !btnText) return;
-
         form.addEventListener('submit', function(e) {
             // التحقق من صحة النموذج (HTML5 validation)
             if (!form.checkValidity()) {
@@ -155,7 +156,6 @@
 
             // تأثيرات بصرية
             setTimeout(() => {
-                btn.classList.add('disabled');
                 btn.disabled = true;
                 btn.classList.add('disabled');
                 btnText.classList.add('d-none');
