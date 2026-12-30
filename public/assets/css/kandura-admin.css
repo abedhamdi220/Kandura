@@ -1643,3 +1643,170 @@ body.dark.kandura-admin-shell #sidebar ul.menu-categories li.menu ul.submenu > l
     color: #f0d58d !important;
 }
 
+/* Phase 4 — Consistent admin page headings and filter surfaces. */
+body.kandura-admin-shell #content .layout-px-spacing .d-flex.justify-content-between.align-items-center.mb-3 {
+    min-height: 44px;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px !important;
+}
+
+body.kandura-admin-shell #content .layout-px-spacing .d-flex.justify-content-between.align-items-center.mb-3 > h4.mb-0,
+body.kandura-admin-shell .page-title h3,
+body.kandura-admin-shell .page-header h3 {
+    margin: 0;
+    color: var(--ka-espresso);
+    font-family: 'Playfair Display', 'Tajawal', serif;
+    font-size: clamp(22px, 2vw, 28px);
+    font-weight: 700;
+    letter-spacing: -.025em;
+    line-height: 1.25;
+}
+
+body.kandura-admin-shell .page-meta {
+    color: var(--ka-muted);
+    font-size: 12px;
+}
+
+/* All list pages share one quiet filter panel without changing their GET contracts. */
+body.kandura-admin-shell .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px !important;
+    padding: 14px;
+    border: 1px solid var(--ka-border);
+    border-radius: 16px;
+    background: rgba(245, 240, 232, .48);
+}
+
+body.kandura-admin-shell .filter-bar .filter-item {
+    min-width: 150px;
+    flex: 0 1 auto;
+}
+
+body.kandura-admin-shell .filter-bar .ka-filter-search,
+body.kandura-admin-shell .filter-bar .filter-item.input-with-icon {
+    min-width: min(240px, 100%);
+    flex: 1 1 250px;
+}
+
+body.kandura-admin-shell .filter-bar .search-icon {
+    position: absolute;
+    z-index: 1;
+    inset-inline-start: 13px;
+    top: 50%;
+    display: inline-flex;
+    align-items: center;
+    color: var(--ka-muted);
+    pointer-events: none;
+    transform: translateY(-50%);
+}
+
+body.kandura-admin-shell .filter-bar .input-with-icon {
+    position: relative;
+}
+
+body.kandura-admin-shell .filter-bar .input-with-icon .filter-input {
+    padding-inline-start: 40px;
+}
+
+body.kandura-admin-shell .filter-bar .form-control,
+body.kandura-admin-shell .filter-bar .form-select {
+    width: 100%;
+    min-height: 42px;
+    border: 1px solid rgba(42, 26, 23, .14);
+    border-radius: 11px;
+    background-color: var(--ka-paper);
+    color: var(--ka-ink);
+    box-shadow: none;
+}
+
+body.kandura-admin-shell .filter-bar .form-control:focus,
+body.kandura-admin-shell .filter-bar .form-select:focus {
+    border-color: var(--ka-gold-muted);
+    background-color: var(--ka-paper);
+    box-shadow: var(--ka-focus);
+}
+
+body.kandura-admin-shell .filter-bar .filter-btn {
+    min-height: 42px;
+    padding: 9px 17px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+body.kandura-admin-shell .filter-bar .btn-outline-secondary {
+    border-color: rgba(42, 26, 23, .16);
+    background: transparent;
+    color: var(--ka-muted);
+}
+
+body.kandura-admin-shell .filter-bar .btn-outline-secondary:hover {
+    border-color: var(--ka-espresso);
+    background: var(--ka-espresso);
+    color: #fff;
+}
+
+/* Dark-mode page controls remain legible and consistent. */
+body.dark.kandura-admin-shell #content .layout-px-spacing .d-flex.justify-content-between.align-items-center.mb-3 > h4.mb-0,
+body.dark.kandura-admin-shell .page-title h3,
+body.dark.kandura-admin-shell .page-header h3 {
+    color: #f1e7da;
+}
+
+body.dark.kandura-admin-shell .filter-bar {
+    border-color: rgba(255, 255, 255, .09);
+    background: rgba(255, 255, 255, .035);
+}
+
+body.dark.kandura-admin-shell .filter-bar .form-control,
+body.dark.kandura-admin-shell .filter-bar .form-select {
+    border-color: rgba(255, 255, 255, .14);
+    background-color: #1d1512;
+    color: #f1e7da;
+}
+
+body.dark.kandura-admin-shell .filter-bar .form-control::placeholder {
+    color: #a99a8c;
+}
+
+body.dark.kandura-admin-shell .filter-bar .btn-outline-secondary {
+    border-color: rgba(255, 255, 255, .16);
+    color: #d7c7b5;
+}
+
+body.dark.kandura-admin-shell .filter-bar .btn-outline-secondary:hover {
+    border-color: var(--ka-gold-muted);
+    background: rgba(212, 175, 55, .14);
+    color: #f1e7da;
+}
+
+/* On narrow screens controls wrap cleanly and remain touch-friendly. */
+@media (max-width: 767px) {
+    body.kandura-admin-shell .filter-bar {
+        align-items: stretch;
+        padding: 12px;
+    }
+
+    body.kandura-admin-shell .filter-bar .filter-item,
+    body.kandura-admin-shell .filter-bar .ka-filter-search,
+    body.kandura-admin-shell .filter-bar .filter-item.input-with-icon {
+        min-width: 100%;
+        flex: 1 1 100%;
+    }
+
+    body.kandura-admin-shell .filter-bar .ka-filter-page-size,
+    body.kandura-admin-shell .filter-bar .ka-filter-control,
+    body.kandura-admin-shell .filter-bar .ka-filter-control-sm {
+        min-width: calc(50% - 5px);
+        flex: 1 1 calc(50% - 5px);
+    }
+
+    body.kandura-admin-shell .filter-bar .filter-btn {
+        min-height: 40px;
+    }
+}
+
