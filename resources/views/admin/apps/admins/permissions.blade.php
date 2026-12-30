@@ -9,7 +9,7 @@
 @endsection
 
 @section('content')
-<div class="container-xxl layout-spacing layout-top-spacing">
+<div class="container-xxl layout-spacing layout-top-spacing kandura-permissions-page">
 
 
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
@@ -43,7 +43,7 @@
                     @foreach($roles as $role)
                         <div class="col-xl-3 col-lg-4 col-md-6">
                             <label class="cursor-pointer w-100 h-100 position-relative">
-                                <input class="form-check-input role-checkbox d-none"
+                                <input class="form-check-input role-checkbox ka-sr-only-control"
                                        type="checkbox"
                                        name="roles[]"
                                        value="{{ $role->name }}"
@@ -70,14 +70,14 @@
         <div class="sticky-controls p-3 mb-4 d-flex flex-wrap gap-3 justify-content-between align-items-center z-3">
             <div class="d-flex align-items-center gap-3 flex-grow-1">
                 <div class="position-relative" style="min-width: 250px;">
-                    <input type="text" id="permissionSearch" class="form-control ps-5" placeholder="{{ __('menu.Search permissions...') }}">
+                    <input type="text" id="permissionSearch" class="form-control ps-5" aria-label="{{ __('menu.Search permissions...') }}" placeholder="{{ __('menu.Search permissions...') }}">
                     <i data-feather="search" class="position-absolute top-50 translate-middle-y ms-3 text-muted" style="left:0"></i>
                 </div>
 
                 {{-- العداد الجديد --}}
                 <div class="badge bg-primary fs-6 py-2 px-3 shadow-sm d-flex align-items-center gap-2">
                     <span>{{ __('menu.Total Active') }}:</span>
-                    <span id="totalActivePermissions" class="fw-bold bg-white text-primary px-2 rounded">0</span>
+                    <span id="totalActivePermissions" class="fw-bold bg-white text-primary px-2 rounded" role="status" aria-live="polite" aria-atomic="true">0</span>
                 </div>
             </div>
 
@@ -99,7 +99,7 @@
                         <div class="group-header d-flex justify-content-between align-items-center">
                             <h6 class="mb-0 fw-bold">{{ ucfirst($groupName) }}</h6>
                             <div class="form-check form-switch m-0">
-                                <input class="form-check-input select-all-group" type="checkbox" data-group="{{ $groupName }}">
+                                <input class="form-check-input select-all-group" type="checkbox" data-group="{{ $groupName }}" aria-label="{{ __('menu.Select All') }} {{ ucfirst($groupName) }}">
                             </div>
                         </div>
                         <div class="p-3">
@@ -112,10 +112,11 @@
                                             <span class="small text-muted">{{ $perm->name }}</span>
                                         </div>
                                     </div>
-                                    <input class="form-check-input permission-checkbox d-none"
+                                    <input class="form-check-input permission-checkbox ka-sr-only-control"
                                            type="checkbox"
                                            name="permissions[]"
                                            value="{{ $perm->name }}"
+                                           aria-label="{{ ucwords(str_replace(['.', '_'], ' ', $perm->name)) }}"
                                            data-group="{{ $groupName }}"
                                            {{ in_array($perm->name, $currentPermissions) ? 'checked' : '' }}>
                                 </div>
