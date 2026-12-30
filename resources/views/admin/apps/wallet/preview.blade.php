@@ -24,8 +24,7 @@
                                                     <div class="d-flex">
                                                         <h3 class="in-heading align-self-center">{{ __('menu.wallet_details') }}</h3>
                                                     </div>
-                                                    <p class="inv-street-addr mt-3">{{ __('menu.customer') }}: {{ $customer->name }}</p>
-                                                    <p class="inv-email-address">{{ $customer->email }}</p>
+                                                    <p class="inv-street-addr mt-3">{{ __('menu.customer') }}: {{ $customer->profile?->name ?? __('menu.Unknown') }}</p>
                                                     <p class="inv-email-address">{{ $customer->phone ?? __('menu.na') }}</p>
                                                 </div>
 
