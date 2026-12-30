@@ -3,12 +3,7 @@
 @section('styles')
     @vite(['resources/scss/auth.scss'])
 
-    <style>
-
-    </style>
-
-
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 @endsection
 
 @section('content')
@@ -57,7 +52,7 @@
 
             <div class="modern-input-group">
                 <input type="password" name="password" class="modern-input" placeholder="{{ __('messages.password') }}" required>
-                <i class="fa-regular fa-lock-keyhole input-icon"></i> <!-- أو fa-lock -->
+                <i class="fa-solid fa-lock input-icon" aria-hidden="true"></i>
                 @error('password')
                     <div class="text-danger small mt-1 ps-2">{{ $message }}</div>
                 @enderror
@@ -102,6 +97,3 @@
 
 @endsection
 
-@section('scripts')
-<script src="resources/js/auth.js"></script>
-@endsection
