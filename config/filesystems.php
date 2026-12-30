@@ -18,6 +18,12 @@ return [
     // Keep uploaded customer/store media independently configurable from other local files.
     'media_disk' => env('MEDIA_DISK', 'public'),
 
+    // Private customer design uploads stay disabled until the persistent,
+    // non-public object store has been configured in the deployment environment.
+    'private_media_disk' => env('PRIVATE_MEDIA_DISK', 'private'),
+    'private_design_media_enabled' => env('PRIVATE_DESIGN_MEDIA_ENABLED', false),
+    'private_media_url_ttl' => (int) env('PRIVATE_MEDIA_URL_TTL', 10),
+
     /*
     |--------------------------------------------------------------------------
     | Filesystem Disks
@@ -48,6 +54,14 @@ return [
             'throw' => false,
         ],
 
+        'private' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/media'),
+            'serve' => false,
+            'visibility' => 'private',
+            'throw' => true,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),
@@ -58,6 +72,18 @@ return [
             'endpoint' => env('AWS_ENDPOINT'),
             'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
             'throw' => false,
+        ],
+
+        's3_private' => [
+            'driver' => 's3',
+            'key' => env('AWS_ACCESS_KEY_ID'),
+            'secret' => env('AWS_SECRET_ACCESS_KEY'),
+            'region' => env('AWS_PRIVATE_REGION') ?: env('AWS_DEFAULT_REGION'),
+            'bucket' => env('AWS_PRIVATE_BUCKET'),
+            'endpoint' => env('AWS_PRIVATE_ENDPOINT') ?: env('AWS_ENDPOINT'),
+            'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
+            'visibility' => 'private',
+            'throw' => true,
         ],
 
     ],

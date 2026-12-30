@@ -1,18 +1,12 @@
-# Persistent media storage on EthioDeploy
+# Durable public and private media on EthioDeploy
 
-Kandura stores uploaded customer avatars, design images, and design-option images through the `media` table. Each new media row records the filesystem disk that owns its file. The application resolves the public URL and deletes the file through that same disk; it no longer assumes the default Laravel disk is the media disk.
+Kandura stores customer avatars, customer design images, and design-option images through the media table. Each media row records its storage disk and visibility. Public catalog imagery uses the configured public media disk. Private customer design imagery can use a separate private object-store bucket and is delivered through short-lived signed application URLs.
 
-## Configure production storage
+EthioDeploy rebuilds the PHP container during deployment. Files kept only on its local filesystem are not durable production storage.
 
-The media disk is controlled independently through `MEDIA_DISK`.
+## Public media storage
 
-For local development, the default remains `public`:
-
-~~~dotenv
-MEDIA_DISK=public
-~~~
-
-For production, configure the existing S3-compatible `s3` disk with the bucket credentials and endpoint supplied by your storage provider, then set:
+The public media disk is controlled independently through MEDIA_DISK. Local development defaults to public; production should use the configured S3-compatible s3 disk.
 
 ~~~dotenv
 MEDIA_DISK=s3
@@ -25,52 +19,63 @@ AWS_URL=...
 AWS_USE_PATH_STYLE_ENDPOINT=true
 ~~~
 
-Use the exact endpoint, region, bucket, visibility, and URL format required by the chosen S3-compatible provider. Do not copy secret values into GitHub.
+Use a read-only public bucket policy limited to public media objects, or a read-only CDN in front of the bucket. Set AWS_URL to the public CDN/object origin expected by the provider. Never grant public write access or expose credentials to the browser.
 
-Keep `FILESYSTEM_DISK` independent. It may remain `local` for unrelated Laravel files while uploaded store media uses `s3`.
+Keep FILESYSTEM_DISK independent; it may remain local for unrelated Laravel files.
 
-## Public image URL requirement
+## Private customer design media
 
-The current `Media` API resource generates a normal object URL with
-`Storage::disk(...)->url(...)`; it does not mint a temporary signed URL.
-Storefront images and customer avatars therefore need browser-readable object
-URLs. Configure a read-only public bucket policy limited to the media objects,
-or place a read-only CDN in front of the bucket and set `AWS_URL` to that
-public CDN origin. Do not grant public write access, and never expose the
-bucket's access key or secret to the browser.
+Private design media is deliberately disabled by default to preserve current production behavior until the private bucket is configured and tested. Do not enable it with a local or public bucket.
 
-Do not put private invoices, identity documents, or other sensitive files in
-this public-media disk. Those require a separate private disk and an
-authenticated or temporary-signed download endpoint.
+Configure a separate private bucket using the s3_private disk. It shares the configured S3 credentials and defaults to the regular AWS region/endpoint, but uses a separate bucket name:
 
-EthioDeploy rebuilds the PHP container on deployments, so files kept only on the local filesystem do not provide durable production storage. Keep customer media in object storage.
+~~~dotenv
+PRIVATE_MEDIA_DISK=s3_private
+PRIVATE_DESIGN_MEDIA_ENABLED=true
+PRIVATE_MEDIA_URL_TTL=10
 
-## Existing media migration
-
-The migration adds a nullable `media.disk` column. A null value intentionally means the historical `public` disk, preserving current URLs until the existing assets are copied.
-
-Do not set `MEDIA_DISK=s3` and deploy before preparing the existing assets. To avoid breaking images:
-
-1. Back up the production database and the current `storage/app/public` media files.
-2. Configure and test the S3-compatible bucket without changing the existing media rows.
-3. Copy every existing `media.file_path` object from the public disk to the bucket, preserving the exact relative path.
-4. Verify the copied object paths and public URL behavior.
-5. After the new `disk` column exists and the copy is complete, update only the legacy rows whose objects were successfully copied:
-
-~~~sql
-UPDATE media
-SET disk = 's3'
-WHERE disk IS NULL;
+AWS_ACCESS_KEY_ID=...
+AWS_SECRET_ACCESS_KEY=...
+AWS_DEFAULT_REGION=...
+AWS_ENDPOINT=...
+AWS_USE_PATH_STYLE_ENDPOINT=true
+AWS_PRIVATE_BUCKET=...
 ~~~
 
-6. Set `MEDIA_DISK=s3`, redeploy, and verify customer avatars, design images, and design-option images from the storefront and admin portal.
+Optional provider-specific overrides are available as AWS_PRIVATE_REGION and AWS_PRIVATE_ENDPOINT.
 
-Do not run the SQL update before every referenced object has been copied. The application deliberately does not move existing files automatically, because the production bucket credentials and current object inventory are not available to the migration.
+The private bucket must have **no anonymous/public read policy**. New customer design uploads use this disk only after PRIVATE_DESIGN_MEDIA_ENABLED=true. In a production environment, the application refuses to place enabled private design uploads on the known ephemeral local, private, or public disks.
+
+Private media URLs retain the existing API url field, but point to a short-lived signed Laravel endpoint (/api/v1/public/media/{media}/download) that streams the object from the recorded private disk. The endpoint rejects unsigned/expired URLs, returns 404 for non-private media, and sends Cache-Control: private, no-store. The default URL lifetime is 10 minutes; set PRIVATE_MEDIA_URL_TTL to a value appropriate for the storefront's image loading behavior.
+
+Public showcase designs may return these short-lived image URLs because the showcase API only returns active public designs. Private customer designs are returned through the authenticated customer API and the existing DesignPolicy; another customer must not receive the private design resource or its signed media URL. A signed media URL is a bearer capability until it expires, so do not log or share it.
+
+Customer avatars and design-option catalogue images remain public media and continue to use MEDIA_DISK.
+
+## Existing media and safe rollout
+
+The media.disk and media.visibility migrations are backward-compatible:
+- A missing disk continues to mean the historical public disk.
+- Existing rows receive visibility = public, preserving their current behavior.
+- New private design rows record disk = s3_private (or the configured private disk) and visibility = private.
+
+Before enabling private design media in production:
+
+1. Back up the production database and current storage/app/public objects.
+2. Configure both public and private buckets. Verify that the public bucket is read-only from browsers and the private bucket rejects anonymous reads.
+3. Test private object upload, server-side read/streaming, and deletion against the selected S3-compatible provider without exposing credentials.
+4. Inventory existing design media paths. Copy every customer design object to the private bucket while preserving the relative path. Do not change database rows during the copy.
+5. Verify every copied object and test the signed application URL from an unauthenticated browser; direct private-bucket URLs must remain inaccessible.
+6. Only after the inventory is complete, back up again and update the existing design media rows to the private disk/visibility. First inspect actual polymorphic values and rows, then scope the update to the exact design model type and only paths whose copies were verified.
+7. Deploy the code, set PRIVATE_MEDIA_DISK=s3_private and PRIVATE_DESIGN_MEDIA_ENABLED=true, then verify owner access, cross-customer denial, public showcase rendering, and admin behavior.
+8. Keep customer avatars and design-option catalogue images on the public disk unless their access requirements are deliberately changed as a separate task.
+
+Do not bulk-copy objects, run a broad UPDATE media, set the feature flag, or change MEDIA_DISK before the backup and object verification steps. Production database migration state and object inventory have not been verified by this code change.
 
 ## Compatibility and tests
 
-- Existing rows with `disk = NULL` continue to use `public`.
-- New media rows use `MEDIA_DISK` and record their disk.
-- Replacing an image stores the new file before deleting the previous file.
-- URL generation, thumbnail lookup, and deletion use the recorded disk.
-- The feature tests cover S3/public disk separation, legacy rows, replacement behavior, and file metadata.
+- The MediaResource response field url is preserved.
+- Public media URLs continue to use the disk recorded on each row.
+- Private media uses short-lived signed application URLs, including thumbnail URLs.
+- Media replacement and deletion remain transaction-safe: new files are cleaned after rollback and old objects are removed only after commit.
+- Feature tests must cover disk/visibility selection, signed URL delivery, expired/tampered signatures, public compatibility, and owner-versus-other-customer access.

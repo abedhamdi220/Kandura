@@ -82,7 +82,8 @@ class DesignService
             }
 
             if (!empty($data['images'])) {
-                store_media($design, $data['images'], 'uploads/designs');
+                [$mediaDisk, $visibility] = $this->customerDesignMediaStorage();
+                store_media($design, $data['images'], 'uploads/designs', $mediaDisk, $visibility);
             }
 
             return $design->load([
@@ -123,7 +124,29 @@ class DesignService
                 if ($data['images'] === null) {
                     delete_media($design);
                 } else {
-                    update_media($design, $data['images'], 'uploads/designs', true);
+                    [$mediaDisk, $visibility] = $this->customerDesignMediaStorage();
+
+                    // Once a design has private media, keep replacements on
+                    // that same disk even if the rollout flag is later disabled.
+                    if ($visibility === 'public') {
+                        $existingPrivateMedia = $design->media()
+                            ->where('visibility', 'private')
+                            ->first();
+
+                        if ($existingPrivateMedia) {
+                            $mediaDisk = $existingPrivateMedia->storageDisk();
+                            $visibility = 'private';
+                        }
+                    }
+
+                    update_media(
+                        $design,
+                        $data['images'],
+                        'uploads/designs',
+                        true,
+                        $mediaDisk,
+                        $visibility
+                    );
                 }
             }
 
@@ -135,6 +158,48 @@ class DesignService
                 'reviews',
             ]);
         });
+    }
+
+    /**
+     * Private design media is opt-in until a separate persistent private
+     * object store is configured. In production, reject ephemeral/local disks
+     * rather than silently placing private uploads on redeployable storage.
+     *
+     * @return array{0: ?string, 1: string}
+     */
+    private function customerDesignMediaStorage(): array
+    {
+        if (! config('filesystems.private_design_media_enabled', false)) {
+            return [null, 'public'];
+        }
+
+        $disk = (string) config('filesystems.private_media_disk', 'private');
+
+        if (app()->environment('production')) {
+            $diskConfig = config("filesystems.disks.{$disk}", []);
+            $publicMediaDisk = (string) config('filesystems.media_disk', 'public');
+            $publicDiskConfig = config("filesystems.disks.{$publicMediaDisk}", []);
+            $privateBucket = $diskConfig['bucket'] ?? null;
+            $publicBuckets = array_values(array_unique(array_filter([
+                $publicDiskConfig['bucket'] ?? null,
+                config('filesystems.disks.s3.bucket'),
+            ], fn ($bucket): bool => is_string($bucket) && trim($bucket) !== '')));
+
+            $isDedicatedPrivateS3Disk = ($diskConfig['driver'] ?? null) === 's3'
+                && ($diskConfig['visibility'] ?? null) === 'private'
+                && is_string($privateBucket)
+                && trim($privateBucket) !== ''
+                && $disk !== $publicMediaDisk
+                && ! in_array($privateBucket, $publicBuckets, true);
+
+            if (! $isDedicatedPrivateS3Disk) {
+                throw new \RuntimeException(
+                    'Private customer design media requires a dedicated S3 disk with private visibility and a separate bucket.'
+                );
+            }
+        }
+
+        return [$disk, 'private'];
     }
 
     public function deleteDesign(Design $design)
