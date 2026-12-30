@@ -6,8 +6,10 @@
     <style>
         body {
             font-family: 'DejaVu Sans', sans-serif;
-            font-size: 14px;
-            color: #333;
+            font-size: 12px;
+            line-height: 1.7;
+            color: #34231e;
+            background: #ffffff;
             direction: {{ app()->getLocale()=='ar'? 'rtl': 'ltr' }};
             text-align: {{ app()->getLocale()=='ar'? 'right': 'left' }};
         }
@@ -15,8 +17,43 @@
         .invoice-box {
             max-width: 800px;
             margin: auto;
-            padding: 30px;
-            border: 1px solid #eee;
+            padding: 28px;
+            border: 1px solid #e7dfd2;
+            background: #fdfcfb;
+        }
+
+        .brand-cell {
+            vertical-align: middle !important;
+        }
+
+        .brand-mark {
+            display: inline-block;
+            width: 32px;
+            height: 32px;
+            margin-inline-end: 9px;
+            border-radius: 50%;
+            background: #d4af37;
+            color: #ffffff;
+            font-family: 'DejaVu Sans', sans-serif;
+            font-size: 16px;
+            font-weight: bold;
+            line-height: 32px;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        .brand-name {
+            display: inline-block;
+            color: #2a1a17;
+            font-size: 21px;
+            font-weight: bold;
+            vertical-align: middle;
+        }
+
+        .invoice-meta {
+            padding: 12px;
+            border: 1px solid #eee5d8;
+            background: #f5f0e8;
         }
 
         .header-table,
@@ -36,21 +73,48 @@
         }
 
         .title {
-            font-size: 26px;
+            font-size: 24px;
             font-weight: bold;
-            color: #333;
+            color: #2a1a17;
+        }
+
+        .items-table {
+            border: 1px solid #e7dfd2;
         }
 
         .items-table th {
-            background: #eee;
-            border-bottom: 1px solid #ddd;
+            background: #2a1a17;
+            border-bottom: 2px solid #d4af37;
+            color: #ffffff;
             font-weight: bold;
-            padding: 10px;
+            padding: 11px 10px;
         }
 
         .items-table td {
-            border-bottom: 1px solid #eee;
+            border-bottom: 1px solid #eee7dc;
             padding: 10px;
+            color: #34231e;
+        }
+
+        .items-table tbody tr:nth-child(even) {
+            background: #faf7f1;
+        }
+
+        .totals-cell {
+            width: 50%;
+            padding: 15px;
+            border: 1px solid #e7dfd2;
+            background: #f5f0e8;
+            color: #34231e;
+        }
+
+        .grand-total {
+            margin: 7px 0 0;
+            padding-top: 9px;
+            border-top: 1px solid #d4af37;
+            color: #2a1a17;
+            font-size: 17px;
+            font-weight: bold;
         }
 
     </style>
@@ -59,8 +123,9 @@
     <div class="invoice-box">
         <table class="header-table">
             <tr>
-                <td class="title">
-                    {{ __('invoice.company_name') }}
+                <td class="brand-cell">
+                    <span class="brand-mark">K</span>
+                    <span class="brand-name">{{ __('menu.brand_name') }}</span>
                 </td>
                 <td class="right">
                    
@@ -113,14 +178,14 @@
         <table class="header-table">
             <tr>
                 <td></td>
-                <td class="right" style="width: 50%">
+                <td class="right totals-cell">
                     {{ __('invoice.subtotal') }}: {{ number_format($order->designs_total, 2) }}<br>
                     {{ __('invoice.shipping') }}: {{ number_format($order->shipping_cost, 2) }}<br>
                     @if($order->discount_amount > 0)
                     {{ __('invoice.discount') }}: -{{ number_format($order->discount_amount, 2) }}<br>
                     @endif
                     {{ __('invoice.tax') }}: {{ number_format($order->tax, 2) }}<br>
-                    <h3 style="margin: 5px 0;">{{ __('invoice.grand_total') }}: {{ number_format($order->grand_total, 2) }}</h3>
+                    <h3 class="grand-total">{{ __('invoice.grand_total') }}: {{ number_format($order->grand_total, 2) }}</h3>
                 </td>
             </tr>
         </table>
