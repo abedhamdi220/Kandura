@@ -12,7 +12,7 @@
 @endsection
 
 @section('content')
-<div class="layout-px-spacing">
+<div class="layout-px-spacing ka-customers-page">
 
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h4 class="mb-0">{{ __('menu.Customer Management') }}</h4>
