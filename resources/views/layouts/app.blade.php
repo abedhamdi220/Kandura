@@ -63,13 +63,12 @@
 
     <!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM STYLES -->
     @yield('styles')
+    <!-- END PAGE LEVEL PLUGINS/CUSTOM STYLES -->
 
-    <!-- BEGIN SHARED ADMIN THEME -->
+    <!-- Load the shared admin identity after page-level styles so it remains consistent. -->
     @if (auth('admin')->check())
         <link href="{{ asset('assets/css/kandura-admin.css') }}" rel="stylesheet">
     @endif
-    <!-- END SHARED ADMIN THEME -->
-    <!-- END PAGE LEVEL PLUGINS/CUSTOM STYLES -->
 </head>
 <body class="
     {{ app()->getLocale() == 'ar' ? 'rtl' : '' }}
