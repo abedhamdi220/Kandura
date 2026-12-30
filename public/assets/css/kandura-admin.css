@@ -1450,7 +1450,7 @@ body.kandura-admin-shell:not(.dark) .sidebar-wrapper .sidebar-toggle .sidebarCol
 }
 
 body.kandura-admin-shell:not(.dark) #sidebar ul.menu-categories li.menu.menu-heading > .heading {
-    color: var(--ka-gold-muted);
+    color: #8c6b2f;
 }
 
 body.kandura-admin-shell:not(.dark) #sidebar ul.menu-categories li.menu > .dropdown-toggle {
@@ -1458,7 +1458,7 @@ body.kandura-admin-shell:not(.dark) #sidebar ul.menu-categories li.menu > .dropd
 }
 
 body.kandura-admin-shell:not(.dark) #sidebar ul.menu-categories li.menu > .dropdown-toggle svg:not(.badge-icon) {
-    color: var(--ka-gold-muted);
+    color: #9a762f;
 }
 
 body.kandura-admin-shell:not(.dark) #sidebar ul.menu-categories li.menu > .dropdown-toggle svg.feather-chevron-right {
@@ -1471,7 +1471,7 @@ body.kandura-admin-shell:not(.dark) #sidebar ul.menu-categories li.menu > .dropd
 }
 
 body.kandura-admin-shell:not(.dark) #sidebar ul.menu-categories li.menu > .dropdown-toggle:hover svg {
-    color: var(--ka-gold-muted);
+    color: #9a762f;
 }
 
 body.kandura-admin-shell:not(.dark) #sidebar ul.menu-categories li.menu.active > .dropdown-toggle,
@@ -1483,7 +1483,7 @@ body.kandura-admin-shell:not(.dark) #sidebar ul.menu-categories li.menu > .dropd
 
 body.kandura-admin-shell:not(.dark) #sidebar ul.menu-categories li.menu.active > .dropdown-toggle svg,
 body.kandura-admin-shell:not(.dark) #sidebar ul.menu-categories li.menu > .dropdown-toggle[aria-expanded="true"] svg {
-    color: var(--ka-gold-muted);
+    color: #9a762f;
 }
 
 body.kandura-admin-shell:not(.dark) #sidebar ul.menu-categories li.menu ul.submenu > li > a {
