@@ -10,11 +10,18 @@ class WalletAmountMinimumContractTest extends TestCase
 {
     public function test_wallet_action_forms_match_the_server_enforced_minimum(): void
     {
-        $depositRules = (new DepositRequest())->rules();
-        $withdrawRules = (new WithdrawRequest())->rules();
+        $depositAmountRules = (new DepositRequest())->rules()['amount'];
+        $withdrawAmountRules = (new WithdrawRequest())->rules()['amount'];
 
-        $this->assertContains('min:1', $depositRules['amount']);
-        $this->assertContains('min:1', $withdrawRules['amount']);
+        $depositAmountRules = is_array($depositAmountRules)
+            ? $depositAmountRules
+            : explode('|', $depositAmountRules);
+        $withdrawAmountRules = is_array($withdrawAmountRules)
+            ? $withdrawAmountRules
+            : explode('|', $withdrawAmountRules);
+
+        $this->assertContains('min:1', $depositAmountRules);
+        $this->assertContains('min:1', $withdrawAmountRules);
 
         foreach ([
             resource_path('views/admin/apps/wallet/deposit.blade.php'),
