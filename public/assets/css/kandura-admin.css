@@ -26,7 +26,7 @@ html {
 body.kandura-admin-shell {
     background: var(--ka-ivory);
     color: var(--ka-ink);
-    font-family: 'Cairo', 'Nunito', 'Segoe UI', Tahoma, sans-serif;
+    font-family: 'Tajawal', 'Segoe UI', Tahoma, sans-serif;
     font-size: 14px;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -39,7 +39,7 @@ body.kandura-admin-shell h4,
 body.kandura-admin-shell h5,
 body.kandura-admin-shell h6 {
     color: var(--ka-espresso);
-    font-family: 'Cairo', 'Nunito', sans-serif;
+    font-family: 'Playfair Display', 'Tajawal', serif;
     font-weight: 700;
 }
 
@@ -58,24 +58,6 @@ body.kandura-admin-shell :focus-visible {
 
 body.dark.kandura-admin-shell {
     font-weight: 500;
-}
-
-body.kandura-admin-shell .logo-light,
-body:not(.dark) .kandura-admin-shell .logo-light {
-    display: block;
-}
-
-body.kandura-admin-shell .logo-dark,
-body:not(.dark) .kandura-admin-shell .logo-dark {
-    display: none;
-}
-
-body.dark.kandura-admin-shell .logo-light {
-    display: none;
-}
-
-body.dark.kandura-admin-shell .logo-dark {
-    display: block;
 }
 
 body.rtl.kandura-admin-shell .ms-0 {
@@ -184,7 +166,7 @@ body.rtl.kandura-admin-shell .kandura-topbar-brand {
     display: block;
     margin-top: 3px;
     color: var(--ka-gold-muted);
-    font-family: 'Nunito', sans-serif;
+    font-family: 'Tajawal', sans-serif;
     font-size: 9px;
     font-weight: 800;
     letter-spacing: .18em;
