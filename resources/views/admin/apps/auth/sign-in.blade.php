@@ -30,7 +30,13 @@
 
         <div class="brand-header">
 
-            <!-- <img src="{{ asset('assets/img/logo-dark.png') }}" height="60" class="mb-3"> -->
+            <div class="kandura-auth-brand" aria-label="Kandura Atelier Admin Studio">
+                <span class="kandura-auth-mark" aria-hidden="true">K</span>
+                <span class="kandura-auth-wordmark">
+                    <strong>Kandura Atelier</strong>
+                    <small>ADMIN STUDIO</small>
+                </span>
+            </div>
             <h1 class="brand-title">{{ __('messages.welcome_back') }}</h1>
             <p class="brand-subtitle">{{ __('messages.login_subtitle') ?? 'لوحة الإدارة المركزية لنظام كندورة' }}</p>
         </div>
