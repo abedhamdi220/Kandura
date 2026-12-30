@@ -15,6 +15,25 @@
 @endsection
 
 @section('content')
+@php
+    $formatNotificationMessage = static function ($message) {
+        if (!is_string($message) || !\Illuminate\Support\Str::startsWith($message, 'notifications.admin.')) {
+            return $message;
+        }
+
+        $legacyMessage = \Illuminate\Support\Str::after($message, 'notifications.admin.');
+
+        if (preg_match('/^User (.+) has joined\.$/u', $legacyMessage, $matches) === 1) {
+            return __('notifications.admin.User :name has joined.', ['name' => $matches[1]]);
+        }
+
+        $translated = __('notifications.admin.' . $legacyMessage);
+
+        return $translated === 'notifications.admin.' . $legacyMessage
+            ? $legacyMessage
+            : $translated;
+    };
+@endphp
 <div class="row layout-top-spacing">
     <div class="col-xl-12 col-lg-12 col-md-12">
         <div class="row">
@@ -47,7 +66,7 @@
                                             <a class="nav-link list-actions {{ $filter == 'unread' ? 'active' : '' }}"
                                                href="{{ route('admin.notifications.index', ['filter' => 'unread', 'search' => request('search')]) }}">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-inbox"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg>
-                                                <span class="nav-names">Unread</span>
+                                                <span class="nav-names">{{ __('menu.unread') }}</span>
                                                 @php $unreadCount = auth()->guard('admin')->user()->unreadNotifications()->count(); @endphp
                                                 @if($unreadCount > 0)
                                                     <span class="mail-badge badge">{{ $unreadCount }}</span>
@@ -60,7 +79,7 @@
                                             <a class="nav-link list-actions {{ $filter == 'read' ? 'active' : '' }}"
                                                href="{{ route('admin.notifications.index', ['filter' => 'read', 'search' => request('search')]) }}">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-check-circle"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-                                                <span class="nav-names">Read</span>
+                                                <span class="nav-names">{{ __('menu.read') }}</span>
                                             </a>
                                         </li>
 
@@ -80,7 +99,7 @@
                                 <circle cx="11" cy="11" r="8"></circle>
                                 <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                             </svg>
-                            <input type="text" name="search" class="form-control input-search" placeholder="Search Notifications..." value="{{ request('search') }}">
+                            <input type="text" name="search" class="form-control input-search" placeholder="{{ __('menu.search_notifications') }}" value="{{ request('search') }}">
                         </form>
 
                         <div class="action-center">
@@ -125,7 +144,7 @@
                                                             <div class="meta-title-tag">
                                                                 <p class="mail-content-excerpt">
                                                                     <span class="mail-title">{{ $notification->data['title'] ?? 'No Title' }} - </span>
-                                                                    {{ Str::limit($notification->data['message'] ?? '', 50) }}
+                                                                    {{ Str::limit($formatNotificationMessage($notification->data['message'] ?? ''), 50) }}
                                                                 </p>
                                                                 <div class="tags">
                                                                     <span class="{{ $typeColor }}"></span>
@@ -171,20 +190,20 @@
                                                     <h4 class="mail-usr-name">{{ $notification->data['title'] ?? 'Notification' }}</h4>
                                                 </div>
                                                 <div class="meta-mail-time">
-                                                    <p class="user-email">From: {{ $notification->data['sender_name'] ?? 'System' }}</p>
+                                                    <p class="user-email">{{ __('menu.From') }}: {{ $notification->data['sender_name'] ?? 'System' }}</p>
                                                     <p class="meta-time align-self-center">{{ $notification->created_at->format('F d, Y - h:i A') }}</p>
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="action-btns">
                                             @if(!$notification->read_at)
-                                            <button type="button" class="btn btn-sm btn-info btn-mark-read" data-id="{{ $notification->id }}" data-toggle="tooltip" title="Mark as Read">
+                                            <button type="button" class="btn btn-sm btn-info btn-mark-read" data-id="{{ $notification->id }}" data-toggle="tooltip" title="{{ __('menu.mark_as_read') }}">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-check">
                                                     <polyline points="20 6 9 17 4 12"></polyline>
                                                 </svg>
                                             </button>
                                             @endif
-                                            <button type="button" class="btn btn-sm btn-danger btn-delete-notification" data-id="{{ $notification->id }}" data-toggle="tooltip" title="Delete">
+                                            <button type="button" class="btn btn-sm btn-danger btn-delete-notification" data-id="{{ $notification->id }}" data-toggle="tooltip" title="{{ __('menu.delete') }}">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-trash">
                                                     <polyline points="3 6 5 6 21 6"></polyline>
                                                     <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
@@ -193,7 +212,7 @@
                                         </div>
                                     </div>
                                     <p class="mail-content">
-                                        {{ $notification->data['message'] ?? '' }}
+                                        {{ $formatNotificationMessage($notification->data['message'] ?? '') }}
                                     </p>
                                     @if(isset($notification->data['url']) && $notification->data['url'] != '#')
                                     <a href="{{ $notification->data['url'] }}" class="btn btn-primary mt-3">{{__("menu.View Details")}}</a>
