@@ -16,6 +16,7 @@ return [
     'admins_overview' => 'Manage administrator accounts and access levels.',
     'design_options_overview' => 'Maintain reusable options for garment customization.',
     'designs_overview' => 'Review submitted designs and their order details.',
+    'designs_management' => 'Designs Management',
     'coupons_overview' => 'Create and manage customer discount codes.',
     'customers_overview' => 'Review customer records and permission assignments.',
     'wallets_overview' => 'Review wallet balances and transaction histories.',
