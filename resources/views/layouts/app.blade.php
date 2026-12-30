@@ -166,7 +166,9 @@
     <script src="{{ asset('plugins/src/waves/waves.min.js') }}"></script>
     <script src="{{ asset('plugins/src/highlight/highlight.pack.js') }}"></script>
 
-    @vite(['resources/layouts/horizontal-light-menu/app.js'])
+    @if (!isset($simplePage) || ! $simplePage)
+        @vite(['resources/layouts/horizontal-light-menu/app.js'])
+    @endif
 
     @isset($scrollspy)
     @if ($scrollspy)
