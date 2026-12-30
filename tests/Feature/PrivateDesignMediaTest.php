@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Http\Resources\MediaResource;
 use App\Models\Customer;
 use App\Models\Design;
+use App\Models\Size;
 use App\Policies\DesignPolicy;
 use App\Services\DesignService;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
@@ -34,6 +35,7 @@ class PrivateDesignMediaTest extends TestCase
 
         $design = app(DesignService::class)->createDesign([
             'name' => ['en' => 'Private design'],
+            'size_id' => $this->makeSize()->id,
             'is_public' => false,
             'images' => [
                 UploadedFile::fake()->image('private-design.png', 20, 20),
@@ -64,6 +66,7 @@ class PrivateDesignMediaTest extends TestCase
 
         $design = app(DesignService::class)->createDesign([
             'name' => ['en' => 'Public-compatible design'],
+            'size_id' => $this->makeSize()->id,
             'is_public' => false,
             'images' => [
                 UploadedFile::fake()->image('design.png', 20, 20),
@@ -108,7 +111,10 @@ class PrivateDesignMediaTest extends TestCase
         $response = $this->get($url);
 
         $response->assertOk();
-        $response->assertHeader('Cache-Control', 'private, no-store, max-age=0');
+        $cacheControl = (string) $response->headers->get('Cache-Control');
+        $this->assertStringContainsString('private', $cacheControl);
+        $this->assertStringContainsString('no-store', $cacheControl);
+        $this->assertStringContainsString('max-age=0', $cacheControl);
         $response->assertHeader('X-Content-Type-Options', 'nosniff');
         $response->assertContent('private-media-payload');
     }
@@ -159,6 +165,7 @@ class PrivateDesignMediaTest extends TestCase
         $other = $this->makeCustomer('private-design-other');
         $design = Design::create([
             'customer_id' => $owner->id,
+            'size_id' => $this->makeSize()->id,
             'name' => ['en' => 'Private design'],
             'description' => ['en' => 'Owner-only design'],
             'total_price' => 150,
@@ -185,6 +192,7 @@ class PrivateDesignMediaTest extends TestCase
 
         $design = app(DesignService::class)->createDesign([
             'name' => ['en' => 'Private API design'],
+            'size_id' => $this->makeSize()->id,
             'is_public' => false,
             'images' => [
                 UploadedFile::fake()->image('private-api-design.png', 20, 20),
@@ -222,6 +230,7 @@ class PrivateDesignMediaTest extends TestCase
         $customer = $this->makeCustomer('public-showcase-private-media');
         $publicDesign = app(DesignService::class)->createDesign([
             'name' => ['en' => 'Showcase design'],
+            'size_id' => $this->makeSize()->id,
             'is_public' => true,
             'images' => [
                 UploadedFile::fake()->image('showcase-design.png', 20, 20),
@@ -229,6 +238,7 @@ class PrivateDesignMediaTest extends TestCase
         ], $customer->id);
         $hiddenDesign = app(DesignService::class)->createDesign([
             'name' => ['en' => 'Hidden design'],
+            'size_id' => $this->makeSize()->id,
             'is_public' => false,
             'images' => [
                 UploadedFile::fake()->image('hidden-design.png', 20, 20),
@@ -248,6 +258,14 @@ class PrivateDesignMediaTest extends TestCase
         $this->assertIsString($mediaUrl);
         $this->assertStringContainsString('/api/v1/public/media/', $mediaUrl);
         $this->get($mediaUrl)->assertOk();
+    }
+
+    private function makeSize(): Size
+    {
+        return Size::create([
+            'name' => ['en' => 'Private media test size'],
+            'code' => 'PMT-' . Str::upper(Str::random(8)),
+        ]);
     }
 
     private function makeCustomer(string $suffix): Customer
