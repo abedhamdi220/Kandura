@@ -55,7 +55,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // --- 2. Paid Visits / New Customers Sparkline ---
     var paidVisitsOption = {
         series: [{
-            data: data.chartSeries.slice().reverse() // Reverse data for demo/visual difference
+            data: data.chartSeries // Keep daily values in chronological order
         }],
         chart: {
             type: 'area',

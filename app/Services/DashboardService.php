@@ -70,7 +70,10 @@ class DashboardService
             ->take(6)
             ->get();
 
-        $topDesigns = Item::select('design_id', DB::raw('sum(quantity) as total_sold'))
+        $validOrderIds = (clone $validOrdersQuery)->select('id');
+
+        $topDesigns = Item::whereIn('order_id', $validOrderIds)
+            ->select('design_id', DB::raw('sum(quantity) as total_sold'))
             ->with(['design' => function ($q) {
                 $q->withTrashed()->with('media');
             }])
