@@ -26,7 +26,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 data: { id: id },
                 success: function(response) {
                     if(response.success) {
-                        Snackbar.show({ text: 'Marked as read', pos: 'bottom-right', actionTextColor: '#fff', backgroundColor: '#1abc9c' });
+                        Snackbar.show({ text: (window.mailboxMessages && window.mailboxMessages.markedRead) || 'Marked as read', pos: 'bottom-right', actionTextColor: '#fff', backgroundColor: '#1abc9c' });
                         $('#mail-item-' + id).removeClass('mailInbox');
                         btn.remove();
                     }
@@ -45,9 +45,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
             $.ajax({
                 url: url,
-                method: 'GET',
+                method: 'POST',
                 success: function(response) {
-                    Snackbar.show({ text: 'All notifications marked as read', pos: 'bottom-right', backgroundColor: '#1abc9c' });
+                    Snackbar.show({ text: (window.mailboxMessages && window.mailboxMessages.allMarkedRead) || 'All notifications marked as read', pos: 'bottom-right', backgroundColor: '#1abc9c' });
                     $('.mail-item').removeClass('mailInbox');
                     $('.btn-mark-read').remove();
                     $('.mail-badge').text('0');
