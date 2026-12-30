@@ -4,6 +4,7 @@ use App\Http\Middleware\SetLocale;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Auth\AuthController;
 use App\Http\Controllers\Api\GeneralController;
+use App\Http\Controllers\Api\PrivateMediaController;
 use App\Http\Controllers\Api\Customer\CouponController;
 use App\Http\Controllers\Api\Customer\DesignOptionController;
 use App\Http\Controllers\Api\Customer\OrderController;
@@ -30,6 +31,11 @@ Route::prefix('v1')->group(function () {
     Route::get('general/checkout-config', [GeneralController::class, 'checkoutConfig']);
     Route::get('general/sizes', [GeneralController::class, 'sizes']);
     Route::get('shop/showcase-designs', [DesignController::class, 'showcase']);
+
+    // Short-lived signed URLs for private customer design media.
+    Route::get('public/media/{media}/download', [PrivateMediaController::class, 'download'])
+        ->name('media.download')
+        ->middleware(['signed', 'throttle:api']);
 
     // Public Downloads
     Route::get('public/invoices/{order}/download', [InvoiceController::class, 'downloadPublic'])
