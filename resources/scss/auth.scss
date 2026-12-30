@@ -448,3 +448,49 @@
                 display: block;
             }
         }
+
+
+/* Kandura Atelier brand signature on the admin sign-in page */
+.kandura-auth-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    direction: ltr;
+    margin-bottom: 24px;
+    color: var(--royal-navy);
+}
+
+.kandura-auth-mark {
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 44px;
+    border: 1px solid rgba(212, 175, 55, .6);
+    border-radius: 13px;
+    background: linear-gradient(145deg, #2a1a17, #49332a);
+    color: #f5f0e8;
+    box-shadow: 0 8px 18px rgba(42, 26, 23, .16);
+    font: 700 27px/1 Georgia, 'Times New Roman', serif;
+}
+
+.kandura-auth-wordmark {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    text-align: left;
+}
+
+.kandura-auth-wordmark strong {
+    color: var(--royal-navy);
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.kandura-auth-wordmark small {
+    color: var(--royal-gold-hover);
+    font: 800 9px/1.2 'Nunito', sans-serif;
+    letter-spacing: .18em;
+}
