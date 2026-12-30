@@ -11,7 +11,7 @@
 @endsection
 
 @section('content')
-<div class="layout-px-spacing">
+<div class="layout-px-spacing ka-invoices-page">
 
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h4 class="mb-0">{{ __('menu.Invoice List') }}</h4>
@@ -101,7 +101,7 @@
                                                     $customerName = $invoice->customer?->profile?->name ?? __('menu.Guest');
                                                     $customerPhone = $invoice->customer?->phone ?? '-';
                                                 @endphp
-                                                <img alt="avatar" class="img-fluid rounded-circle" src="{{ $avatarUrl }}" style="width: 35px; height: 35px; object-fit: cover;">
+                                                <img alt="avatar" class="img-fluid rounded-circle ka-invoice-avatar" src="{{ $avatarUrl }}">
                                             </div>
                                             <div class="d-flex flex-column">
                                                 <span class="fw-bold text-dark">{{ $customerName }}</span>
