@@ -27,7 +27,7 @@
                                         <div class="col-md-6">
                                             <div class="form-group">
                                                 <label for="code" class="form-label">{{ __('menu.coupon_code') }} <span class="text-danger">*</span></label>
-                                                <input type="text" class="form-control" id="code" name="code" placeholder="e.g. SUMMER2024" value="{{ old( __('menu.code') ) }}" required>
+                                                <input type="text" class="form-control" id="code" name="code" placeholder="e.g. SUMMER2024" value="{{ old('code') }}" required>
                                                 @error('code') <div class="text-danger mt-1">{{ $message }}</div> @enderror
                                             </div>
                                         </div>
@@ -48,7 +48,7 @@
                                         <div class="col-md-6">
                                             <div class="form-group">
                                                 <label for="value" class="form-label">{{ __('menu.discount_value') }} <span class="text-danger">*</span></label>
-                                                <input type="number" step="0.01" class="form-control" id="value" name="value" placeholder="e.g. 10.00" value="{{ old( __('menu.value')  ) }}" required>
+                                                <input type="number" step="0.01" class="form-control" id="value" name="value" placeholder="e.g. 10.00" value="{{ old('value') }}" required>
                                                 @error('value') <div class="text-danger mt-1">{{ $message }}</div> @enderror
                                             </div>
                                         </div>
@@ -66,7 +66,7 @@
                                         <div class="col-md-6">
                                             <div class="form-group">
                                                 <label for="limit" class="form-label">{{ __('menu.usage_limit') }} <span class="text-danger">*</span></label>
-                                                <input type="number" class="form-control" id="limit" name="limit" placeholder="Max number of redemptions" value="{{ old( __('menu.limit') ) }}" required>
+                                                <input type="number" class="form-control" id="limit" name="limit" placeholder="Max number of redemptions" value="{{ old('limit') }}" required>
                                                 @error('limit') <div class="text-danger mt-1">{{ $message }}</div> @enderror
                                             </div>
                                         </div>
