@@ -13,7 +13,7 @@
 
 @section('content')
 
-<div class="row mb-4 layout-spacing layout-top-spacing">
+<div class="row mb-4 layout-spacing layout-top-spacing ka-design-option-form">
 
 <div class="col-xxl-9 col-xl-12 col-lg-12 col-md-12 col-sm-12">
     <form action="{{ route('admin.design-options.update', $designOption->id) }}" method="POST" enctype="multipart/form-data">
