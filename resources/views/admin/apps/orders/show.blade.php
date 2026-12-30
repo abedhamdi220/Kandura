@@ -49,7 +49,7 @@
                             <th width="45%">{{ __('menu.Design') }}</th>
                             <th class="text-center">{{ __('menu.Size') }}</th>
                             <th class="text-center">{{ __('menu.Unit Price') }}</th>
-                            <th class="text-center">{{ __('menu.AED') }}</th>
+                            <th class="text-center">{{ __('invoice.qty') }}</th>
                             <th class="text-end">{{ __('menu.Total') }}</th>
                         </tr>
                     </thead>
@@ -80,9 +80,9 @@
                                 </div>
                             </td>
                             <td class="text-center"><span class="badge badge-light-info">{{ $item->size->name ?? '-' }}</span></td>
-                            <td class="text-center">{{ number_format($item->unit_price, 2) }}</td>
+                            <td class="text-center">{{ number_format($item->unit_price, 2) }} {{ __('menu.currency_code') }}</td>
                             <td class="text-center fw-bold">{{ $item->quantity }}</td>
-                            <td class="text-end fw-bold">{{ number_format($item->subtotal, 2) }}</td>
+                            <td class="text-end fw-bold">{{ number_format($item->subtotal, 2) }} {{ __('menu.currency_code') }}</td>
                         </tr>
                         @endforeach
                     </tbody>
@@ -94,25 +94,25 @@
                     <div class="order-summary-box">
                         <div class="d-flex justify-content-between mb-2">
                             <span class="text-muted">{{ __('menu.Subtotal') }}:</span>
-                            <span class="fw-bold">{{ number_format($order->designs_total, 2) }}</span>
+                            <span class="fw-bold">{{ number_format($order->designs_total, 2) }} {{ __('menu.currency_code') }}</span>
                         </div>
                         <div class="d-flex justify-content-between mb-2">
                             <span class="text-muted">{{ __('menu.Shipping') }}:</span>
-                            <span>{{ number_format($order->shipping_cost, 2) }}</span>
+                            <span>{{ number_format($order->shipping_cost, 2) }} {{ __('menu.currency_code') }}</span>
                         </div>
                          @if($order->discount_amount > 0)
                         <div class="d-flex justify-content-between mb-2 text-success">
                             <span>{{ __('menu.Discount') }}:</span>
-                            <span>- {{ number_format($order->discount_amount, 2) }}</span>
+                            <span>- {{ number_format($order->discount_amount, 2) }} {{ __('menu.currency_code') }}</span>
                         </div>
                         @endif
                         <div class="d-flex justify-content-between mb-3 border-bottom pb-2">
                             <span class="text-muted">{{ __('menu.Tax') }}:</span>
-                            <span>{{ number_format($order->tax ?? 0, 2) }}</span>
+                            <span>{{ number_format($order->tax ?? 0, 2) }} {{ __('menu.currency_code') }}</span>
                         </div>
                         <div class="d-flex justify-content-between align-items-center">
                             <span class="h6 mb-0 fw-bold">{{ __('menu.Grand Total') }}:</span>
-                            <span class="h4 mb-0 text-primary fw-bold">{{ number_format($order->grand_total, 2) }}</span>
+                            <span class="h4 mb-0 text-primary fw-bold">{{ number_format($order->grand_total, 2) }} {{ __('menu.currency_code') }}</span>
                         </div>
                     </div>
                 </div>
