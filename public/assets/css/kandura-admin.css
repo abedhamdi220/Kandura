@@ -1413,3 +1413,233 @@ body.dark.kandura-admin-shell #mailbox-inbox .nav-pills .nav-link.active {
 body.kandura-admin-shell .image-preview--pending {
     display: none;
 }
+
+/* Phase 3 — Admin chrome aligned with the storefront's warm editorial surfaces. */
+body.kandura-admin-shell .header-container {
+    background: rgba(253, 252, 251, .92);
+    border-bottom: 1px solid rgba(42, 26, 23, .08);
+    box-shadow: 0 4px 24px rgba(42, 26, 23, .045);
+}
+
+body.kandura-admin-shell .header-container .navbar {
+    min-height: 60px;
+}
+
+body.kandura-admin-shell .header-container .navbar > .sidebarCollapse {
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 40px;
+    padding: 0;
+    border: 1px solid var(--ka-border);
+    border-radius: 50%;
+    background: var(--ka-ivory);
+    color: var(--ka-espresso);
+    transition: background-color .18s ease, border-color .18s ease, transform .18s ease;
+}
+
+body.kandura-admin-shell .header-container .navbar > .sidebarCollapse:hover {
+    border-color: rgba(212, 175, 55, .45);
+    background: rgba(212, 175, 55, .14);
+    transform: translateY(-1px);
+}
+
+body.kandura-admin-shell .header-container .navbar > .sidebarCollapse svg {
+    width: 19px;
+    height: 19px;
+}
+
+body.kandura-admin-shell .kandura-topbar-brand {
+    gap: 12px;
+}
+
+body.kandura-admin-shell .kandura-topbar-brand .theme-text a {
+    font-size: 23px !important;
+}
+
+body.kandura-admin-shell .action-area .nav-link {
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+    min-height: 40px;
+    border: 1px solid transparent;
+    border-radius: 50%;
+}
+
+body.kandura-admin-shell .action-area .nav-link:hover,
+body.kandura-admin-shell .action-area .nav-link:focus-visible {
+    border-color: rgba(212, 175, 55, .24);
+    background: rgba(212, 175, 55, .12);
+}
+
+/* Light sidebar: paper surface, espresso typography and restrained gold states. */
+body.kandura-admin-shell .sidebar-wrapper #sidebar {
+    border-color: rgba(212, 175, 55, .22);
+    background: var(--ka-paper);
+    box-shadow: 0 14px 34px rgba(42, 26, 23, .09);
+}
+
+body.kandura-admin-shell #sidebar .theme-brand {
+    border-bottom-color: var(--ka-border);
+}
+
+body.kandura-admin-shell #sidebar .theme-brand .theme-text a,
+body.kandura-admin-shell .sidebar-wrapper #sidebar .theme-brand .theme-text a {
+    color: var(--ka-espresso) !important;
+}
+
+body.kandura-admin-shell #sidebar .sidebar-toggle .sidebarCollapse {
+    border-color: var(--ka-border);
+    background: var(--ka-ivory);
+    color: var(--ka-espresso);
+}
+
+body.kandura-admin-shell #sidebar .sidebar-toggle .sidebarCollapse:hover {
+    border-color: rgba(212, 175, 55, .5);
+    background: rgba(212, 175, 55, .14);
+    color: var(--ka-espresso);
+}
+
+body.kandura-admin-shell #sidebar ul.menu-categories li.menu.menu-heading > .heading {
+    color: var(--ka-gold-muted);
+}
+
+body.kandura-admin-shell #sidebar ul.menu-categories li.menu > .dropdown-toggle {
+    color: #5d4c43;
+}
+
+body.kandura-admin-shell #sidebar ul.menu-categories li.menu > .dropdown-toggle svg:not(.badge-icon) {
+    color: #92744d;
+}
+
+body.kandura-admin-shell #sidebar ul.menu-categories li.menu > .dropdown-toggle svg.feather-chevron-right {
+    color: #a89a8c;
+}
+
+body.kandura-admin-shell #sidebar ul.menu-categories li.menu > .dropdown-toggle:hover {
+    border-color: rgba(212, 175, 55, .12) !important;
+    background: rgba(212, 175, 55, .10);
+    color: var(--ka-espresso);
+}
+
+body.kandura-admin-shell #sidebar ul.menu-categories li.menu > .dropdown-toggle:hover svg {
+    color: var(--ka-gold-muted);
+}
+
+body.kandura-admin-shell #sidebar ul.menu-categories li.menu.active > .dropdown-toggle,
+body.kandura-admin-shell #sidebar ul.menu-categories li.menu > .dropdown-toggle[aria-expanded="true"] {
+    border-color: rgba(212, 175, 55, .24) !important;
+    border-inline-start: 3px solid var(--ka-gold) !important;
+    background: rgba(212, 175, 55, .15);
+    color: var(--ka-espresso);
+    font-weight: 700;
+}
+
+body.kandura-admin-shell #sidebar ul.menu-categories li.menu.active > .dropdown-toggle svg,
+body.kandura-admin-shell #sidebar ul.menu-categories li.menu > .dropdown-toggle[aria-expanded="true"] svg {
+    color: var(--ka-gold-muted);
+}
+
+body.kandura-admin-shell #sidebar ul.menu-categories li.menu ul.submenu > li > a {
+    color: #78695f;
+}
+
+body.kandura-admin-shell #sidebar ul.menu-categories li.menu ul.submenu > li > a::before {
+    background: rgba(184, 143, 69, .55);
+}
+
+body.kandura-admin-shell #sidebar ul.menu-categories li.menu ul.submenu > li > a:hover,
+body.kandura-admin-shell #sidebar ul.menu-categories li.menu ul.submenu > li.active > a {
+    background: rgba(212, 175, 55, .11);
+    color: var(--ka-espresso) !important;
+}
+
+body.kandura-admin-shell #sidebar ul.menu-categories li.menu ul.submenu > li > a:hover::before,
+body.kandura-admin-shell #sidebar ul.menu-categories li.menu ul.submenu > li.active > a::before {
+    background: var(--ka-gold-muted);
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, .12);
+}
+
+/* Keep the same drawer behaviour while adapting its appearance on small screens. */
+@media (max-width: 991px) {
+    body.kandura-admin-shell .header-container .navbar > .sidebarCollapse {
+        display: inline-flex !important;
+    }
+
+    body.kandura-admin-shell .kandura-topbar-brand .theme-text a {
+        font-size: 16px !important;
+    }
+
+    body.kandura-admin-shell .kandura-brand-mark {
+        width: 36px;
+        height: 36px;
+        flex-basis: 36px;
+        border-radius: 50%;
+        font-size: 18px;
+    }
+}
+
+@media (max-width: 575px) {
+    body.kandura-admin-shell .action-area .nav-link {
+        width: 34px;
+        min-width: 34px;
+        height: 34px;
+        min-height: 34px;
+    }
+}
+
+/* Dark mode keeps the drawer dark without changing its structure or controls. */
+body.dark.kandura-admin-shell .sidebar-wrapper #sidebar {
+    border-color: rgba(212, 175, 55, .18);
+    background: #241a16;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, .24);
+}
+
+body.dark.kandura-admin-shell #sidebar .theme-brand {
+    border-bottom-color: rgba(255, 255, 255, .09);
+}
+
+body.dark.kandura-admin-shell #sidebar .theme-brand .theme-text a,
+body.dark.kandura-admin-shell .sidebar-wrapper #sidebar .theme-brand .theme-text a {
+    color: #f5ecdf !important;
+}
+
+body.dark.kandura-admin-shell #sidebar .sidebar-toggle .sidebarCollapse {
+    border-color: rgba(255, 255, 255, .12);
+    background: rgba(255, 255, 255, .06);
+    color: #f5ecdf;
+}
+
+body.dark.kandura-admin-shell #sidebar ul.menu-categories li.menu > .dropdown-toggle {
+    color: rgba(255, 250, 242, .82);
+}
+
+body.dark.kandura-admin-shell #sidebar ul.menu-categories li.menu > .dropdown-toggle svg:not(.badge-icon) {
+    color: #d7c7ad;
+}
+
+body.dark.kandura-admin-shell #sidebar ul.menu-categories li.menu > .dropdown-toggle:hover {
+    background: rgba(255, 255, 255, .075);
+    color: #fff;
+}
+
+body.dark.kandura-admin-shell #sidebar ul.menu-categories li.menu.active > .dropdown-toggle,
+body.dark.kandura-admin-shell #sidebar ul.menu-categories li.menu > .dropdown-toggle[aria-expanded="true"] {
+    border-color: rgba(212, 175, 55, .20) !important;
+    border-inline-start-color: var(--ka-gold) !important;
+    background: rgba(212, 175, 55, .13);
+    color: #f1d994;
+}
+
+body.dark.kandura-admin-shell #sidebar ul.menu-categories li.menu ul.submenu > li > a {
+    color: rgba(255, 250, 242, .68);
+}
+
+body.dark.kandura-admin-shell #sidebar ul.menu-categories li.menu ul.submenu > li > a:hover,
+body.dark.kandura-admin-shell #sidebar ul.menu-categories li.menu ul.submenu > li.active > a {
+    background: rgba(255, 255, 255, .07);
+    color: #f0d58d !important;
+}
+
