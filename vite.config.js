@@ -68,6 +68,7 @@ export default defineConfig({
 
                 // --- Apps
                 "resources/scss/light/assets/pages/customer-list.scss",
+                'resources/scss/dark/assets/pages/customer-list.scss',
 
                 'resources/scss/light/assets/apps/blog-create.scss',
                 'resources/scss/light/assets/apps/blog-post.scss',
