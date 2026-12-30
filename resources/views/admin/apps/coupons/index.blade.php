@@ -81,7 +81,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach($coupons as $coupon)
+                            @forelse($coupons as $coupon)
                             <tr class="fade-in" data-aos="fade-up" data-aos-delay="{{ $loop->index * 50 }}">
                                 <td>
                                     <span class="fw-bold text-primary">#{{ $coupon->code }}</span>
@@ -126,7 +126,19 @@
                                     </div>
                                 </td>
                             </tr>
-                            @endforeach
+                            @empty
+                            <tr>
+                                <td colspan="7" class="py-5">
+                                    <div class="ka-empty-state" role="status">
+                                        <span class="ka-empty-state__mark" aria-hidden="true">K</span>
+                                        <strong>{{ __('menu.no_coupons_found') }}</strong>
+                                        @if(request()->hasAny(['q', 'type', 'status']))
+                                            <a href="{{ route('admin.coupons.index') }}" class="ka-empty-state__link">{{ __('menu.clear_filters') }}</a>
+                                        @endif
+                                    </div>
+                                </td>
+                            </tr>
+                            @endforelse
                         </tbody>
                     </table>
                 </div>
