@@ -139,7 +139,10 @@ class DesignService
 
     public function deleteDesign(Design $design)
     {
-        delete_media($design);
-        $design->delete();
+        return DB::transaction(function () use ($design) {
+            delete_media($design);
+
+            return $design->delete();
+        });
     }
 }

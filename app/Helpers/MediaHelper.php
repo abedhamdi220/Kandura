@@ -2,6 +2,8 @@
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
 if (! function_exists('resolve_media_disk')) {
@@ -13,72 +15,145 @@ if (! function_exists('resolve_media_disk')) {
     }
 }
 
+if (! function_exists('remove_media_object')) {
+    /**
+     * Best-effort object cleanup that must not mask a database exception.
+     */
+    function remove_media_object(string $disk, string $path): void
+    {
+        try {
+            if (! Storage::disk($disk)->delete($path)) {
+                Log::warning('Unable to delete a media object.', [
+                    'disk' => $disk,
+                    'path' => $path,
+                ]);
+            }
+        } catch (\Throwable $exception) {
+            report($exception);
+        }
+    }
+}
+
 if (! function_exists('store_media')) {
+    /**
+     * Store uploaded objects before writing their metadata. If the caller's
+     * transaction later rolls back, remove the objects through its rollback
+     * callback. Do not start a nested transaction here: Laravel associates
+     * rollback callbacks with the current transaction level.
+     */
     function store_media(Model $model, $files, string $folder = 'uploads', ?string $disk = null)
     {
         if (empty($files) || ! method_exists($model, 'media')) {
             return null;
         }
 
+        $isMultiple = is_array($files);
+        $uploads = $isMultiple ? array_values($files) : [$files];
+        $uploads = array_values(array_filter(
+            $uploads,
+            fn ($file): bool => $file instanceof UploadedFile && $file->isValid()
+        ));
+
+        if ($uploads === []) {
+            return $isMultiple ? [] : null;
+        }
+
         $disk = resolve_media_disk($disk);
-
-        if (is_array($files)) {
-            $savedMedia = [];
-
-            try {
-                foreach ($files as $file) {
-                    $media = store_media($model, $file, $folder, $disk);
-
-                    if ($media) {
-                        $savedMedia[] = $media;
-                    }
-                }
-            } catch (\Throwable $exception) {
-                foreach ($savedMedia as $media) {
-                    Storage::disk($media->storageDisk())->delete($media->file_path);
-                    $media->delete();
-                }
-
-                throw $exception;
-            }
-
-            return $savedMedia;
-        }
-
-        if (!$files instanceof UploadedFile || !$files->isValid()) {
-            return null;
-        }
-
-        $path = $files->store($folder, $disk);
-
-        if (!is_string($path) || $path === '') {
-            throw new \RuntimeException("Unable to store uploaded media on disk [{$disk}].");
-        }
-
-        $mimeType = $files->getMimeType();
+        $savedMedia = [];
+        $storedObjects = [];
 
         try {
-            return $model->media()->create([
-                'file_name' => $files->getClientOriginalName(),
-                'file_path' => $path,
-                'mime_type' => $mimeType,
-                'file_type' => is_string($mimeType) && str_contains($mimeType, '/')
-                    ? explode('/', $mimeType, 2)[0]
-                    : null,
-                'file_size' => $files->getSize() ?: null,
-                'disk' => $disk,
-            ]);
+            foreach ($uploads as $file) {
+                $path = $file->store($folder, $disk);
+
+                if (! is_string($path) || $path === '') {
+                    throw new \RuntimeException("Unable to store uploaded media on disk [{$disk}].");
+                }
+
+                $storedObjects[] = [
+                    'disk' => $disk,
+                    'path' => $path,
+                ];
+
+                DB::afterRollBack(static function () use ($disk, $path): void {
+                    remove_media_object($disk, $path);
+                });
+
+                $mimeType = $file->getMimeType();
+
+                $savedMedia[] = $model->media()->create([
+                    'file_name' => $file->getClientOriginalName(),
+                    'file_path' => $path,
+                    'mime_type' => $mimeType,
+                    'file_type' => is_string($mimeType) && str_contains($mimeType, '/')
+                        ? explode('/', $mimeType, 2)[0]
+                        : null,
+                    'file_size' => $file->getSize() ?: null,
+                    'disk' => $disk,
+                ]);
+            }
         } catch (\Throwable $exception) {
-            Storage::disk($disk)->delete($path);
+            foreach ($savedMedia as $media) {
+                try {
+                    $media->delete();
+                } catch (\Throwable $cleanupException) {
+                    report($cleanupException);
+                }
+            }
+
+            foreach ($storedObjects as $object) {
+                remove_media_object($object['disk'], $object['path']);
+            }
+
             throw $exception;
         }
+
+        return $isMultiple ? $savedMedia : $savedMedia[0];
+    }
+}
+
+if (! function_exists('delete_media_records')) {
+    /**
+     * Delete metadata transactionally and remove the backing objects only
+     * after the outermost database transaction has committed.
+     */
+    function delete_media_records($mediaItems): void
+    {
+        $mediaItems = collect($mediaItems)->filter()->values();
+
+        if ($mediaItems->isEmpty()) {
+            return;
+        }
+
+        DB::transaction(function () use ($mediaItems): void {
+            $objects = $mediaItems
+                ->filter(fn ($media): bool => is_string($media->file_path) && $media->file_path !== '')
+                ->map(fn ($media): array => [
+                    'disk' => $media->storageDisk(),
+                    'path' => $media->file_path,
+                ])
+                ->values()
+                ->all();
+
+            foreach ($mediaItems as $media) {
+                $media->delete();
+            }
+
+            if ($objects !== []) {
+                DB::afterCommit(static function () use ($objects): void {
+                    foreach ($objects as $object) {
+                        remove_media_object($object['disk'], $object['path']);
+                    }
+                });
+            }
+        });
     }
 }
 
 if (! function_exists('delete_media')) {
     /**
-     * Delete media using the disk recorded on each row.
-     * Legacy rows without a disk value are kept on public for compatibility.
+     * Delete media metadata now and the corresponding objects after commit.
+     * Legacy rows without a disk value continue to use the public disk.
      */
     function delete_media(Model $model, ?string $legacyDisk = 'public'): void
     {
@@ -86,12 +161,19 @@ if (! function_exists('delete_media')) {
             return;
         }
 
-        foreach ($model->media()->get() as $media) {
-            $disk = resolve_media_disk($media->disk ?: $legacyDisk ?: 'public');
+        $mediaItems = $model->media()->get();
 
-            Storage::disk($disk)->delete($media->file_path);
-            $media->delete();
+        if ($legacyDisk !== 'public') {
+            // Preserve the legacy argument for callers that explicitly pass
+            // a disk, while recorded disk values remain authoritative.
+            $mediaItems->each(function ($media) use ($legacyDisk): void {
+                if (! is_string($media->disk) || $media->disk === '') {
+                    $media->setAttribute('disk', $legacyDisk);
+                }
+            });
         }
+
+        delete_media_records($mediaItems);
     }
 }
 
@@ -103,9 +185,7 @@ if (! function_exists('update_media')) {
         bool $replace = true,
         ?string $disk = null
     ) {
-        $disk = resolve_media_disk($disk);
-
-        if (!$replace) {
+        if (! $replace) {
             return store_media($model, $files, $folder, $disk);
         }
 
@@ -115,19 +195,16 @@ if (! function_exists('update_media')) {
             return null;
         }
 
-        // Save new objects first; keep the previous image if storage fails.
+        // Keep this method in the caller's transaction so new-file rollback
+        // cleanup and old-file after-commit cleanup share the same boundary.
         $previousMedia = $model->media()->get();
         $newMedia = store_media($model, $files, $folder, $disk);
 
-        if (!$newMedia) {
+        if (! $newMedia) {
             return null;
         }
 
-        foreach ($previousMedia as $media) {
-            Storage::disk($media->storageDisk())->delete($media->file_path);
-            $media->delete();
-        }
-
+        delete_media_records($previousMedia);
         $model->unsetRelation('media');
 
         return $newMedia;
