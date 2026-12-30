@@ -28,7 +28,7 @@ document.addEventListener('DOMContentLoaded', function() {
         fill: {
             opacity: 0.3
         },
-        colors: ['#4361ee'],
+        colors: ['#b8941f'],
         tooltip: {
             fixed: {
                 enabled: false
@@ -68,7 +68,7 @@ document.addEventListener('DOMContentLoaded', function() {
             curve: 'smooth',
             width: 2
         },
-        colors: ['#e7515a'],
+        colors: ['#3e2723'],
         fill: {
             opacity: 0.3
         },
@@ -108,7 +108,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 show: false
             }
         },
-        colors: ['#5c1ac3', '#ffbb44'],
+        colors: ['#3e2723', '#d4af37'],
         plotOptions: {
             bar: {
                 horizontal: false,
