@@ -1,57 +1,49 @@
-// Dark Mode Override
-body.dark, body.layout-dark {
-    --perm-card-bg: #0e1726;
-    --perm-card-border: #1b2e4b;
-    --perm-text-main: #bfc9d4;
-    --perm-footer-bg: rgba(14, 23, 38, 0.9);
-    --perm-role-active-bg: rgba(67, 97, 238, 0.15);
-
-    /* تعديل الألوان لراحة العين في الظلام */
-    --perm-inherited-bg: rgba(0, 171, 85, 0.15);
-    --perm-manual-bg: rgba(67, 97, 238, 0.15);
+/* Dark admin permissions — Kandura Atelier */
+body.dark.kandura-admin-shell {
+    --perm-card-bg: #251b17;
+    --perm-card-border: rgba(255, 255, 255, .12);
+    --perm-text-main: #f1e7da;
+    --perm-footer-bg: rgba(37, 27, 23, .92);
+    --perm-role-active-bg: rgba(212, 175, 55, .18);
+    --perm-inherited-bg: rgba(0, 171, 85, .15);
+    --perm-manual-bg: rgba(212, 175, 55, .16);
 
     .card {
-        background-color: #0e1726;
-        border: 1px solid #1b2e4b;
+        background-color: #251b17;
+        border-color: rgba(255, 255, 255, .10);
     }
 
     .permission-group-card {
-        background: #0e1726;
-        border: 1px solid #1b2e4b;
-        border-radius: 8px;
+        background: #251b17;
+        border: 1px solid rgba(255, 255, 255, .12);
+        border-radius: 14px;
     }
 
     .group-header {
-        background: #191e3a;
+        background: #2a1a17;
         padding: 12px 15px;
-        border-bottom: 1px solid #1b2e4b;
-        color: #e0e6ed;
+        border-bottom: 1px solid rgba(255, 255, 255, .10);
+        color: #f1e7da;
     }
 
-    .group-body {
-        padding: 15px;
-    }
+    .group-body { padding: 15px; }
+    .text-main { color: #f1e7da; }
+    .text-muted { color: #c2b5a8 !important; }
 
-    .text-main { color: #bfc9d4; }
-    .text-muted { color: #888ea8 !important; }
-
-    .permission-item:hover {
-        background-color: #191e3a;
-    }
+    .permission-item:hover { background-color: #30221d; }
 
     .permission-footer {
         background-color: var(--perm-footer-bg) !important;
-        border-top: 1px solid #1b2e4b;
+        border-top: 1px solid rgba(255, 255, 255, .10);
         backdrop-filter: blur(5px);
     }
 
-    /* Input Fields */
     .form-control {
-        background-color: #1b2e4b;
-        border-color: #1b2e4b;
-        color: #009688;
+        background-color: #1d1512;
+        border-color: rgba(255, 255, 255, .14);
+        color: #f1e7da;
 
-        &::placeholder { color: #888ea8; }
-        &:focus { border-color: #009688; }
+        &::placeholder { color: #c2b5a8; }
+        &:focus { border-color: #d4af37; }
     }
 }
