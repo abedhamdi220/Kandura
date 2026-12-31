@@ -13,17 +13,11 @@
 @section('content')
 <div class="layout-px-spacing">
 
-<section class="ka-admin-page-intro" aria-labelledby="ka-invoices-title">
-        <div class="ka-admin-page-intro__copy">
-            <span class="ka-admin-page-intro__eyebrow">KANDURA ATELIER <span aria-hidden="true">/</span> ADMIN STUDIO</span>
-            <h1 id="ka-invoices-title">{{ __('menu.Invoice List') }}</h1>
-            <p>{{ __('menu.invoices_overview') }}</p>
-        </div>
-        <div class="ka-admin-page-intro__meta">
-            <span class="ka-admin-page-intro__meta-label">{{ app()->getLocale() === 'ar' ? 'التاريخ' : 'Date' }}</span>
-            <time datetime="{{ now()->toDateString() }}">{{ now()->translatedFormat('l، d F Y') }}</time>
-        </div>
-    </section>
+@include('admin.partials.page-intro', [
+    'id' => 'ka-invoices-title',
+    'title' => __('menu.Invoice List'),
+    'description' => __('menu.invoices_overview'),
+])
 
     <div class="row layout-top-spacing">
         <div class="col-12">
