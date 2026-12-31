@@ -12,10 +12,15 @@
 
 @section('content')
 <div class="layout-px-spacing">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h4 class="mb-0">{{ __('menu.coupons') }}</h4>
-        <a href="{{ route('admin.coupons.create') }}" class="btn btn-primary">{{ __('menu.add_new_coupon') }}</a>
-    </div>
+@include('admin.partials.page-intro', [
+    'id' => 'ka-coupons-title',
+    'title' => __('menu.coupons'),
+    'description' => __('menu.coupons_overview'),
+    'action' => [
+        'url' => route('admin.coupons.create'),
+        'label' => __('menu.add_new_coupon'),
+    ],
+])
 
     <div class="row layout-top-spacing">
         <div class="col-xl-12 col-lg-12 col-sm-12 layout-spacing">
@@ -81,16 +86,16 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach($coupons as $coupon)
+                            @forelse($coupons as $coupon)
                             <tr class="fade-in" data-aos="fade-up" data-aos-delay="{{ $loop->index * 50 }}">
                                 <td>
                                     <span class="fw-bold text-primary">#{{ $coupon->code }}</span>
                                 </td>
                                 <td>
-                                    <span class="badge badge-light-secondary">{{ $coupon->type }}</span>
+                                    <span class="badge badge-light-secondary">{{ $coupon->type->label() }}</span>
                                 </td>
                                 <td>
-                                    {{ $coupon->value }} {{ $coupon->type == 'percentage' ? '%' : __('menu.AED') }}
+                                    {{ $coupon->value }} {{ $coupon->type->value === 'percentage' ? '%' : __('menu.currency_code') }}
                                 </td>
                                 <td>
                                     <span class="text-info">{{ $coupon->quantity }}</span> / {{ $coupon->limit > 0 ? $coupon->limit : __('menu.unlimited') }}
@@ -103,7 +108,7 @@
                                     @endif
                                 </td>
                                 <td>
-                                    {{ $coupon->expires_at ? $coupon->expires_at->format('Y-m-d') : __('menu.Never') }}
+                                    {{ $coupon->expires_at ? $coupon->expires_at->translatedFormat('d F Y') : __('menu.never') }}
                                 </td>
                                 <td class="text-center">
                                     <div class="dropdown">
@@ -126,7 +131,19 @@
                                     </div>
                                 </td>
                             </tr>
-                            @endforeach
+                            @empty
+                            <tr>
+                                <td colspan="7" class="py-5">
+                                    <div class="ka-empty-state" role="status">
+                                        <span class="ka-empty-state__mark" aria-hidden="true">K</span>
+                                        <strong>{{ __('menu.no_coupons_found') }}</strong>
+                                        @if(request()->hasAny(['q', 'type', 'status']))
+                                            <a href="{{ route('admin.coupons.index') }}" class="ka-empty-state__link">{{ __('menu.clear_filters') }}</a>
+                                        @endif
+                                    </div>
+                                </td>
+                            </tr>
+                            @endforelse
                         </tbody>
                     </table>
                 </div>

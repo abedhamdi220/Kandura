@@ -6,33 +6,25 @@
 
 @section('content')
 
-<div class="row layout-top-spacing">
+@include('admin.partials.page-intro', [
+    'id' => 'ka-order-detail-title',
+    'title' => __('menu.order') . ' ' . $order->formatted_order_number,
+    'description' => __('messages.' . ucfirst($order->status?->value ?? 'pending')),
+    'introDateValue' => $order->created_at,
+    'hideOnPrint' => true,
+    'action' => [
+        'url' => route('admin.orders.index'),
+        'label' => __('menu.Back'),
+    ],
+    'printAction' => true,
+])
 
-    <div class="col-12 mb-4 d-print-none">
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-            <div>
-                <h3 class="fw-bold mb-0">Order <span class="text-primary">#{{ $order->id }}</span></h3>
-                <span class="text-muted small">
-                    <i class="bi bi-clock me-1"></i> {{ $order->created_at->format('Y-m-d h:i A') }}
-                </span>
-            </div>
-
-            <div class="d-flex gap-2">
-                <a href="{{ route('admin.orders.index') }}" class="btn btn-outline-secondary">
-                    <i data-feather="arrow-left" class="me-1"></i>
-                    {{ __('menu.Back To Index') }}
-                </a>
-                <button class="btn btn-primary" onclick="window.print()">
-                    <i class="bi bi-printer me-1"></i> {{ __('menu.Print') }}
-                </button>
-            </div>
-        </div>
-    </div>
+<div class="row layout-top-spacing kandura-order-detail-page">
 
     {{-- Header for Print Only --}}
     <div class="d-none d-print-block mb-4 text-center">
-        <h2>Order Invoice #{{ $order->id }}</h2>
-        <p>{{ config('app.name') }} - {{ date('Y-m-d') }}</p>
+        <h2>{{ __('menu.order_invoice') }} {{ $order->formatted_order_number }}</h2>
+        <p>{{ __('menu.brand_name') }} · {{ __('menu.date') }}: {{ $order->created_at->translatedFormat('d F Y') }}</p>
     </div>
 
     <div class="col-xl-8 col-lg-8 col-md-12 col-sm-12 layout-spacing">
@@ -49,7 +41,7 @@
                             <th width="45%">{{ __('menu.Design') }}</th>
                             <th class="text-center">{{ __('menu.Size') }}</th>
                             <th class="text-center">{{ __('menu.Unit Price') }}</th>
-                            <th class="text-center">{{ __('menu.AED') }}</th>
+                            <th class="text-center">{{ __('invoice.qty') }}</th>
                             <th class="text-end">{{ __('menu.Total') }}</th>
                         </tr>
                     </thead>
@@ -60,15 +52,15 @@
                                 <div class="d-flex align-items-center">
                                     <div class="flex-shrink-0">
                                         {{-- Placeholder if image fails --}}
-                                        <img src="{{ $item->design->media->first()?->getUrl() ?? asset('assets/kandura-mark.svg') }}"
-                                             alt="Design image unavailable"
+                                        <img src="{{ $item->design?->media?->first()?->getUrl() ?? asset('assets/kandura-mark.svg') }}"
+                                             alt="{{ $item->design?->name ?? __('menu.Design Image') }}"
                                              width="60" height="60"
                                              class="rounded shadow-sm"
                                              style="object-fit: cover;"
                                              onerror="this.onerror=null; this.src='{{ asset('assets/kandura-mark.svg') }}'">
                                     </div>
                                     <div class="flex-grow-1 ms-3">
-                                        <h6 class="mb-1 fw-bold">{{ $item->design->name['ar'] ?? $item->design->name['en'] ?? $item->design->name }}</h6>
+                                        <h6 class="mb-1 fw-bold">{{ $item->design?->name ?? __('menu.Unknown') }}</h6>
                                         @if($item->selectedOptions->count() > 0)
                                         <div class="d-flex flex-wrap gap-1">
                                             @foreach($item->selectedOptions as $option)
@@ -79,10 +71,10 @@
                                     </div>
                                 </div>
                             </td>
-                            <td class="text-center"><span class="badge badge-light-info">{{ $item->size->name ?? '-' }}</span></td>
-                            <td class="text-center">{{ number_format($item->unit_price, 2) }}</td>
+                            <td class="text-center"><span class="badge badge-light-info">{{ $item->size?->name ?? '-' }}</span></td>
+                            <td class="text-center">{{ number_format($item->unit_price, 2) }} {{ __('menu.currency_code') }}</td>
                             <td class="text-center fw-bold">{{ $item->quantity }}</td>
-                            <td class="text-end fw-bold">{{ number_format($item->subtotal, 2) }}</td>
+                            <td class="text-end fw-bold">{{ number_format($item->subtotal, 2) }} {{ __('menu.currency_code') }}</td>
                         </tr>
                         @endforeach
                     </tbody>
@@ -94,25 +86,25 @@
                     <div class="order-summary-box">
                         <div class="d-flex justify-content-between mb-2">
                             <span class="text-muted">{{ __('menu.Subtotal') }}:</span>
-                            <span class="fw-bold">{{ number_format($order->designs_total, 2) }}</span>
+                            <span class="fw-bold">{{ number_format($order->designs_total, 2) }} {{ __('menu.currency_code') }}</span>
                         </div>
                         <div class="d-flex justify-content-between mb-2">
                             <span class="text-muted">{{ __('menu.Shipping') }}:</span>
-                            <span>{{ number_format($order->shipping_cost, 2) }}</span>
+                            <span>{{ number_format($order->shipping_cost, 2) }} {{ __('menu.currency_code') }}</span>
                         </div>
                          @if($order->discount_amount > 0)
                         <div class="d-flex justify-content-between mb-2 text-success">
                             <span>{{ __('menu.Discount') }}:</span>
-                            <span>- {{ number_format($order->discount_amount, 2) }}</span>
+                            <span>- {{ number_format($order->discount_amount, 2) }} {{ __('menu.currency_code') }}</span>
                         </div>
                         @endif
                         <div class="d-flex justify-content-between mb-3 border-bottom pb-2">
                             <span class="text-muted">{{ __('menu.Tax') }}:</span>
-                            <span>{{ number_format($order->tax ?? 0, 2) }}</span>
+                            <span>{{ number_format($order->tax ?? 0, 2) }} {{ __('menu.currency_code') }}</span>
                         </div>
                         <div class="d-flex justify-content-between align-items-center">
                             <span class="h6 mb-0 fw-bold">{{ __('menu.Grand Total') }}:</span>
-                            <span class="h4 mb-0 text-primary fw-bold">{{ number_format($order->grand_total, 2) }}</span>
+                            <span class="h4 mb-0 text-primary fw-bold">{{ number_format($order->grand_total, 2) }} {{ __('menu.currency_code') }}</span>
                         </div>
                     </div>
                 </div>
@@ -131,7 +123,7 @@
                     <div class="p-3 border rounded">
                         <div class="d-flex justify-content-between align-items-start">
                             <div>
-                                <h6 class="fw-bold">{{ $review->customer->name ?? $review->customer->profile->name ?? __('menu.Unknown') }}</h6>
+                                <h6 class="fw-bold">{{ $review->customer?->name ?? $review->customer?->profile?->name ?? __('menu.Unknown') }}</h6>
                                 <p class="mb-1 text-muted">{{ $review->comment }}</p>
                             </div>
                             <div class="text-warning text-nowrap">
@@ -140,7 +132,7 @@
                                 @endfor
                             </div>
                         </div>
-                        <small class="text-muted d-block mt-1 text-end">{{ $review->created_at->format('Y-m-d') }}</small>
+                        <small class="text-muted d-block mt-1 text-end">{{ $review->created_at->translatedFormat('d F Y') }}</small>
                     </div>
                 </div>
                 @endforeach
@@ -159,12 +151,12 @@
             <div class="text-center mb-3">
                 {{-- Updated Avatar Logic --}}
                 <div class="avatar avatar-xl mb-2 mx-auto" style="width: 80px; height: 80px;">
-                    <img src="{{ $order->customer->profile->avatar_url }}"
-                         alt="avatar"
+                    <img src="{{ $order->customer?->profile?->avatar_url ?? asset('assets/kandura-mark.svg') }}"
+                         alt="{{ $order->customer?->profile?->name ?? __('menu.na') }}"
                          class="rounded-circle"
                          style="width: 100%; height: 100%; object-fit: cover; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
                 </div>
-                <h6 class="fw-bold">{{ $order->customer->profile->name ?? 'N/A' }}</h6>
+                <h6 class="fw-bold">{{ $order->customer?->profile?->name ?? __('menu.na') }}</h6>
             </div>
 
             <div class="customer-detail-row">
@@ -173,17 +165,27 @@
                 </div>
                 <div>
                     <small class="text-muted d-block">{{ __('menu.phone') }}</small>
-                    <span class="fw-bold">{{ $order->customer->phone }}</span>
+                    <span class="fw-bold">{{ $order->customer?->phone ?? __('menu.na') }}</span>
                 </div>
             </div>
 
+            @php
+                $orderAddress = $order->address;
+                $orderAddressSummary = collect([
+                    $orderAddress?->street,
+                    $orderAddress?->details,
+                    $orderAddress?->house_number,
+                    $orderAddress?->city?->name,
+                    $orderAddress?->country?->name,
+                ])->filter(fn ($value) => filled($value))->implode(', ');
+            @endphp
             <div class="customer-detail-row">
                 <div class="icon-wrapper me-3 text-center" style="width: 30px;">
                     <i class="bi bi-geo-alt text-primary fs-5"></i>
                 </div>
-                <div>
+                <div class="min-w-0">
                     <small class="text-muted d-block">{{ __('menu.address') }}</small>
-                    <span>{{ $order->address_id ?? 'No Address info' }}</span>
+                    <span class="d-block text-break">{{ $orderAddressSummary ?: __('menu.na') }}</span>
                 </div>
             </div>
         </div>
@@ -194,7 +196,7 @@
             @if(session('success'))
             <div class="alert alert-light-success alert-dismissible fade show border-0 mb-4" role="alert">
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                <strong>Success!</strong> {{ session('success') }}
+                {{ session('success') }}
             </div>
             @endif
 
@@ -204,8 +206,8 @@
                     <label class="form-label text-muted small fw-bold">{{ __('menu.Order Status') }}</label>
                     <select name="status" class="form-select form-select-lg">
                         @foreach($statuses as $status)
-                        <option value="{{ $status }}" {{ $order->status == $status ? 'selected' : '' }}>
-                            {{ ucfirst($status) }}
+                        <option value="{{ $status }}" {{ $order->status?->value === $status ? 'selected' : '' }}>
+                            {{ __('messages.' . ucfirst($status)) }}
                         </option>
                         @endforeach
                     </select>

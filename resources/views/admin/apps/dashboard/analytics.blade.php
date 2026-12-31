@@ -8,6 +8,12 @@
 @endsection
 
 @section('content')
+@include('admin.partials.page-intro', [
+    'id' => 'ka-analytics-title',
+    'title' => __('menu.statistics'),
+    'description' => __('menu.new_customers_overview'),
+])
+
 <div class="row layout-top-spacing kandura-dashboard-analytics">
 
     {{-- Statistics Widget: Customers --}}
@@ -129,7 +135,14 @@
                 </div>
             </div>
             <div class="widget-content">
-                <div id="uniqueVisits"></div>
+                @if (array_sum($chartSeries) > 0)
+                    <div id="uniqueVisits"></div>
+                @else
+                    <div class="ka-chart-empty-state" role="status">
+                        <span class="ka-chart-empty-state__mark" aria-hidden="true">K</span>
+                        <p>{{ __('menu.no_customer_data') }}</p>
+                    </div>
+                @endif
             </div>
         </div>
     </div>
@@ -159,8 +172,8 @@
                                     <h5>{{ __('menu.' . $txn->type->value) }} : <span>{{ __('menu.AED') }}
                                             {{ number_format($txn->amount, 2) }}</span></h5>
                                 </div>
-                                <p>{{ $txn->created_at->format('d M, H:i') }} -
-                                    {{ $txn->wallet->customer->profile->name ?? __('menu.customer') }}</p>
+                                <p>{{ $txn->created_at->translatedFormat('d F, H:i') }} -
+                                    {{ $txn->wallet?->customer?->profile?->name ?? __('menu.customer') }}</p>
                             </div>
                         </div>
                         @empty

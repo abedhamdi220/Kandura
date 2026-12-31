@@ -14,14 +14,23 @@
 @section('content')
 <div class="layout-px-spacing admins-page">
 
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h4 class="mb-0">{{ __('menu.Admin Management') }}</h4>
-        <div class="d-flex gap-2">
-            @can('create', App\Models\Admin::class)
-            <a href="{{ route('admin.admins.create') }}" class="btn btn-primary">{{ __('menu.add_new_admin') }}</a>
-            @endcan
-        </div>
-    </div>
+@php
+    $pageIntroAction = null;
+@endphp
+@can('create', App\Models\Admin::class)
+    @php
+        $pageIntroAction = [
+            'url' => route('admin.admins.create'),
+            'label' => __('menu.add_new_admin'),
+        ];
+    @endphp
+@endcan
+@include('admin.partials.page-intro', [
+    'id' => 'ka-admins-title',
+    'title' => __('menu.Admin Management'),
+    'description' => __('menu.admins_overview'),
+    'action' => $pageIntroAction,
+])
 
     <div class="row layout-top-spacing">
         <div class="col-12">
@@ -101,12 +110,12 @@
                                 <td class="d-flex align-items-center gap-2">
                                     <div class="usr-img-frame me-2 rounded-circle">
                                         @php
-                                            $avatarUrl = $admin->profile->avatarUrl ?? Vite::asset('resources/images/profile-12.jpeg');
+                                            $avatarUrl = $admin->profile?->avatar_url ?? Vite::asset('resources/images/profile-12.jpeg');
                                         @endphp
                                         <img alt="avatar" class="img-fluid rounded-circle ka-admin-avatar" src="{{ $avatarUrl }}">
                                     </div>
                                     <div class="d-flex flex-column">
-                                        <span class="fw-bold">{{ optional($admin->profile)->name ?? $admin->email ?? 'N/A' }}</span>
+                                        <span class="fw-bold">{{ $admin->profile?->name ?? $admin->email ?? __('menu.na') }}</span>
                                         <small class="text-muted">ID: {{ $admin->id }}</small>
                                     </div>
                                 </td>
@@ -157,7 +166,7 @@
                                     @endif
                                 </td>
 
-                                <td>{{ optional($admin->created_at)->format('d M') }}</td>
+                                <td>{{ optional($admin->created_at)->translatedFormat('d F') }}</td>
 
                                 <td class="text-center">
                                     <div class="dropdown">

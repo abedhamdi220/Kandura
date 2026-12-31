@@ -7,6 +7,15 @@
 @endsection
 
 @section('content')
+@include('admin.partials.page-intro', [
+    'id' => 'ka-coupon-edit-title',
+    'title' => __('menu.edit_coupon'),
+    'description' => __('menu.coupons_overview'),
+    'action' => [
+        'url' => route('admin.coupons.index'),
+        'label' => __('menu.Back'),
+    ],
+])
 <div class="row layout-top-spacing">
     <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
         <div class="doc-container kandura-coupon-form">
@@ -18,10 +27,6 @@
                     <div class="col-xl-9">
                         <div class="invoice-content">
                             <div class="invoice-detail-body p-4">
-                                <div class="invoice-detail-title mb-4">
-                                    <h4>{{ __('menu.edit_coupon') }}:  <span class="text-primary">#{{ $coupon->code }}</span></h4>
-                                </div>
-
                                 <div class="invoice-detail-header">
                                     <div class="row g-4">
                                         <!-- Coupon Code -->
@@ -38,8 +43,8 @@
                                             <div class="form-group">
                                                 <label for="type" class="form-label">{{ __('menu.discount_type') }}</label>
                                                 <select class="form-select" id="type" name="type">
-                                                    <option value="fixed" {{ old('type', $coupon->type) == 'fixed' ? 'selected' : '' }}>{{ __('menu.fixed_amount') }}</option>
-                                                    <option value="percentage" {{ old('type', $coupon->type) == 'percentage' ? 'selected' : '' }}>{{ __('menu.percentage') }}</option>
+                                                    <option value="fixed" {{ old('type', $coupon->type->value) == 'fixed' ? 'selected' : '' }}>{{ __('menu.fixed_amount') }}</option>
+                                                    <option value="percentage" {{ old('type', $coupon->type->value) == 'percentage' ? 'selected' : '' }}>{{ __('menu.percentage') }}</option>
                                                 </select>
                                                 @error('type') <div class="text-danger mt-1">{{ $message }}</div> @enderror
                                             </div>

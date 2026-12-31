@@ -105,7 +105,10 @@
                              @if(isset($unreadCount) && $unreadCount > 0)
                                  {{-- Usually marking read requires manage/update permission --}}
                                  @can('notifications.mark_read')
-                                     <a href="{{ route('admin.notifications.readAll') }}" class="btn btn-outline-primary btn-sm flex-grow-1">{{ __('menu.mark_read') ?? 'Mark Read' }}</a>
+                                     <form action="{{ route('admin.notifications.readAll') }}" method="POST" class="flex-grow-1 ms-1">
+                                         @csrf
+                                         <button type="submit" class="btn btn-outline-primary btn-sm w-100">{{ __('menu.mark_read') }}</button>
+                                     </form>
                                  @endcan
                              @endif
                         </div>

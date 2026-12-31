@@ -7,6 +7,15 @@
 @endsection
 
 @section('content')
+@include('admin.partials.page-intro', [
+    'id' => 'ka-coupon-create-title',
+    'title' => __('menu.create_new_coupon'),
+    'description' => __('menu.coupons_overview'),
+    'action' => [
+        'url' => route('admin.coupons.index'),
+        'label' => __('menu.Back'),
+    ],
+])
 <div class="row layout-top-spacing">
     <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
         <div class="doc-container kandura-coupon-form">
@@ -17,17 +26,13 @@
 
                         <div class="invoice-content">
                             <div class="invoice-detail-body p-4">
-                                <div class="invoice-detail-title mb-4">
-                                    <h4>{{ __('menu.create_new_coupon') }}</h4>
-                                </div>
-
                                 <div class="invoice-detail-header">
                                     <div class="row g-4">
                                         <!-- Coupon Code -->
                                         <div class="col-md-6">
                                             <div class="form-group">
                                                 <label for="code" class="form-label">{{ __('menu.coupon_code') }} <span class="text-danger">*</span></label>
-                                                <input type="text" class="form-control" id="code" name="code" placeholder="e.g. SUMMER2024" value="{{ old('code') }}" required>
+                                                <input type="text" class="form-control" id="code" name="code" placeholder="{{ __('menu.coupon_code_example') }}" value="{{ old('code') }}" required>
                                                 @error('code') <div class="text-danger mt-1">{{ $message }}</div> @enderror
                                             </div>
                                         </div>
@@ -48,7 +53,7 @@
                                         <div class="col-md-6">
                                             <div class="form-group">
                                                 <label for="value" class="form-label">{{ __('menu.discount_value') }} <span class="text-danger">*</span></label>
-                                                <input type="number" step="0.01" class="form-control" id="value" name="value" placeholder="e.g. 10.00" value="{{ old('value') }}" required>
+                                                <input type="number" step="0.01" class="form-control" id="value" name="value" placeholder="{{ __('menu.discount_value_example') }}" value="{{ old('value') }}" required>
                                                 @error('value') <div class="text-danger mt-1">{{ $message }}</div> @enderror
                                             </div>
                                         </div>
@@ -66,7 +71,7 @@
                                         <div class="col-md-6">
                                             <div class="form-group">
                                                 <label for="limit" class="form-label">{{ __('menu.usage_limit') }} <span class="text-danger">*</span></label>
-                                                <input type="number" class="form-control" id="limit" name="limit" placeholder="Max number of redemptions" value="{{ old('limit') }}" required>
+                                                <input type="number" class="form-control" id="limit" name="limit" placeholder="{{ __('menu.redemption_limit_placeholder') }}" value="{{ old('limit') }}" required>
                                                 @error('limit') <div class="text-danger mt-1">{{ $message }}</div> @enderror
                                             </div>
                                         </div>
@@ -81,7 +86,7 @@
                             <div class="invoice-action-currency mb-4">
                                 <div class="form-group mb-0">
                                     <label class="form-label">{{ __('menu.expiry_date') }}</label>
-                                    <input id="expires_at" name="expires_at" class="form-control flatpickr flatpickr-input active" type="text" placeholder="Select Date..." value="{{ old('expires_at') }}">
+                                    <input id="expires_at" name="expires_at" class="form-control flatpickr flatpickr-input active" type="text" placeholder="{{ __('menu.select_date') }}" value="{{ old('expires_at') }}">
                                     @error('expires_at') <div class="text-danger mt-1">{{ $message }}</div> @enderror
                                 </div>
                             </div>

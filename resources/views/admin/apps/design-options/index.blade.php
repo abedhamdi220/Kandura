@@ -12,13 +12,15 @@
 <div class="layout-px-spacing kandura-design-options-catalogue">
     <div class="middle-content container-xxl p-0">
 
-        <!-- Header & Create Button -->
-        <div class="d-flex justify-content-between align-items-center mb-3 mt-3">
-            <h4 class="mb-0">{{ $title ?? __('menu.Design Options') }}</h4>
-            <div class="d-flex gap-2">
-                <a href="{{ route('admin.design-options.create') }}" class="btn btn-primary">{{ __('menu.Create New') }}</a>
-            </div>
-        </div>
+@include('admin.partials.page-intro', [
+    'id' => 'ka-design-options-title',
+    'title' => $title ?? __('menu.Design Options'),
+    'description' => __('menu.design_options_overview'),
+    'action' => [
+        'url' => route('admin.design-options.create'),
+        'label' => __('menu.Create New'),
+    ],
+])
 
         <!-- Filter Section (Unified Style) -->
         <div class="widget-content widget-content-area br-8 mb-4">
@@ -83,7 +85,12 @@
                         <div class="row align-items-center">
                             <div class="col-12 mb-2">
                                 <b class="text-truncate d-block" title="{{ $option->name }}">{{ $option->name }}</b>
-                                <small class="text-muted d-block text-truncate">{{ $option->getTranslation('name', 'en') }}</small>
+                                @php
+                                    $englishOptionName = $option->getTranslation('name', 'en');
+                                @endphp
+                                @if($englishOptionName !== $option->name)
+                                    <small class="text-muted d-block text-truncate">{{ $englishOptionName }}</small>
+                                @endif
                             </div>
 
                             <div class="col-7">

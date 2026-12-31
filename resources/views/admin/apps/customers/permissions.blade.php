@@ -12,17 +12,15 @@
 <div class="container-xxl layout-spacing layout-top-spacing kandura-permissions-page">
 
     <!-- Customer Header -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
-        <div>
-            <h3 class="fw-bold mb-1 text-success">{{ __('menu.Customer Permissions') }}</h3>
-            <p class="text-muted mb-0">
-                {{ __('menu.Customer') }}: <span class="fw-bold text-dark">{{ $customer->profile?->name ?? $customer->phone }}</span>
-            </p>
-        </div>
-        <a href="{{ route('admin.customers.index') }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
-            <i data-feather="arrow-left" class="me-1"></i> {{ __('menu.Back') }}
-        </a>
-    </div>
+    @include('admin.partials.page-intro', [
+    'id' => 'ka-customer-permissions-title',
+    'title' => __('menu.Customer Permissions'),
+    'description' => __('menu.Customer') . ': ' . ($customer->profile?->name ?? $customer->phone),
+    'action' => [
+        'url' => route('admin.customers.index'),
+        'label' => __('menu.Back'),
+    ],
+])
 
     <!-- Customer Form -->
     <form action="{{ route('admin.customers.update_permissions', $customer->id) }}" method="POST">
@@ -53,7 +51,7 @@
                                         <div class="role-icon"><i data-feather="check-circle" class="text-muted"></i></div>
                                         <div>
                                             <span class="fw-bold d-block role-name text-dark">{{ ucwords(str_replace('_', ' ', $role->name)) }}</span>
-                                            <span class="text-muted small">{{ $role->permissions->count() }} Perms</span>
+                                            <span class="text-muted small">{{ $role->permissions->count() }} {{ __('menu.permissions') }}</span>
                                         </div>
                                     </div>
                                 </div>
@@ -91,12 +89,17 @@
 
         <div class="row" id="permissionsGrid">
             @foreach($grouped as $groupName => $perms)
+                @php
+                    $groupLabel = \Illuminate\Support\Facades\Lang::has('menu.' . $groupName)
+                        ? __('menu.' . $groupName)
+                        : \Illuminate\Support\Str::headline($groupName);
+                @endphp
                 <div class="col-xl-4 col-lg-6 mb-4 permission-group-wrapper">
                     <div class="permission-group-card">
                         <div class="group-header d-flex justify-content-between align-items-center">
-                            <h6 class="mb-0 fw-bold">{{ ucfirst($groupName) }}</h6>
+                            <h6 class="mb-0 fw-bold">{{ $groupLabel }}</h6>
                             <div class="form-check form-switch m-0">
-                                <input class="form-check-input select-all-group" type="checkbox" data-group="{{ $groupName }}" aria-label="{{ __('menu.Select All') }} {{ ucfirst($groupName) }}">
+                                <input class="form-check-input select-all-group" type="checkbox" data-group="{{ $groupName }}" aria-label="{{ __('menu.Select All') }} {{ $groupLabel }}">
                             </div>
                         </div>
                         <div class="p-3">

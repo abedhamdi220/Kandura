@@ -10,9 +10,11 @@
 
 @section('content')
 <div class="layout-px-spacing">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h4 class="mb-0">{{ __('menu.addresses') }}</h4>
-    </div>
+@include('admin.partials.page-intro', [
+    'id' => 'ka-addresses-title',
+    'title' => __('menu.addresses'),
+    'description' => __('menu.addresses_overview'),
+])
 
     <div class="row layout-top-spacing">
         <div class="col-12">
@@ -92,7 +94,7 @@
                                     </div>
                                 </td>
                                 <td>
-                                    <span class="badge badge-light-info">{{ $address->city->name ?? 'N/A' }}</span>
+                                    <span class="badge badge-light-info">{{ $address->city?->name ?? __('menu.na') }}</span>
                                 </td>
                                 <td>
                                     <div class="text-truncate ka-truncate-250" title="{{ $address->street }}">

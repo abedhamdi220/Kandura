@@ -13,9 +13,11 @@
 @section('content')
 <div class="layout-px-spacing">
 
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h4 class="mb-0">{{ __('menu.Invoice List') }}</h4>
-    </div>
+@include('admin.partials.page-intro', [
+    'id' => 'ka-invoices-title',
+    'title' => __('menu.Invoice List'),
+    'description' => __('menu.invoices_overview'),
+])
 
     <div class="row layout-top-spacing">
         <div class="col-12">
@@ -39,7 +41,6 @@
                                 <option value="">{{ __('menu.All Status') }}</option>
                                 <option value="paid" {{ request('status') == 'paid' ? 'selected' : '' }}>{{ __('menu.paid') }}</option>
                                 <option value="unpaid" {{ request('status') == 'unpaid' ? 'selected' : '' }}>{{ __('menu.unpaid') }}</option>
-                                <option value="pending" {{ request('status') == 'pending' ? 'selected' : '' }}>{{ __('menu.pending') }}</option>
                             </select>
                         </div>
 
@@ -98,7 +99,7 @@
 
                                                 @php
                                                     $avatarUrl = $invoice->customer?->profile?->avatar_url ?? Vite::asset('resources/images/profile-12.jpeg');
-                                                    $customerName = $invoice->customer?->profile?->name ?? __('menu.Guest');
+                                                    $customerName = $invoice->customer?->profile?->name ?? __('menu.guest');
                                                     $customerPhone = $invoice->customer?->phone ?? '-';
                                                 @endphp
                                                 <img alt="avatar" class="img-fluid rounded-circle" src="{{ $avatarUrl }}" style="width: 35px; height: 35px; object-fit: cover;">
@@ -110,7 +111,7 @@
                                         </div>
                                     </td>
                                     <td>
-                                        <span class="fw-bold">{{ __('menu.AED') }} {{ number_format($invoice->total_amount, 2) }}</span>
+                                        <span class="fw-bold">{{ number_format($invoice->total_amount, 2) }} {{ __('menu.currency_code') }}</span>
                                     </td>
 
                                     <td>
@@ -124,7 +125,7 @@
                                     </td>
 
                                     <td>
-                                        <span class="text-muted">{{ $invoice->issued_at ? $invoice->issued_at->format('d M, Y') : $invoice->created_at->format('d M, Y') }}</span>
+                                        <span class="text-muted">{{ $invoice->issued_at ? $invoice->issued_at->translatedFormat('d F Y') : $invoice->created_at->translatedFormat('d F Y') }}</span>
                                     </td>
 
                                     <td class="text-center">
@@ -137,20 +138,21 @@
                                                     {{ __('menu.View Invoice') }}
                                                 </a>
 
-                                                <form action="{{ route('admin.invoice.send', $invoice->order_id) }}" method="POST" class="d-inline">
-                                                    @csrf
-                                                    {{-- زر الإرسال كان ناقصاً في الكود الأصلي --}}
-                                                    <button type="submit" class="dropdown-item">
-                                                        {{ __('menu.Send Invoice') }}
-                                                    </button>
-                                                </form>
+                                                @if($invoice->order && !$invoice->order->trashed())
+                                                    <form action="{{ route('admin.invoice.send', $invoice->order_id) }}" method="POST" class="d-inline">
+                                                        @csrf
+                                                        <button type="submit" class="dropdown-item">
+                                                            {{ __('menu.send_invoice') }}
+                                                        </button>
+                                                    </form>
 
-                                                @php
-                                                    $hash = md5($invoice->order->created_at . $invoice->order_id);
-                                                @endphp
-                                                <a class="dropdown-item" href="{{ route('admin.invoice.download.public', ['order' => $invoice->order_id, 'hash' => $hash]) }}" target="_blank">
-                                                    {{ __('menu.Download PDF') }}
-                                                </a>
+                                                    @php
+                                                        $hash = md5($invoice->order->created_at . $invoice->order_id);
+                                                    @endphp
+                                                    <a class="dropdown-item" href="{{ route('admin.invoice.download.public', ['order' => $invoice->order_id, 'hash' => $hash]) }}" target="_blank">
+                                                        {{ __('menu.Download PDF') }}
+                                                    </a>
+                                                @endif
                                             </div>
                                         </div>
                                     </td>

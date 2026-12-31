@@ -22,11 +22,15 @@
                                             <div class="row">
                                                 <div class="col-sm-6 col-12 {{ app()->getLocale() == 'ar' ? 'ml-auto' : 'mr-auto' }}">
                                                     <div class="d-flex">
-                                                        <img class="company-logo" src="{{ Vite::asset('resources/images/cork-logo.png') }}" alt="company">
-                                                        <h3 class="in-heading align-self-center">{{ __('invoice.company_name') }}</h3>
+                                                        <img class="company-logo" src="{{ asset('assets/kandura-mark.svg') }}" alt="{{ __('menu.brand_name') }}">
+                                                        <h3 class="in-heading align-self-center">{{ __('menu.brand_name') }}</h3>
                                                     </div>
-                                                    <p class="inv-street-addr mt-3">{{ __('invoice.company_address') }}</p>
-                                                    <p class="inv-email-address">Kandura@company.com</p>
+                                                    @php
+                                                        $companyEmail = config('mail.from.address');
+                                                    @endphp
+                                                    @if (filled($companyEmail) && !str_contains(strtolower($companyEmail), 'example.com'))
+                                                        <p class="inv-email-address">{{ $companyEmail }}</p>
+                                                    @endif
                                                 </div>
 
                                                 <div class="col-sm-6 {{ app()->getLocale() == 'ar' ? 'text-sm-start' : 'text-sm-end' }}">
@@ -40,7 +44,7 @@
                                                     <p class="inv-created-date mt-sm-5 mt-3">
                                                         <span class="inv-title">{{ __('invoice.date') }} : </span>
                                                         <span class="inv-date">
-                                                            {{ $invoice->issued_at ? $invoice->issued_at->format('d M Y') : $invoice->created_at->format('d M Y') }}
+                                                            {{ $invoice->issued_at ? $invoice->issued_at->translatedFormat('d F Y') : $invoice->created_at->translatedFormat('d F Y') }}
                                                         </span>
                                                     </p>
 
@@ -136,10 +140,10 @@
                                                         @foreach($invoice->order->items as $index => $item)
                                                         <tr>
                                                             <td>{{ $index + 1 }}</td>
-                                                            <td>{{ $item->design->title ?? __('invoice.item') . ' #' . ($item->design_id ?? '-') }}</td>
+                                                            <td>{{ $item->design?->name ?? __('invoice.item') . ' #' . ($item->design_id ?? '-') }}</td>
                                                             <td class="{{ app()->getLocale() == 'ar' ? 'text-start' : 'text-end' }}">{{ $item->quantity }}</td>
-                                                            <td class="{{ app()->getLocale() == 'ar' ? 'text-start' : 'text-end' }}">${{ number_format($item->unit_price, 2) }}</td>
-                                                            <td class="{{ app()->getLocale() == 'ar' ? 'text-start' : 'text-end' }}">${{ number_format($item->subtotal, 2) }}</td>
+                                                            <td class="{{ app()->getLocale() == 'ar' ? 'text-start' : 'text-end' }}">{{ number_format($item->unit_price, 2) }} {{ __('menu.currency_code') }}</td>
+                                                            <td class="{{ app()->getLocale() == 'ar' ? 'text-start' : 'text-end' }}">{{ number_format($item->subtotal, 2) }} {{ __('menu.currency_code') }}</td>
                                                         </tr>
                                                         @endforeach
                                                     </tbody>
@@ -158,14 +162,14 @@
                                                                 <p>{{ __('invoice.designs_total') }} :</p>
                                                             </div>
                                                             <div class="col-sm-4 col-5">
-                                                                <p>${{ number_format($invoice->order->designs_total, 2) }}</p>
+                                                                <p>{{ number_format($invoice->order->designs_total, 2) }} {{ __('menu.currency_code') }}</p>
                                                             </div>
 
                                                             <div class="col-sm-8 col-7">
                                                                 <p>{{ __('invoice.shipping') }} :</p>
                                                             </div>
                                                             <div class="col-sm-4 col-5">
-                                                                <p>${{ number_format($invoice->order->shipping_cost, 2) }}</p>
+                                                                <p>{{ number_format($invoice->order->shipping_cost, 2) }} {{ __('menu.currency_code') }}</p>
                                                             </div>
 
                                                             @if($invoice->order->discount_amount > 0)
@@ -173,7 +177,7 @@
                                                                 <p class="discount-rate">{{ __('invoice.discount') }} :</p>
                                                             </div>
                                                             <div class="col-sm-4 col-5">
-                                                                <p>-${{ number_format($invoice->order->discount_amount, 2) }}</p>
+                                                                <p>-{{ number_format($invoice->order->discount_amount, 2) }} {{ __('menu.currency_code') }}</p>
                                                             </div>
                                                             @endif
 
@@ -182,7 +186,7 @@
                                                                 <p>{{ __('invoice.tax') }} :</p>
                                                             </div>
                                                             <div class="col-sm-4 col-5">
-                                                                <p>${{ number_format($invoice->order->tax, 2) }}</p>
+                                                                <p>{{ number_format($invoice->order->tax, 2) }} {{ __('menu.currency_code') }}</p>
                                                             </div>
                                                             @endif
 
@@ -190,7 +194,7 @@
                                                                 <h4>{{ __('invoice.grand_total') }} : </h4>
                                                             </div>
                                                             <div class="col-sm-4 col-5 grand-total-amount mt-3">
-                                                                <h4>${{ number_format($invoice->order->grand_total, 2) }}</h4>
+                                                                <h4>{{ number_format($invoice->order->grand_total, 2) }} {{ __('menu.currency_code') }}</h4>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -228,14 +232,20 @@
                                 <div class="col-xl-12 col-md-3 col-sm-6 mt-2">
                                     <button class="btn btn-secondary btn-print action-print w-100" onclick="window.print()">{{ __('invoice.print') }}</button>
                                 </div>
-                                <div class="col-xl-12 col-md-3 col-sm-6 mt-2">
-                                     @php
-                                        $hash = md5($invoice->order->created_at . $invoice->order->id);
-                                    @endphp
-                                    <a href="{{ route('admin.invoice.download.public', ['order' => $invoice->order->id, 'hash' => $hash]) }}" class="btn btn-success w-100" target="_blank">
-                                        {{ __('menu.Download PDF') }}
-                                    </a>
-                                </div>
+                                @if($invoice->order && !$invoice->order->trashed())
+                                    <div class="col-xl-12 col-md-3 col-sm-6 mt-2">
+                                        @php
+                                            $hash = md5($invoice->order->created_at . $invoice->order->id);
+                                        @endphp
+                                        <a href="{{ route('admin.invoice.download.public', ['order' => $invoice->order->id, 'hash' => $hash]) }}" class="btn btn-success w-100" target="_blank">
+                                            {{ __('menu.Download PDF') }}
+                                        </a>
+                                    </div>
+                                @else
+                                    <div class="col-12 mt-2">
+                                        <p class="small text-muted mb-0">{{ __('invoice.archived_order_notice') }}</p>
+                                    </div>
+                                @endif
                             </div>
                         </div>
                     </div>

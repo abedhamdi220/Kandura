@@ -9,7 +9,13 @@
 @endsection
 
 @section('content')
-    <div class="row layout-top-spacing kandura-dashboard-sales">
+    @include('admin.partials.page-intro', [
+    'id' => 'ka-sales-title',
+    'title' => __('menu.sales_overview'),
+    'description' => __('menu.revenue') . ' · ' . date('Y'),
+])
+
+<div class="row layout-top-spacing kandura-dashboard-sales">
         {{-- Revenue Chart Widget (Monthly) --}}
         <div class="col-xl-8 col-lg-12 col-md-12 col-sm-12 col-12 layout-spacing">
             <div class="widget widget-chart-one">
@@ -17,7 +23,14 @@
                     <h5 class="">{{ __('menu.revenue') }} ({{ date('Y') }})</h5>
                 </div>
                 <div class="widget-content">
-                    <div id="revenueMonthly"></div>
+                    @if (array_sum($revenueData) > 0)
+                        <div id="revenueMonthly"></div>
+                    @else
+                        <div class="ka-chart-empty-state" role="status">
+                            <span class="ka-chart-empty-state__mark" aria-hidden="true">K</span>
+                            <p>{{ __('menu.no_sales_data') }}</p>
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>
@@ -29,7 +42,14 @@
                     <h5 class="">{{ __('menu.sales_overview') }}</h5>
                 </div>
                 <div class="widget-content">
-                    <div id="chart-2" class=""></div>
+                    @if (array_sum($ordersStatusData) > 0)
+                        <div id="chart-2" class=""></div>
+                    @else
+                        <div class="ka-chart-empty-state" role="status">
+                            <span class="ka-chart-empty-state__mark" aria-hidden="true">K</span>
+                            <p>{{ __('menu.no_sales_data') }}</p>
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>
@@ -53,7 +73,11 @@
                         </div>
                     </div>
                     <div class="w-chart">
-                        <div id="daily-sales"></div>
+                        @if (array_sum($dailySalesData) > 0)
+                            <div id="daily-sales"></div>
+                        @else
+                            <p class="ka-chart-empty-state__compact-message" role="status">{{ __('menu.no_sales_data') }}</p>
+                        @endif
                     </div>
                 </div>
             </div>
@@ -160,8 +184,8 @@
                                     <tr>
                                         <td>
                                             <div class="td-content customer-name">
-                                                <img src="{{ $order->customer->profile->avatar_url ?? Vite::asset('resources/images/profile-1.jpeg') }}" alt="avatar">
-                                                <span>{{ $order->customer->profile->name ?? ($order->customer->name ?? __('menu.guest')) }}</span>
+                                                <img src="{{ $order->customer?->profile?->avatar_url ?? Vite::asset('resources/images/profile-1.jpeg') }}" alt="avatar">
+                                                <span>{{ $order->customer?->profile?->name ?? ($order->customer?->name ?? __('menu.guest')) }}</span>
                                             </div>
                                         </td>
                                         <td><div class="td-content product-invoice">{{ $order->formatted_order_number ?? '#' . $order->id }}</div></td>
@@ -206,7 +230,7 @@
                                     <tr>
                                         <td>
                                             <div class="td-content product-name">
-                                                <img src="{{ $item->design?->media->first()?->file_url ?? Vite::asset('resources/images/product-camera.jpg') }}" alt="product">
+                                                <img src="{{ $item->design?->media?->first()?->file_url ?? Vite::asset('resources/images/product-camera.jpg') }}" alt="product">
                                                 <div class="align-self-center">
                                                     <p class="prd-name">{{ $item->design?->name ?? 'Deleted Design' }}</p>
                                                 </div>

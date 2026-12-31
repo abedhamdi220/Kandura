@@ -1369,6 +1369,46 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
         $this->assertSame('99B', $ownedAddress->fresh()->house_number);
     }
 
+    public function test_archiving_and_restoring_an_order_archives_and_restores_its_invoice(): void
+    {
+        $customer = $this->makeCustomer('archived-invoice-order');
+        $order = $this->makeOrder($customer);
+
+        $invoice = Invoice::create([
+            'order_id' => $order->id,
+            'customer_id' => $customer->id,
+            'invoice_number' => 'INV-' . Str::upper(Str::random(10)),
+            'total_amount' => $order->grand_total,
+            'status' => PaymentStatus::UNPAID,
+            'issued_at' => now(),
+        ]);
+
+        // The order observer archives its invoice with the order.
+        $order->delete();
+
+        $this->assertSoftDeleted('orders', ['id' => $order->id]);
+        $this->assertSoftDeleted('invoices', ['id' => $invoice->id]);
+
+        $archivedInvoice = Invoice::withTrashed()->findOrFail($invoice->id);
+        $this->assertTrue($archivedInvoice->trashed());
+
+        // Restoring the order must restore its archived invoice as well.
+        $archivedOrder = Order::withTrashed()->findOrFail($order->id);
+        $this->assertNull($archivedOrder->invoice);
+
+        $archivedOrder->restore();
+
+        $this->assertDatabaseHas('orders', [
+            'id' => $order->id,
+            'deleted_at' => null,
+        ]);
+        $this->assertDatabaseHas('invoices', [
+            'id' => $invoice->id,
+            'deleted_at' => null,
+        ]);
+        $this->assertFalse(Invoice::findOrFail($invoice->id)->trashed());
+    }
+
     public function test_customer_invoice_download_uses_invoice_id_and_its_related_order(): void
     {
         $customer = $this->makeCustomer('invoice-download-owner');

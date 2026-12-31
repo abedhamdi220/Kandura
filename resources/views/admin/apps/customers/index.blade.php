@@ -14,9 +14,11 @@
 @section('content')
 <div class="layout-px-spacing">
 
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h4 class="mb-0">{{ __('menu.Customer Management') }}</h4>
-    </div>
+@include('admin.partials.page-intro', [
+    'id' => 'ka-customers-title',
+    'title' => __('menu.Customer Management'),
+    'description' => __('menu.customers_overview'),
+])
 
     <div class="row layout-top-spacing">
         <div class="col-12">
@@ -102,7 +104,7 @@
                                     <div class="d-flex align-items-center">
                                         <div class="usr-img-frame me-2 rounded-circle">
                                             @php
-                                            $avatarUrl = $customer->profile->avatarUrl ?? Vite::asset('resources/images/profile-12.jpeg');
+                                            $avatarUrl = $customer->profile?->avatar_url ?? Vite::asset('resources/images/profile-12.jpeg');
                                             @endphp
                                             <img alt="avatar" class="img-fluid rounded-circle" src="{{ $avatarUrl }}">
                                         </div>
@@ -152,7 +154,7 @@
                                 </td>
 
                                 <td>
-                                    <span class="text-muted">{{ optional($customer->created_at)->format('d M, Y') }}</span>
+                                    <span class="text-muted">{{ optional($customer->created_at)->translatedFormat('d F Y') }}</span>
                                 </td>
 
                                 <td class="text-center">

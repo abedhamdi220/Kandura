@@ -11,6 +11,16 @@
 @endsection
 
 @section('content')
+@include('admin.partials.page-intro', [
+    'id' => 'ka-design-option-create-title',
+    'title' => __('menu.Create Design Option'),
+    'description' => __('menu.design_options_overview'),
+    'action' => [
+        'url' => route('admin.design-options.index'),
+        'label' => __('menu.Back'),
+    ],
+])
+
 <div class="row mb-4 layout-spacing layout-top-spacing kandura-design-option-form">
 
     <div class="col-xxl-9 col-xl-12 col-lg-12 col-md-12 col-sm-12">
@@ -26,14 +36,14 @@
                     </div>
                     <div class="col-md-6 mb-4">
                         <label for="name_ar">{{ __('menu.Name (Arabic)') }}</label>
-                        <input type="text" class="form-control @error('name.ar') is-invalid @enderror" id="name_ar" name="name[ar]" value="{{ old('name.ar') }}" placeholder="اسم الخيار">
+                        <input type="text" class="form-control @error('name.ar') is-invalid @enderror" id="name_ar" name="name[ar]" value="{{ old('name.ar') }}" placeholder="{{ __('menu.enter_name_arabic') }}">
                         @error('name.ar')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
                     <div class="col-md-6 mb-4">
                         <label for="name_en">{{ __('menu.Name (English)') }}</label>
-                        <input type="text" class="form-control @error('name.en') is-invalid @enderror" id="name_en" name="name[en]" value="{{ old('name.en') }}" placeholder="Option Name">
+                        <input type="text" class="form-control @error('name.en') is-invalid @enderror" id="name_en" name="name[en]" value="{{ old('name.en') }}" placeholder="{{ __('menu.enter_name_english') }}">
                         @error('name.en')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
@@ -82,7 +92,7 @@
 
             <div class="row mt-4">
                 <div class="col-sm-12">
-                    <button class="btn btn-success w-100">{{ __('menu.Create Design Option') }}</button>
+                    <button class="btn btn-primary w-100">{{ __('menu.Create Design Option') }}</button>
                 </div>
             </div>
 

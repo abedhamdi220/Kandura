@@ -26,7 +26,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 data: { id: id },
                 success: function(response) {
                     if(response.success) {
-                        Snackbar.show({ text: 'Marked as read', pos: 'bottom-right', actionTextColor: '#fff', backgroundColor: '#1abc9c' });
+                        Snackbar.show({ text: (window.mailboxMessages && window.mailboxMessages.markedRead) || 'Marked as read', pos: 'bottom-right', actionTextColor: '#2a1a17', backgroundColor: '#d4af37' });
                         $('#mail-item-' + id).removeClass('mailInbox');
                         btn.remove();
                     }
@@ -45,9 +45,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
             $.ajax({
                 url: url,
-                method: 'GET',
+                method: 'POST',
                 success: function(response) {
-                    Snackbar.show({ text: 'All notifications marked as read', pos: 'bottom-right', backgroundColor: '#1abc9c' });
+                    Snackbar.show({ text: (window.mailboxMessages && window.mailboxMessages.allMarkedRead) || 'All notifications marked as read', pos: 'bottom-right', actionTextColor: '#2a1a17', backgroundColor: '#d4af37' });
                     $('.mail-item').removeClass('mailInbox');
                     $('.btn-mark-read').remove();
                     $('.mail-badge').text('0');
@@ -65,11 +65,11 @@ document.addEventListener('DOMContentLoaded', function() {
             const url = window.mailboxRoutes ? window.mailboxRoutes.delete : '/admin/notifications/delete';
 
             Swal.fire({
-                title: 'Are you sure?',
-                text: "You won't be able to revert this!",
+                title: (window.mailboxMessages && window.mailboxMessages.deleteConfirmTitle) || 'Are you sure?',
+                text: (window.mailboxMessages && window.mailboxMessages.deleteConfirmText) || "You won't be able to revert this!",
                 icon: 'warning',
                 showCancelButton: true,
-                confirmButtonText: 'Yes, delete it!'
+                confirmButtonText: (window.mailboxMessages && window.mailboxMessages.deleteConfirmButton) || 'Yes, delete it!'
             }).then((result) => {
                 if (result.isConfirmed) {
                     $.ajax({
@@ -82,7 +82,11 @@ document.addEventListener('DOMContentLoaded', function() {
                                 if(document.querySelector('.close-message')) {
                                     document.querySelector('.close-message').click();
                                 }
-                                Swal.fire('Deleted!', 'Notification has been deleted.', 'success');
+                                Swal.fire(
+                                    (window.mailboxMessages && window.mailboxMessages.deletedTitle) || 'Deleted!',
+                                    (window.mailboxMessages && window.mailboxMessages.deletedMessage) || 'Notification has been deleted.',
+                                    'success'
+                                );
                             }
                         }
                     });

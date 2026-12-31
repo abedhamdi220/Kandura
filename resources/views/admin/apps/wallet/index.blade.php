@@ -10,9 +10,11 @@
 
 @section('content')
 <div class="layout-px-spacing">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h4 class="mb-0">{{ __('menu.Customer Wallet') }}</h4>
-    </div>
+@include('admin.partials.page-intro', [
+    'id' => 'ka-wallets-title',
+    'title' => __('menu.Customer Wallet'),
+    'description' => __('menu.wallets_overview'),
+])
 
     <div class="row layout-top-spacing">
         <div class="col-12">

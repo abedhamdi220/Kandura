@@ -60,13 +60,13 @@
         <table class="header-table">
             <tr>
                 <td class="title">
-                    {{ __('invoice.company_name') }}
+                    {{ __('menu.brand_name') }}
                 </td>
                 <td class="right">
                    
                     {{ __('invoice.invoice') }} #: {{ $order->invoice?->invoice_number ?? $order->order_number ?? $order->id }}<br>
-                    {{ __('invoice.date') }}: {{ $order->created_at->format('M d, Y') }}<br>
-                    {{ __('invoice.status') }}: {{ $order->payment_status }}
+                    {{ __('invoice.date') }}: {{ $order->created_at->translatedFormat('d F Y') }}<br>
+                    {{ __('invoice.status') }}: {{ $order->payment_status?->label() ?? __('messages.Unpaid') }}
                 </td>
             </tr>
             <tr>
@@ -79,7 +79,7 @@
                 <td class="right">
                     <strong>{{ __('invoice.total_due') }}:</strong><br>
 
-                    {{ number_format($order->grand_total, 2) }} AED
+                    {{ number_format($order->grand_total, 2) }} {{ __('menu.currency_code') }}
                 </td>
             </tr>
         </table>
@@ -100,9 +100,9 @@
                 <tr>
 
                     <td>{{ $item->design?->name ?? __('invoice.item') . ' #' . $item->design_id }}</td>
-                    <td class="right">{{ number_format($item->unit_price, 2) }}</td>
+                    <td class="right">{{ number_format($item->unit_price, 2) }} {{ __('menu.currency_code') }}</td>
                     <td class="right">{{ $item->quantity }}</td>
-                    <td class="right">{{ number_format($item->subtotal, 2) }}</td>
+                    <td class="right">{{ number_format($item->subtotal, 2) }} {{ __('menu.currency_code') }}</td>
                 </tr>
                 @endforeach
             </tbody>
@@ -114,13 +114,13 @@
             <tr>
                 <td></td>
                 <td class="right" style="width: 50%">
-                    {{ __('invoice.subtotal') }}: {{ number_format($order->designs_total, 2) }}<br>
-                    {{ __('invoice.shipping') }}: {{ number_format($order->shipping_cost, 2) }}<br>
+                    {{ __('invoice.subtotal') }}: {{ number_format($order->designs_total, 2) }} {{ __('menu.currency_code') }}<br>
+                    {{ __('invoice.shipping') }}: {{ number_format($order->shipping_cost, 2) }} {{ __('menu.currency_code') }}<br>
                     @if($order->discount_amount > 0)
-                    {{ __('invoice.discount') }}: -{{ number_format($order->discount_amount, 2) }}<br>
+                    {{ __('invoice.discount') }}: -{{ number_format($order->discount_amount, 2) }} {{ __('menu.currency_code') }}<br>
                     @endif
-                    {{ __('invoice.tax') }}: {{ number_format($order->tax, 2) }}<br>
-                    <h3 style="margin: 5px 0;">{{ __('invoice.grand_total') }}: {{ number_format($order->grand_total, 2) }}</h3>
+                    {{ __('invoice.tax') }}: {{ number_format($order->tax, 2) }} {{ __('menu.currency_code') }}<br>
+                    <h3 style="margin: 5px 0;">{{ __('invoice.grand_total') }}: {{ number_format($order->grand_total, 2) }} {{ __('menu.currency_code') }}</h3>
                 </td>
             </tr>
         </table>

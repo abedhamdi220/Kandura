@@ -21,26 +21,19 @@
 @endsection
 
 @section('content')
-<div class="layout-px-spacing">
+<div class="layout-px-spacing kandura-design-detail-page">
+
+    @include('admin.partials.page-intro', [
+    'id' => 'ka-design-detail-title',
+    'title' => __('menu.design_details'),
+    'description' => __('menu.designs_overview') . ' · #' . $design->id,
+    'action' => [
+        'url' => route('admin.designs.index'),
+        'label' => __('menu.Back'),
+    ],
+])
 
     <div class="row layout-top-spacing">
-
-        <div class="col-12 mb-4">
-            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                <div>
-                    <h3 class="fw-bold mb-0 text-truncate" style="max-width: 80vw;">{{ $design->name }}</h3>
-                    <nav class="breadcrumb-style-one" aria-label="breadcrumb">
-                        <ol class="breadcrumb mb-0 p-0 bg-transparent">
-                            <li class="breadcrumb-item"><a href="{{ route('admin.designs.index') }}">{{ __('menu.Designs Managament') }}</a></li>
-                            <li class="breadcrumb-item active" aria-current="page">#{{ $design->id }}</li>
-                        </ol>
-                    </nav>
-                </div>
-                <a href="{{ route('admin.designs.index') }}" class="btn btn-outline-secondary">
-                    <i class="bi bi-arrow-left"></i> {{ __('menu.back_to_list') }}
-                </a>
-            </div>
-        </div>
 
         <div class="col-xxl-12 col-xl-12 col-lg-12 col-md-12 col-sm-12 mb-4">
             <div class="widget-content widget-content-area br-8 p-4">
@@ -59,7 +52,7 @@
                                     </li>
                                     @empty
                                     <li class="splide__slide">
-                                        <img src="https://placehold.co/600x400/e0e6ed/3b3f5c?text={{ __('menu.No photo') }}" alt="No Image">
+                                        <img src="{{ asset('assets/kandura-mark.svg') }}" alt="{{ __('menu.No photo') }}">
                                     </li>
                                     @endforelse
                                 </ul>
@@ -70,7 +63,7 @@
                                 <ul class="splide__list">
                                     @forelse ($design->media as $mediaItem)
                                     <li class="splide__slide">
-                                        <img src="{{ $mediaItem->getUrl('thumb') }}" class="thumbnail-img cursor-pointer" alt="Thumbnail">
+                                        <img src="{{ $mediaItem->getUrl('thumb') }}" class="thumbnail-img cursor-pointer" alt="{{ __('menu.Design Image') }}">
                                     </li>
                                     @empty
                                     {{-- No thumbnails if empty --}}
@@ -92,7 +85,7 @@
                                     <h2 class="product-title display-6">{{ $design->name }}</h2>
                                 </div>
                                 <div class="text-end">
-                                    <div class="product-price h3">{{ number_format($design->total_price, 2) }} <small class="fs-6 text-muted">{{ __('menu.AED') }}</small></div>
+                                    <div class="product-price h3">{{ number_format($design->total_price, 2) }} <small class="fs-6 text-muted">{{ __('menu.currency_code') }}</small></div>
                                 </div>
                             </div>
 
@@ -120,14 +113,14 @@
                                     <div class="info-box-item p-3 border rounded h-100">
                                         <i class="bi bi-person text-primary mb-2 fs-4 d-block"></i>
                                         <span class="info-label text-muted d-block small">{{ __('menu.Customer Name') }}</span>
-                                        <span class="info-value fw-bold">{{ $design->customer->profile->name ?? __('menu.Unknown') }}</span>
+                                        <span class="info-value fw-bold">{{ $design->customer?->profile?->name ?? __('menu.Unknown') }}</span>
                                     </div>
                                 </div>
                                 <div class="col-6 col-md-6">
                                     <div class="info-box-item p-3 border rounded h-100">
                                         <i class="bi bi-aspect-ratio text-info mb-2 fs-4 d-block"></i>
                                         <span class="info-label text-muted d-block small">{{ __('menu.Size') }}</span>
-                                        <span class="info-value fw-bold">{{ $design->size->name ?? '-' }}</span>
+                                        <span class="info-value fw-bold">{{ $design->size?->name ?? '-' }}</span>
                                     </div>
                                 </div>
                                 <div class="col-12">
@@ -149,7 +142,7 @@
 
                             <div class="mt-4 pt-4 border-top">
                                 <small class="text-muted d-block mb-1">
-                                    <i class="bi bi-calendar3 me-1"></i> {{ __('menu.Date Of Creat') }}: {{ $design->created_at->format('Y-m-d h:i A') }}
+                                    <i class="bi bi-calendar3 me-1"></i> {{ __('menu.Date Of Creat') }}: {{ $design->created_at->translatedFormat('d F Y, h:i A') }}
                                 </small>
                             </div>
 
@@ -193,12 +186,12 @@
                                     <ul class="list-group list-group-flush bg-transparent">
                                         <li class="list-group-item bg-transparent px-0 d-flex justify-content-between align-items-center border-bottom">
                                             <span class="fw-bold text-muted"><i class="bi bi-person me-2"></i>{{ __('menu.Name') }}:</span>
-                                            <span class="fs-6">{{ $design->customer->profile->name ?? '-' }}</span>
+                                            <span class="fs-6">{{ $design->customer?->profile?->name ?? '-' }}</span>
                                         </li>
 
                                         <li class="list-group-item bg-transparent px-0 d-flex justify-content-between align-items-center">
                                             <span class="fw-bold text-muted"><i class="bi bi-telephone me-2"></i>{{ __('menu.phone') }}:</span>
-                                            <span class="fs-6">{{ $design->customer->phone ?? '-' }}</span>
+                                            <span class="fs-6">{{ $design->customer?->phone ?? '-' }}</span>
                                         </li>
                                     </ul>
                                 </div>
@@ -227,11 +220,11 @@
                                         <div class="d-flex justify-content-between align-items-center mb-3">
                                             <div class="d-flex align-items-center">
                                                 <div class="avatar avatar-sm me-3 bg-primary-subtle rounded-circle d-flex align-items-center justify-content-center text-primary fw-bold" style="width: 40px; height: 40px;">
-                                                    {{ strtoupper(substr($review->customer->name ?? 'U', 0, 1)) }}
+                                                    {{ strtoupper(substr($review->customer?->name ?? $review->customer?->profile?->name ?? 'U', 0, 1)) }}
                                                 </div>
                                                 <div>
                                                     <h6 class="review-author fw-bold mb-0">
-                                                        {{ $review->customer->name ?? $review->customer->profile->name ?? __('menu.Unknown') }}
+                                                        {{ $review->customer?->name ?? $review->customer?->profile?->name ?? __('menu.Unknown') }}
                                                     </h6>
                                                     <small class="text-muted">{{ $review->created_at->diffForHumans() }}</small>
                                                 </div>

@@ -63,7 +63,7 @@
                                                             $isCredit = in_array($transaction->type->value, ['deposit', 'refund'], true);
                                                         @endphp
                                                         <tr>
-                                                            <td>{{ $transaction->created_at->format('d M Y, h:i A') }}</td>
+                                                            <td>{{ $transaction->created_at->translatedFormat('d F Y, h:i A') }}</td>
                                                             <td>
                                                                 <span class="badge {{ $isCredit ? 'badge-light-success' : 'badge-light-danger' }}">
                                                                     {{ $transaction->type->label() }}

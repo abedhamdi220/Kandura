@@ -8,9 +8,11 @@
 @endsection
 @section('content')
 <div class="layout-px-spacing">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h4 class="mb-0">{{ __('menu.Designs Managament') }}</h4>
-    </div>
+@include('admin.partials.page-intro', [
+    'id' => 'ka-designs-title',
+    'title' => __('menu.designs_management'),
+    'description' => __('menu.designs_overview'),
+])
 
     <div class="row layout-top-spacing">
         <div class="col-12">
@@ -121,11 +123,11 @@
                                 <div class="bg-light rounded p-2 mb-3 small">
                                     <div class="d-flex justify-content-between mb-1">
                                         <span class="text-muted"><i class="bi bi-person me-1"></i> {{ __('menu.Customer') }}</span>
-                                        <span class="fw-semibold">{{ optional($design->customer->profile)->name ??  __('menu.Unknown')  }}</span>
+                                        <span class="fw-semibold">{{ $design->customer?->profile?->name ?? __('menu.Unknown') }}</span>
                                     </div>
                                     <div class="d-flex justify-content-between">
                                         <span class="text-muted"><i class="bi bi-aspect-ratio me-1"></i> {{ __('menu.Size') }}</span>
-                                        <span class="fw-semibold">{{ optional($design->size)->name ?? '-' }}</span>
+                                        <span class="fw-semibold">{{ $design->size?->name ?? '-' }}</span>
                                     </div>
                                 </div>
 
@@ -136,7 +138,7 @@
                                 </div>
                             </div>
                             <div class="card-footer bg-transparent border-top text-muted small d-flex justify-content-between py-2">
-                                <span><i class="bi bi-clock"></i> {{ optional($design->created_at)->format('Y-m-d') }}</span>
+                                <span><i class="bi bi-clock"></i> {{ optional($design->created_at)->translatedFormat('d F Y') }}</span>
                                 <span>#{{ $design->id }}</span>
                             </div>
                         </div>
@@ -148,11 +150,11 @@
                     {{ $designs->appends(request()->query())->links() }}
                 </div>
                 @else
-                <div class="alert alert-info d-flex align-items-center mt-3" role="alert">
-                    <i class="bi bi-info-circle-fill me-2"></i>
+                <div class="ka-empty-state ka-empty-state--designs mt-3 d-flex align-items-center" role="alert">
+                    <i class="bi bi-inbox me-2" aria-hidden="true"></i>
                     <div>
                         {{ __('menu.there is no  record match your search.') }}
-                        <a href="{{ route('admin.designs.index') }}" class="alert-link"> {{ __('menu.All') }}</a>
+                        <a href="{{ route('admin.designs.index') }}" class="alert-link"> {{ __('menu.clear_filters') }}</a>
                     </div>
                 </div>
                 @endif

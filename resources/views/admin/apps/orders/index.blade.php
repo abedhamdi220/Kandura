@@ -11,9 +11,11 @@
 
 @section('content')
 <div class="layout-px-spacing">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h4 class="mb-0">{{ __('menu.Orders Management') }}</h4>
-    </div>
+@include('admin.partials.page-intro', [
+    'id' => 'ka-orders-title',
+    'title' => __('menu.Orders Management'),
+    'description' => __('menu.orders_overview'),
+])
 
     <div class="row layout-top-spacing">
         <div class="col-12">
@@ -37,7 +39,7 @@
                                 <option value="">{{ __('menu.All Status') }}</option>
                                 @foreach($statuses as $status)
                                 <option value="{{ $status }}" {{ request('status') == $status ? 'selected' : '' }}>
-                                    {{ ucfirst($status) }}
+                                    {{ __('menu.' . $status) }}
                                 </option>
                                 @endforeach
                             </select>
@@ -85,28 +87,30 @@
                                 <td>
                                     <div class="d-flex align-items-center">
                                         <div class="d-flex flex-column">
-                                            <span class="fw-bold">{{ $order->customer->profile->name ?? __('menu.Unknown') }}</span>
-                                            <span class="text-muted small">{{ $order->customer->phone }}</span>
+                                            <span class="fw-bold">{{ $order->customer?->profile?->name ?? __('menu.Unknown') }}</span>
+                                            <span class="text-muted small">{{ $order->customer?->phone ?? __('menu.na') }}</span>
                                         </div>
                                     </div>
                                 </td>
                                 <td><span class="badge badge-light-secondary">{{ $order->items_count }}</span></td>
-                                <td><span class="fw-bold">{{ number_format($order->grand_total, 2) }}</span></td>
+                                <td><span class="fw-bold">{{ number_format($order->grand_total, 2) }} {{ __('menu.currency_code') }}</span></td>
                                 <td>
                                     @php
-                                    $badgeClass = match($order->status->value ?? $order->status) {
+                                    $orderStatus = $order->status instanceof \BackedEnum
+                                        ? $order->status->value
+                                        : (string) $order->status;
+                                    $badgeClass = match($orderStatus) {
                                         'pending' => 'badge-light-warning',
                                         'processing' => 'badge-light-info',
-                                        'shipped' => 'badge-light-primary',
+                                        'confirmed' => 'badge-light-info',
                                         'completed' => 'badge-light-success',
                                         'cancelled' => 'badge-light-danger',
-                                        'refunded' => 'badge-light-purple',
                                         default => 'badge-light-secondary'
                                     };
                                     @endphp
-                                    <span class="badge {{ $badgeClass }}">{{ ucfirst($order->status->value ?? $order->status) }}</span>
+                                    <span class="badge {{ $badgeClass }}">{{ __('menu.' . $orderStatus) }}</span>
                                 </td>
-                                <td>{{ $order->created_at->format('Y/m/d H:i') }}</td>
+                                <td>{{ $order->created_at->translatedFormat('Y/m/d H:i') }}</td>
                                 <td class="text-center">
                                     <div class="dropdown">
                                         <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink{{$order->id}}" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="{{ __('menu.Action') }}">
@@ -152,7 +156,7 @@
 
                 <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2 px-3 pb-3">
                     <div class="small text-muted">
-                        {{ __('menu.showing_results') }} {{ $orders->firstItem() ?? 0 }} - {{ $orders->lastItem() ?? 0 }} {{ __('menu.of') }} {{ $orders->total() }}
+                        {{ __('menu.showing_results', ['from' => $orders->firstItem() ?? 0, 'to' => $orders->lastItem() ?? 0, 'total' => $orders->total()]) }}
                     </div>
                     <div>
                         {{ $orders->appends(request()->query())->links('pagination::bootstrap-5') }}

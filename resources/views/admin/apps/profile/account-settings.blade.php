@@ -27,12 +27,22 @@
 @endsection
 
 @section('content')
+
+@include('admin.partials.page-intro', [
+    'id' => 'ka-account-settings-title',
+    'title' => __('menu.settings'),
+    'description' => __('menu.settings_overview'),
+    'action' => [
+        'url' => route('user.profile'),
+        'label' => __('menu.Back'),
+    ],
+])
+
 <div class="account-settings-container layout-top-spacing">
 
     <div class="account-content">
         <div class="row mb-3">
             <div class="col-md-12">
-                <h2>{{ __('menu.settings') }}</h2>
 
                 @if(!$admin->is_super_admin)
                     <div class="alert alert-warning mt-2">
@@ -83,8 +93,8 @@
                                                         <div class="col-md-6">
                                                             <div class="form-group">
                                                                 <label for="fullName">{{ __('menu.Full Name') }}</label>
-                                                                <input type="text" class="form-control mb-3" name="name" id="fullName" placeholder="Full Name"
-                                                                    value="{{ old('name', is_array($admin->profile->name) ? $admin->profile->name['en'] ?? '' : $admin->profile->name) }}"
+                                                                <input type="text" class="form-control mb-3" name="name" id="fullName" placeholder="{{ __('menu.full_name') }}"
+                                                                    value="{{ old('name', is_array($admin->profile?->name) ? ($admin->profile->name[app()->getLocale()] ?? $admin->profile->name['en'] ?? '') : ($admin->profile?->name ?? '')) }}"
                                                                     @if(!$admin->is_super_admin) readonly @endif>
                                                             </div>
                                                         </div>
