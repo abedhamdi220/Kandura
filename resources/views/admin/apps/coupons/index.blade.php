@@ -12,18 +12,15 @@
 
 @section('content')
 <div class="layout-px-spacing">
-<section class="ka-admin-page-intro" aria-labelledby="ka-coupons-title">
-        <div class="ka-admin-page-intro__copy">
-            <span class="ka-admin-page-intro__eyebrow">KANDURA ATELIER <span aria-hidden="true">/</span> ADMIN STUDIO</span>
-            <h1 id="ka-coupons-title">{{ __('menu.coupons') }}</h1>
-            <p>{{ __('menu.coupons_overview') }}</p>
-        </div>
-        <div class="ka-admin-page-intro__meta">
-            <span class="ka-admin-page-intro__meta-label">{{ app()->getLocale() === 'ar' ? 'التاريخ' : 'Date' }}</span>
-            <time datetime="{{ now()->toDateString() }}">{{ now()->translatedFormat('l، d F Y') }}</time>
-            <a href="{{ route('admin.coupons.create') }}" class="btn btn-primary btn-sm">{{ __('menu.add_new_coupon') }}</a>
-        </div>
-    </section>
+@include('admin.partials.page-intro', [
+    'id' => 'ka-coupons-title',
+    'title' => __('menu.coupons'),
+    'description' => __('menu.coupons_overview'),
+    'action' => [
+        'url' => route('admin.coupons.create'),
+        'label' => __('menu.add_new_coupon'),
+    ],
+])
 
     <div class="row layout-top-spacing">
         <div class="col-xl-12 col-lg-12 col-sm-12 layout-spacing">
