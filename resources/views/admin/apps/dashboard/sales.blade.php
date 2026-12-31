@@ -9,17 +9,11 @@
 @endsection
 
 @section('content')
-    <section class="ka-admin-page-intro ka-admin-page-intro--sales" aria-labelledby="ka-sales-title">
-        <div class="ka-admin-page-intro__copy">
-            <span class="ka-admin-page-intro__eyebrow">KANDURA ATELIER <span aria-hidden="true">/</span> ADMIN STUDIO</span>
-            <h1 id="ka-sales-title">{{ __('menu.sales_overview') }}</h1>
-            <p>{{ __('menu.revenue') }} · {{ date('Y') }}</p>
-        </div>
-        <div class="ka-admin-page-intro__meta">
-            <span class="ka-admin-page-intro__meta-label">{{ app()->getLocale() === 'ar' ? 'التاريخ' : 'Date' }}</span>
-            <time datetime="{{ now()->toDateString() }}">{{ now()->translatedFormat('l، d F Y') }}</time>
-        </div>
-    </section>
+    @include('admin.partials.page-intro', [
+    'id' => 'ka-sales-title',
+    'title' => __('menu.sales_overview'),
+    'description' => __('menu.revenue') . ' · ' . date('Y'),
+])
 
 <div class="row layout-top-spacing kandura-dashboard-sales">
         {{-- Revenue Chart Widget (Monthly) --}}
@@ -48,7 +42,14 @@
                     <h5 class="">{{ __('menu.sales_overview') }}</h5>
                 </div>
                 <div class="widget-content">
-                    <div id="chart-2" class=""></div>
+                    @if (array_sum($ordersStatusData) > 0)
+                        <div id="chart-2" class=""></div>
+                    @else
+                        <div class="ka-chart-empty-state" role="status">
+                            <span class="ka-chart-empty-state__mark" aria-hidden="true">K</span>
+                            <p>{{ __('menu.no_sales_data') }}</p>
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>
@@ -72,7 +73,11 @@
                         </div>
                     </div>
                     <div class="w-chart">
-                        <div id="daily-sales"></div>
+                        @if (array_sum($dailySalesData) > 0)
+                            <div id="daily-sales"></div>
+                        @else
+                            <p class="ka-chart-empty-state__compact-message" role="status">{{ __('menu.no_sales_data') }}</p>
+                        @endif
                     </div>
                 </div>
             </div>
