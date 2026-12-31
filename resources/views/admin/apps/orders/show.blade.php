@@ -24,7 +24,7 @@
     {{-- Header for Print Only --}}
     <div class="d-none d-print-block mb-4 text-center">
         <h2>{{ __('menu.order_invoice') }} {{ $order->formatted_order_number }}</h2>
-        <p>{{ config('app.name') }} · {{ __('menu.date') }}: {{ $order->created_at->translatedFormat('d F Y') }}</p>
+        <p>{{ __('menu.brand_name') }} · {{ __('menu.date') }}: {{ $order->created_at->translatedFormat('d F Y') }}</p>
     </div>
 
     <div class="col-xl-8 col-lg-8 col-md-12 col-sm-12 layout-spacing">
@@ -132,7 +132,7 @@
                                 @endfor
                             </div>
                         </div>
-                        <small class="text-muted d-block mt-1 text-end">{{ $review->created_at->format('Y-m-d') }}</small>
+                        <small class="text-muted d-block mt-1 text-end">{{ $review->created_at->translatedFormat('d F Y') }}</small>
                     </div>
                 </div>
                 @endforeach

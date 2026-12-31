@@ -85,7 +85,7 @@
                                     <h2 class="product-title display-6">{{ $design->name }}</h2>
                                 </div>
                                 <div class="text-end">
-                                    <div class="product-price h3">{{ number_format($design->total_price, 2) }} <small class="fs-6 text-muted">{{ __('menu.AED') }}</small></div>
+                                    <div class="product-price h3">{{ number_format($design->total_price, 2) }} <small class="fs-6 text-muted">{{ __('menu.currency_code') }}</small></div>
                                 </div>
                             </div>
 
@@ -142,7 +142,7 @@
 
                             <div class="mt-4 pt-4 border-top">
                                 <small class="text-muted d-block mb-1">
-                                    <i class="bi bi-calendar3 me-1"></i> {{ __('menu.Date Of Creat') }}: {{ $design->created_at->format('Y-m-d h:i A') }}
+                                    <i class="bi bi-calendar3 me-1"></i> {{ __('menu.Date Of Creat') }}: {{ $design->created_at->translatedFormat('d F Y, h:i A') }}
                                 </small>
                             </div>
 

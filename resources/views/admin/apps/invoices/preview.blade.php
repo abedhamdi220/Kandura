@@ -44,7 +44,7 @@
                                                     <p class="inv-created-date mt-sm-5 mt-3">
                                                         <span class="inv-title">{{ __('invoice.date') }} : </span>
                                                         <span class="inv-date">
-                                                            {{ $invoice->issued_at ? $invoice->issued_at->format('d M Y') : $invoice->created_at->format('d M Y') }}
+                                                            {{ $invoice->issued_at ? $invoice->issued_at->translatedFormat('d F Y') : $invoice->created_at->translatedFormat('d F Y') }}
                                                         </span>
                                                     </p>
 
