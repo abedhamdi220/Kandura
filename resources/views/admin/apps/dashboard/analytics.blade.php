@@ -8,17 +8,11 @@
 @endsection
 
 @section('content')
-<section class="ka-admin-page-intro ka-admin-page-intro--analytics" aria-labelledby="ka-analytics-title">
-    <div class="ka-admin-page-intro__copy">
-        <span class="ka-admin-page-intro__eyebrow">KANDURA ATELIER <span aria-hidden="true">/</span> ADMIN STUDIO</span>
-        <h1 id="ka-analytics-title">{{ __('menu.statistics') }}</h1>
-        <p>{{ __('menu.new_customers_overview') }}</p>
-    </div>
-    <div class="ka-admin-page-intro__meta">
-        <span class="ka-admin-page-intro__meta-label">{{ app()->getLocale() === 'ar' ? 'التاريخ' : 'Date' }}</span>
-        <time datetime="{{ now()->toDateString() }}">{{ now()->translatedFormat('l، d F Y') }}</time>
-    </div>
-</section>
+@include('admin.partials.page-intro', [
+    'id' => 'ka-analytics-title',
+    'title' => __('menu.statistics'),
+    'description' => __('menu.new_customers_overview'),
+])
 
 <div class="row layout-top-spacing kandura-dashboard-analytics">
 
@@ -141,7 +135,14 @@
                 </div>
             </div>
             <div class="widget-content">
-                <div id="uniqueVisits"></div>
+                @if (array_sum($chartSeries) > 0)
+                    <div id="uniqueVisits"></div>
+                @else
+                    <div class="ka-chart-empty-state" role="status">
+                        <span class="ka-chart-empty-state__mark" aria-hidden="true">K</span>
+                        <p>{{ __('menu.no_sales_data') }}</p>
+                    </div>
+                @endif
             </div>
         </div>
     </div>
