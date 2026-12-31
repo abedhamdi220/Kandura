@@ -21,7 +21,7 @@
 @endsection
 
 @section('content')
-<div class="layout-px-spacing">
+<div class="layout-px-spacing kandura-design-detail-page">
 
     @include('admin.partials.page-intro', [
     'id' => 'ka-design-detail-title',
