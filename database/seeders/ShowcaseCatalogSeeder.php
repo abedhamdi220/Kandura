@@ -22,18 +22,27 @@ class ShowcaseCatalogSeeder extends Seeder
         $owner = app(ShowcaseCatalogOwner::class)->getOrCreate();
         $options = $this->seedOptions();
 
-        $archivePath = database_path('seeders/data/showcase-media.zip');
-        $mediaArchive = new \\ZipArchive();
+        $spritePath = public_path('assets/showcase/catalog-sprite.webp');
 
-        if ($mediaArchive->open($archivePath) !== true || $mediaArchive->numFiles !== 80) {
-            throw new RuntimeException('The showcase media archive is missing, invalid, or incomplete.');
+        if (! is_file($spritePath) || ! function_exists('imagecreatefromwebp')) {
+            throw new RuntimeException('The optimized showcase WebP sprite or GD WebP support is unavailable.');
+        }
+
+        $sprite = @imagecreatefromwebp($spritePath);
+
+        if (! $sprite || imagesx($sprite) !== 1024 || imagesy($sprite) !== 1280) {
+            if ($sprite) {
+                imagedestroy($sprite);
+            }
+
+            throw new RuntimeException('The showcase sprite must be a valid 1024 × 1280 WebP image.');
         }
 
         try {
-            $this->seedDesigns($owner, $options, $mediaArchive);
-            $this->seedAdditionalDesigns($owner, $options, $mediaArchive);
+            $this->seedDesigns($owner, $options, $sprite);
+            $this->seedAdditionalDesigns($owner, $options, $sprite);
         } finally {
-            $mediaArchive->close();
+            imagedestroy($sprite);
         }
 
         $this->command?->info('Kandura showcase catalog is ready. Designs remain drafts until a Super Admin publishes them.');
@@ -147,7 +156,7 @@ class ShowcaseCatalogSeeder extends Seeder
         return $ids;
     }
 
-    private function seedDesigns(Customer $owner, array $optionIds, \\ZipArchive $mediaArchive): void
+    private function seedDesigns(Customer $owner, array $optionIds, mixed $sprite): void
     {
         $records = [
             ['SAMT-001','samt-classic','كندورة السمت الكلاسيكية','Samt Classic Kandura','قطعة بيضاء أساسية لا تزول أناقتها','A timeless white essential','تصميم أبيض بقصة مستقيمة متوازنة وياقة إماراتية دائرية، مناسب للمناسبات والارتداء اليومي.','A clean white silhouette with an Emirati round collar for formal and everyday wear.','classic','مميز','Signature',369,'#F7F7F5',['white','japanese-spun-premium','round-emirati','standard-loose','hidden']],
@@ -205,7 +214,7 @@ class ShowcaseCatalogSeeder extends Seeder
                 $design->options()->sync($selectedIds);
             }
 
-            $this->attachDesignMedia($design, $slug, $index, $mediaArchive);
+            $this->attachDesignMedia($design, $slug, $index, $sprite);
         }
     }
 
@@ -222,7 +231,7 @@ class ShowcaseCatalogSeeder extends Seeder
         return $copy;
     }
 
-    private function seedAdditionalDesigns(Customer $owner, array $optionIds, \\ZipArchive $mediaArchive): void
+    private function seedAdditionalDesigns(Customer $owner, array $optionIds, mixed $sprite): void
     {
         $manifestPath = database_path('seeders/data/showcase-designs-30.json.gz');
 
@@ -333,14 +342,22 @@ class ShowcaseCatalogSeeder extends Seeder
                 $design->options()->sync($selectedIds);
             }
 
-            $this->attachDesignMedia($design, $slug, $spriteIndex, $mediaArchive);
+            $this->attachDesignMedia($design, $slug, $spriteIndex, $sprite);
         }
     }
 
-    private function attachDesignMedia(Design $design, string $slug, int $spriteIndex, \\ZipArchive $mediaArchive): void
+    private function attachDesignMedia(Design $design, string $slug, int $spriteIndex, mixed $sprite): void
     {
         if (! preg_match('/^[a-z0-9-]+$/', $slug) || $spriteIndex < 0 || $spriteIndex > 39) {
             throw new RuntimeException("Invalid showcase media identity for [{$slug}].");
+        }
+
+        if (! function_exists('imagecrop') || ! function_exists('imagewebp')) {
+            throw new RuntimeException('GD image cropping and WebP encoding support are required for showcase media.');
+        }
+
+        if (imagesx($sprite) !== 1024 || imagesy($sprite) !== 1280) {
+            throw new RuntimeException('Unexpected showcase sprite dimensions.');
         }
 
         $primaryPath = "showcase/designs/{$slug}-primary.webp";
@@ -375,27 +392,52 @@ class ShowcaseCatalogSeeder extends Seeder
 
         $existingPaths = $design->media()->pluck('file_path')->all();
         $images = [
-            ["primary/{$slug}.webp", $primaryPath],
-            ["detail/{$slug}.webp", $detailPath],
+            ['primary', $spriteIndex, $primaryPath],
+            ['detail', $spriteIndex + 40, $detailPath],
         ];
 
-        foreach ($images as [$archiveEntry, $mediaPath]) {
+        foreach ($images as [$kind, $imageIndex, $mediaPath]) {
             if (in_array($mediaPath, $existingPaths, true)) {
                 continue;
             }
 
-            $content = $mediaArchive->getFromName($archiveEntry);
+            $cellSize = 128;
+            $columns = 8;
+            $x = ($imageIndex % $columns) * $cellSize;
+            $y = intdiv($imageIndex, $columns) * $cellSize;
+            $cropped = imagecrop($sprite, [
+                'x' => $x,
+                'y' => $y,
+                'width' => $cellSize,
+                'height' => $cellSize,
+            ]);
+
+            if (! $cropped) {
+                throw new RuntimeException("Unable to crop {$kind} preview for showcase design [{$slug}].");
+            }
+
+            ob_start();
+
+            try {
+                $encoded = imagewebp($cropped, null, 82);
+                $content = ob_get_contents();
+            } finally {
+                ob_end_clean();
+                imagedestroy($cropped);
+            }
 
             if (
-                ! is_string($content)
+                ! $encoded
+                || ! is_string($content)
                 || strlen($content) < 12
                 || substr($content, 0, 4) !== 'RIFF'
                 || substr($content, 8, 4) !== 'WEBP'
             ) {
-                throw new RuntimeException("Showcase WebP asset [{$archiveEntry}] is missing or invalid.");
+                throw new RuntimeException("Unable to encode {$kind} preview for showcase design [{$slug}].");
             }
 
             $this->writeMedia($design, $mediaPath, $content, 'image/webp');
+            $existingPaths[] = $mediaPath;
         }
     }
 
