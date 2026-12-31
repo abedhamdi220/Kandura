@@ -1369,6 +1369,34 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
         $this->assertSame('99B', $ownedAddress->fresh()->house_number);
     }
 
+    public function test_admin_invoice_list_retains_soft_deleted_order_relation(): void
+    {
+        $customer = $this->makeCustomer('archived-invoice-order');
+        $order = $this->makeOrder($customer);
+
+        $invoice = Invoice::create([
+            'order_id' => $order->id,
+            'customer_id' => $customer->id,
+            'invoice_number' => 'INV-' . Str::upper(Str::random(10)),
+            'total_amount' => $order->grand_total,
+            'status' => PaymentStatus::UNPAID,
+            'issued_at' => now(),
+        ]);
+
+        // Soft deletion must preserve historical invoice access to its order.
+        $order->delete();
+
+        $listedInvoice = app(InvoiceService::class)
+            ->list()
+            ->getCollection()
+            ->firstWhere('id', $invoice->id);
+
+        $this->assertNotNull($listedInvoice);
+        $this->assertNotNull($listedInvoice->order);
+        $this->assertSame($order->id, $listedInvoice->order->id);
+        $this->assertTrue($listedInvoice->order->trashed());
+    }
+
     public function test_customer_invoice_download_uses_invoice_id_and_its_related_order(): void
     {
         $customer = $this->makeCustomer('invoice-download-owner');
