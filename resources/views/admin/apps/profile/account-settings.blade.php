@@ -83,7 +83,7 @@
                                                         <div class="col-md-6">
                                                             <div class="form-group">
                                                                 <label for="fullName">{{ __('menu.Full Name') }}</label>
-                                                                <input type="text" class="form-control mb-3" name="name" id="fullName" placeholder="Full Name"
+                                                                <input type="text" class="form-control mb-3" name="name" id="fullName" placeholder="{{ __('menu.full_name') }}"
                                                                     value="{{ old('name', is_array($admin->profile->name) ? $admin->profile->name['en'] ?? '' : $admin->profile->name) }}"
                                                                     @if(!$admin->is_super_admin) readonly @endif>
                                                             </div>
