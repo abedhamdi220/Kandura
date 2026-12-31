@@ -23,24 +23,17 @@
 @section('content')
 <div class="layout-px-spacing">
 
-    <div class="row layout-top-spacing">
+    @include('admin.partials.page-intro', [
+    'id' => 'ka-design-detail-title',
+    'title' => $design->name,
+    'description' => __('menu.designs_overview') . ' · #' . $design->id,
+    'action' => [
+        'url' => route('admin.designs.index'),
+        'label' => __('menu.Back'),
+    ],
+])
 
-        <div class="col-12 mb-4">
-            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                <div>
-                    <h3 class="fw-bold mb-0 text-truncate" style="max-width: 80vw;">{{ $design->name }}</h3>
-                    <nav class="breadcrumb-style-one" aria-label="breadcrumb">
-                        <ol class="breadcrumb mb-0 p-0 bg-transparent">
-                            <li class="breadcrumb-item"><a href="{{ route('admin.designs.index') }}">{{ __('menu.Designs Managament') }}</a></li>
-                            <li class="breadcrumb-item active" aria-current="page">#{{ $design->id }}</li>
-                        </ol>
-                    </nav>
-                </div>
-                <a href="{{ route('admin.designs.index') }}" class="btn btn-outline-secondary">
-                    <i class="bi bi-arrow-left"></i> {{ __('menu.back_to_list') }}
-                </a>
-            </div>
-        </div>
+    <div class="row layout-top-spacing">
 
         <div class="col-xxl-12 col-xl-12 col-lg-12 col-md-12 col-sm-12 mb-4">
             <div class="widget-content widget-content-area br-8 p-4">
