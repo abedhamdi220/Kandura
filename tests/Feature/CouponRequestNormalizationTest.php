@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\CouponType;
 use App\Models\Coupon;
+use Illuminate\Support\ViewErrorBag;
 use App\Http\Requests\Coupon\StoreCouponRequest;
 use App\Http\Requests\Coupon\UpdateCouponRequest;
 use Tests\TestCase;
@@ -42,6 +43,7 @@ class CouponRequestNormalizationTest extends TestCase
             'breadcrumbs' => ['Apps', 'Coupon', 'Edit'],
             'scrollspy' => 0,
             'simplePage' => 1,
+            'errors' => new ViewErrorBag(),
         ])->render();
 
         $this->assertStringContainsString('<option value="percentage" selected>', $html);
