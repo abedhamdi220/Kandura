@@ -6,28 +6,19 @@
 
 @section('content')
 
-<div class="row layout-top-spacing">
+@include('admin.partials.page-intro', [
+    'id' => 'ka-order-detail-title',
+    'title' => __('menu.order') . ' ' . $order->formatted_order_number,
+    'description' => __('messages.' . ucfirst($order->status?->value ?? 'pending')),
+    'date' => $order->created_at,
+    'action' => [
+        'url' => route('admin.orders.index'),
+        'label' => __('menu.Back'),
+    ],
+    'printAction' => true,
+])
 
-    <div class="col-12 mb-4 d-print-none">
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-            <div>
-                <h3 class="fw-bold mb-0">{{ __('menu.order') }} <span class="text-primary">{{ $order->formatted_order_number }}</span></h3>
-                <span class="text-muted small">
-                    <i class="bi bi-clock me-1"></i> {{ $order->created_at->translatedFormat('Y-m-d h:i A') }}
-                </span>
-            </div>
-
-            <div class="d-flex gap-2">
-                <a href="{{ route('admin.orders.index') }}" class="btn btn-outline-secondary">
-                    <i data-feather="arrow-left" class="me-1"></i>
-                    {{ __('menu.Back To Index') }}
-                </a>
-                <button class="btn btn-primary" onclick="window.print()">
-                    <i class="bi bi-printer me-1"></i> {{ __('menu.Print') }}
-                </button>
-            </div>
-        </div>
-    </div>
+<div class="row layout-top-spacing kandura-order-detail-page">
 
     {{-- Header for Print Only --}}
     <div class="d-none d-print-block mb-4 text-center">
