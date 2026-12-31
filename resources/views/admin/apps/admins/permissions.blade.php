@@ -12,18 +12,15 @@
 <div class="container-xxl layout-spacing layout-top-spacing kandura-permissions-page kandura-admin-permissions-page">
 
 
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
-        <div>
-            <h3 class="fw-bold mb-1 text-primary">{{ __('menu.Admin Permissions') }}</h3>
-            <p class="text-muted mb-0">
-                {{ __('menu.Editing') }}: <span class="fw-bold text-dark">{{ $admin->name }}</span>
-                <span class="badge badge-light-danger ms-2">{{ __('menu.admin') }}</span>
-            </p>
-        </div>
-        <a href="{{ route('admin.admins.index') }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
-            <i data-feather="arrow-left" class="me-1"></i> {{ __('menu.Back') }}
-        </a>
-    </div>
+    @include('admin.partials.page-intro', [
+    'id' => 'ka-admin-permissions-title',
+    'title' => __('menu.Admin Permissions'),
+    'description' => __('menu.Editing') . ': ' . $admin->name,
+    'action' => [
+        'url' => route('admin.admins.index'),
+        'label' => __('menu.Back'),
+    ],
+])
 
     <!-- Admin Form -->
     <form action="{{ route('admin.admins.permissions.update', $admin->id) }}" method="POST">
@@ -54,7 +51,7 @@
                                         <div class="role-icon"><i data-feather="check-circle" class="text-muted"></i></div>
                                         <div>
                                             <span class="fw-bold d-block role-name text-dark">{{ ucwords(str_replace('_', ' ', $role->name)) }}</span>
-                                            <span class="text-muted small">{{ $role->permissions->count() }} Perms</span>
+                                            <span class="text-muted small">{{ $role->permissions->count() }} {{ __('menu.permissions') }}</span>
                                         </div>
                                     </div>
                                 </div>
