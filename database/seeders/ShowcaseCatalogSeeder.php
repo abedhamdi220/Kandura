@@ -17,15 +17,15 @@ class ShowcaseCatalogSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->call([SizeSeeder::class, DesignOptionSeeder::class]);
-
-        $owner = app(ShowcaseCatalogOwner::class)->getOrCreate();
-        $options = $this->seedOptions();
-
         $spritePath = public_path('assets/showcase/catalog-sprite.webp');
 
-        if (! is_file($spritePath) || ! function_exists('imagecreatefromwebp')) {
-            throw new RuntimeException('The optimized showcase WebP sprite or GD WebP support is unavailable.');
+        if (
+            ! is_file($spritePath)
+            || ! function_exists('imagecreatefromwebp')
+            || ! function_exists('imagecrop')
+            || ! function_exists('imagewebp')
+        ) {
+            throw new RuntimeException('The optimized showcase WebP sprite or required GD WebP support is unavailable.');
         }
 
         $sprite = @imagecreatefromwebp($spritePath);
@@ -39,6 +39,12 @@ class ShowcaseCatalogSeeder extends Seeder
         }
 
         try {
+            // Validate media availability before making any database changes.
+            $this->call([SizeSeeder::class, DesignOptionSeeder::class]);
+
+            $owner = app(ShowcaseCatalogOwner::class)->getOrCreate();
+            $options = $this->seedOptions();
+
             $this->seedDesigns($owner, $options, $sprite);
             $this->seedAdditionalDesigns($owner, $options, $sprite);
         } finally {
@@ -209,6 +215,10 @@ class ShowcaseCatalogSeeder extends Seeder
                 fn ($key) => $optionIds[$key] ?? null,
                 $selected
             )));
+
+            if (count($selectedIds) !== 5) {
+                throw new RuntimeException("Showcase design [{$sku}] must resolve exactly five design options.");
+            }
 
             if ($isNew) {
                 $design->options()->sync($selectedIds);
