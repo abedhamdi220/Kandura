@@ -8,17 +8,11 @@
 @endsection
 @section('content')
 <div class="layout-px-spacing">
-<section class="ka-admin-page-intro" aria-labelledby="ka-designs-title">
-        <div class="ka-admin-page-intro__copy">
-            <span class="ka-admin-page-intro__eyebrow">KANDURA ATELIER <span aria-hidden="true">/</span> ADMIN STUDIO</span>
-            <h1 id="ka-designs-title">{{ __('menu.designs_management') }}</h1>
-            <p>{{ __('menu.designs_overview') }}</p>
-        </div>
-        <div class="ka-admin-page-intro__meta">
-            <span class="ka-admin-page-intro__meta-label">{{ app()->getLocale() === 'ar' ? 'التاريخ' : 'Date' }}</span>
-            <time datetime="{{ now()->toDateString() }}">{{ now()->translatedFormat('l، d F Y') }}</time>
-        </div>
-    </section>
+@include('admin.partials.page-intro', [
+    'id' => 'ka-designs-title',
+    'title' => __('menu.designs_management'),
+    'description' => __('menu.designs_overview'),
+])
 
     <div class="row layout-top-spacing">
         <div class="col-12">
