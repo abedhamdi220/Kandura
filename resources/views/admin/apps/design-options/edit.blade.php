@@ -14,7 +14,7 @@
 @section('content')
 @include('admin.partials.page-intro', [
     'id' => 'ka-design-option-edit-title',
-    'title' => __('menu.Edit Information'),
+    'title' => __('menu.Update Design Option'),
     'description' => __('menu.design_options_overview'),
     'action' => [
         'url' => route('admin.design-options.index'),
