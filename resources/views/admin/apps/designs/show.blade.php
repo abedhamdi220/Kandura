@@ -120,7 +120,7 @@
                                     <div class="info-box-item p-3 border rounded h-100">
                                         <i class="bi bi-aspect-ratio text-info mb-2 fs-4 d-block"></i>
                                         <span class="info-label text-muted d-block small">{{ __('menu.Size') }}</span>
-                                        <span class="info-value fw-bold">{{ $design->size->name ?? '-' }}</span>
+                                        <span class="info-value fw-bold">{{ $design->size?->name ?? '-' }}</span>
                                     </div>
                                 </div>
                                 <div class="col-12">
