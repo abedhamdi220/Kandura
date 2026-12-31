@@ -65,8 +65,8 @@
                 <td class="right">
                    
                     {{ __('invoice.invoice') }} #: {{ $order->invoice?->invoice_number ?? $order->order_number ?? $order->id }}<br>
-                    {{ __('invoice.date') }}: {{ $order->created_at->format('M d, Y') }}<br>
-                    {{ __('invoice.status') }}: {{ $order->payment_status }}
+                    {{ __('invoice.date') }}: {{ $order->created_at->translatedFormat('d F Y') }}<br>
+                    {{ __('invoice.status') }}: {{ $order->payment_status?->label() ?? __('messages.Unpaid') }}
                 </td>
             </tr>
             <tr>
