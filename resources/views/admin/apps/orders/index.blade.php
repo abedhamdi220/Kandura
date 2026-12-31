@@ -96,7 +96,7 @@
                                 <td><span class="fw-bold">{{ number_format($order->grand_total, 2) }} {{ __('menu.currency_code') }}</span></td>
                                 <td>
                                     @php
-                                    $orderStatus = $order->status instanceof \\BackedEnum
+                                    $orderStatus = $order->status instanceof \BackedEnum
                                         ? $order->status->value
                                         : (string) $order->status;
                                     $badgeClass = match($orderStatus) {

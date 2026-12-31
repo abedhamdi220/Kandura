@@ -92,9 +92,9 @@
         <div class="row" id="permissionsGrid">
             @foreach($grouped as $groupName => $perms)
                 @php
-                    $groupLabel = \\Illuminate\\Support\\Facades\\Lang::has('menu.' . $groupName)
+                    $groupLabel = \Illuminate\Support\Facades\Lang::has('menu.' . $groupName)
                         ? __('menu.' . $groupName)
-                        : \\Illuminate\\Support\\Str::headline($groupName);
+                        : \Illuminate\Support\Str::headline($groupName);
                 @endphp
                 <div class="col-xl-4 col-lg-6 mb-4 permission-group-wrapper">
                     <div class="permission-group-card">
