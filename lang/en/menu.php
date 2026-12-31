@@ -18,6 +18,8 @@ return [
     'designs_overview' => 'Review submitted designs and their order details.',
     'designs_management' => 'Designs Management',
     'design_details' => 'Design Details',
+    'enter_name_arabic' => 'Enter Arabic name',
+    'enter_name_english' => 'Enter English name',
     'coupons_overview' => 'Create and manage customer discount codes.',
     'customers_overview' => 'Review customer records and permission assignments.',
     'wallets_overview' => 'Review wallet balances and transaction histories.',
