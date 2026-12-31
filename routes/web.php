@@ -96,16 +96,15 @@ Route::middleware(['admin'])->group(function () {
 
         // --- Designs ---
         Route::resource('designs', DesignController::class)
-            ->only(['index', 'show'])
-            ->middlewareFor(['index', 'show'], 'permission:designs.view');
+            ->only(['index', 'show', 'create', 'store', 'edit', 'update', 'destroy'])
+            ->middlewareFor(['index', 'show'], 'permission:designs.view')
+            ->middlewareFor(['create', 'store', 'edit', 'update', 'destroy'], 'super-admin');
 
         // --- Design Options ---
         Route::resource('design-options', DesignOptionController::class)
             ->only(['index', 'create', 'store', 'edit', 'update', 'destroy'])
             ->middlewareFor('index', 'permission:design_options.view')
-            ->middlewareFor(['create', 'store'], 'permission:design_options.create')
-            ->middlewareFor(['edit', 'update'], 'permission:design_options.update')
-            ->middlewareFor('destroy', 'permission:design_options.delete');
+            ->middlewareFor(['create', 'store', 'edit', 'update', 'destroy'], 'super-admin');
 
         // --- Addresses ---
         Route::resource('addresses', AddressController::class)

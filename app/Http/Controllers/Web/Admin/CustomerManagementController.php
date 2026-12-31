@@ -20,7 +20,7 @@ class CustomerManagementController extends Controller
     }
 
     $perPage = $request->integer('perPage', 10);
-    $customers = Customer::with(['roles', 'permissions'])
+    $customers = Customer::realCustomers()->with(['roles', 'permissions'])
         ->filter($filters)
         ->paginate($perPage)
         ->withQueryString();
