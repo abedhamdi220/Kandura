@@ -25,7 +25,8 @@ class DesignOptionService
         return DB::transaction(function () use ($data, $image) {
             $designOption = DesignOption::create($data);
             if ($image) {
-                store_media($designOption, $image, 'design-options');
+                [$disk, $visibility] = resolve_showcase_media_storage();
+                store_media($designOption, $image, 'design-options', $disk, $visibility);
             }
 
             return $designOption;
@@ -37,7 +38,8 @@ class DesignOptionService
         return DB::transaction(function () use ($designOption, $data, $image) {
             $designOption->update($data);
             if ($image) {
-                update_media($designOption, $image, 'design-options');
+                [$disk, $visibility] = resolve_showcase_media_storage();
+                update_media($designOption, $image, 'design-options', true, $disk, $visibility);
             }
 
             return $designOption;
