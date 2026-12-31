@@ -108,7 +108,12 @@ class Design extends Model
                 $q->where("name->{$locale}", 'like', "%{$search}%")
                     ->orWhere("description->{$locale}", 'like', "%{$search}%")
                     ->orWhere('sku', 'like', "%{$search}%")
-                    ->orWhere('slug', 'like', "%{$search}%");
+                    ->orWhere('slug', 'like', "%{$search}%")
+                    ->orWhereHas('customer.profile', function ($profileQuery) use ($search, $locale) {
+                        $profileQuery
+                            ->where("name->{$locale}", 'like', "%{$search}%")
+                            ->orWhere('name', 'like', "%{$search}%");
+                    });
             });
         }
 
