@@ -14,20 +14,23 @@
 @section('content')
 <div class="layout-px-spacing admins-page">
 
-<section class="ka-admin-page-intro" aria-labelledby="ka-admins-title">
-        <div class="ka-admin-page-intro__copy">
-            <span class="ka-admin-page-intro__eyebrow">KANDURA ATELIER <span aria-hidden="true">/</span> ADMIN STUDIO</span>
-            <h1 id="ka-admins-title">{{ __('menu.Admin Management') }}</h1>
-            <p>{{ __('menu.admins_overview') }}</p>
-        </div>
-        <div class="ka-admin-page-intro__meta">
-            <span class="ka-admin-page-intro__meta-label">{{ app()->getLocale() === 'ar' ? 'التاريخ' : 'Date' }}</span>
-            <time datetime="{{ now()->toDateString() }}">{{ now()->translatedFormat('l، d F Y') }}</time>
-            @can('create', App\Models\Admin::class)
-            <a href="{{ route('admin.admins.create') }}" class="btn btn-primary btn-sm">{{ __('menu.add_new_admin') }}</a>
-            @endcan
-        </div>
-    </section>
+@php
+    $pageIntroAction = null;
+@endphp
+@can('create', App\\Models\\Admin::class)
+    @php
+        $pageIntroAction = [
+            'url' => route('admin.admins.create'),
+            'label' => __('menu.add_new_admin'),
+        ];
+    @endphp
+@endcan
+@include('admin.partials.page-intro', [
+    'id' => 'ka-admins-title',
+    'title' => __('menu.Admin Management'),
+    'description' => __('menu.admins_overview'),
+    'action' => $pageIntroAction,
+])
 
     <div class="row layout-top-spacing">
         <div class="col-12">
