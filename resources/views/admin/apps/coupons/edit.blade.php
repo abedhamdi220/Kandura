@@ -7,6 +7,15 @@
 @endsection
 
 @section('content')
+@include('admin.partials.page-intro', [
+    'id' => 'ka-coupon-edit-title',
+    'title' => __('menu.edit_coupon'),
+    'description' => __('menu.coupons_overview'),
+    'action' => [
+        'url' => route('admin.coupons.index'),
+        'label' => __('menu.Back'),
+    ],
+])
 <div class="row layout-top-spacing">
     <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
         <div class="doc-container kandura-coupon-form">
