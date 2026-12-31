@@ -67,7 +67,7 @@ class OrderController extends Controller
         );
 
 
-        return redirect()->route('admin.orders.show', $order->id)->with('success', 'Status updated successfully');
+        return redirect()->route('admin.orders.show', $order->id)->with('success', __('messages.status_updated'));
     }
 
     public function destroy($id)
@@ -75,6 +75,6 @@ class OrderController extends Controller
         $order = Order::findOrFail($id);
         $this->orderService->deleteOrder($order);
 
-        return redirect()->route('admin.orders.index')->with('success', 'Order deleted successfully');
+        return redirect()->route('admin.orders.index')->with('success', __('messages.order_deleted'));
     }
 }
