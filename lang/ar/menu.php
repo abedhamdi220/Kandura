@@ -309,6 +309,7 @@ return [
     'sold' => 'تم البيع',
     'no_recent_orders' => 'لم يتم العثور على طلبات حديثة.',
     'no_sales_data' => 'لا توجد بيانات مبيعات بعد.',
+    'no_customer_data' => 'لا توجد بيانات عملاء بعد.',
     'guest' => 'زائر',
     "AED" => "درهم إماراتي",
     'currency_code' => 'AED',
