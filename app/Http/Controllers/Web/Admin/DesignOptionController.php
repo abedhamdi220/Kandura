@@ -46,6 +46,7 @@ class DesignOptionController extends Controller
     public function store(StoreDesignOptionRequest $request): RedirectResponse
     {
         $data = $request->validated();
+        unset($data['value_json']);
         $data['is_active'] = $request->boolean('is_active');
         $data['is_featured'] = $request->boolean('is_featured');
 
