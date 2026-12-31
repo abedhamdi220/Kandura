@@ -60,7 +60,7 @@
         <table class="header-table">
             <tr>
                 <td class="title">
-                    {{ __('invoice.company_name') }}
+                    {{ __('menu.brand_name') }}
                 </td>
                 <td class="right">
                    
