@@ -50,7 +50,7 @@ class ShowcaseCatalogAuthoringTest extends TestCase
         $this->assertSame(40, Design::query()->where('customer_id', $owner->id)->where('is_active', false)->where('is_public', false)->whereNull('size_id')->count());
         $this->assertSame(80, (int) Design::query()->withCount('media')->get()->sum('media_count'));
         $this->assertSame(200, (int) Design::query()->withCount('options')->get()->sum('options_count'));
-        $this->assertSame(0, Design::query()->withCount('reviews')->where('reviews_count', '>', 0)->count());
+        $this->assertSame(0, (int) Design::query()->with('reviews')->get()->sum(fn (Design $design) => $design->reviews->count()));
         $noor = Design::query()->where('sku', 'NOOR-011')->firstOrFail();
         $this->assertSame(2, $noor->media()->count());
 
