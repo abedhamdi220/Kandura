@@ -149,7 +149,7 @@
                                                                 <div class="tags">
                                                                     <span class="{{ $typeColor }}"></span>
                                                                 </div>
-                                                                <p class="meta-time align-self-center">{{ $notification->created_at->format('d M, h:i A') }}</p>
+                                                                <p class="meta-time align-self-center">{{ $notification->created_at->translatedFormat('d F, h:i A') }}</p>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -191,7 +191,7 @@
                                                 </div>
                                                 <div class="meta-mail-time">
                                                     <p class="user-email">{{ __('menu.From') }}: {{ $notification->data['sender_name'] ?? 'System' }}</p>
-                                                    <p class="meta-time align-self-center">{{ $notification->created_at->format('F d, Y - h:i A') }}</p>
+                                                    <p class="meta-time align-self-center">{{ $notification->created_at->translatedFormat('d F, Y - h:i A') }}</p>
                                                 </div>
                                             </div>
                                         </div>

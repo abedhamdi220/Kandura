@@ -108,7 +108,7 @@
                                     @endif
                                 </td>
                                 <td>
-                                    {{ $coupon->expires_at ? $coupon->expires_at->format('Y-m-d') : __('menu.Never') }}
+                                    {{ $coupon->expires_at ? $coupon->expires_at->translatedFormat('d F Y') : __('menu.Never') }}
                                 </td>
                                 <td class="text-center">
                                     <div class="dropdown">

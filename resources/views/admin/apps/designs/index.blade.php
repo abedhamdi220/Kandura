@@ -138,7 +138,7 @@
                                 </div>
                             </div>
                             <div class="card-footer bg-transparent border-top text-muted small d-flex justify-content-between py-2">
-                                <span><i class="bi bi-clock"></i> {{ optional($design->created_at)->format('Y-m-d') }}</span>
+                                <span><i class="bi bi-clock"></i> {{ optional($design->created_at)->translatedFormat('d F Y') }}</span>
                                 <span>#{{ $design->id }}</span>
                             </div>
                         </div>

@@ -108,7 +108,7 @@
                                     @endphp
                                     <span class="badge {{ $badgeClass }}">{{ ucfirst($order->status->value ?? $order->status) }}</span>
                                 </td>
-                                <td>{{ $order->created_at->format('Y/m/d H:i') }}</td>
+                                <td>{{ $order->created_at->translatedFormat('Y/m/d H:i') }}</td>
                                 <td class="text-center">
                                     <div class="dropdown">
                                         <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink{{$order->id}}" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="{{ __('menu.Action') }}">

@@ -166,7 +166,7 @@
                                     @endif
                                 </td>
 
-                                <td>{{ optional($admin->created_at)->format('d M') }}</td>
+                                <td>{{ optional($admin->created_at)->translatedFormat('d F') }}</td>
 
                                 <td class="text-center">
                                     <div class="dropdown">

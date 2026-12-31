@@ -172,7 +172,7 @@
                                     <h5>{{ __('menu.' . $txn->type->value) }} : <span>{{ __('menu.AED') }}
                                             {{ number_format($txn->amount, 2) }}</span></h5>
                                 </div>
-                                <p>{{ $txn->created_at->format('d M, H:i') }} -
+                                <p>{{ $txn->created_at->translatedFormat('d F, H:i') }} -
                                     {{ $txn->wallet->customer->profile->name ?? __('menu.customer') }}</p>
                             </div>
                         </div>

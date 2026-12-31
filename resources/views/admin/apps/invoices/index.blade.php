@@ -126,7 +126,7 @@
                                     </td>
 
                                     <td>
-                                        <span class="text-muted">{{ $invoice->issued_at ? $invoice->issued_at->format('d M, Y') : $invoice->created_at->format('d M, Y') }}</span>
+                                        <span class="text-muted">{{ $invoice->issued_at ? $invoice->issued_at->translatedFormat('d F Y') : $invoice->created_at->translatedFormat('d F Y') }}</span>
                                     </td>
 
                                     <td class="text-center">

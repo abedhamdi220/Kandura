@@ -154,7 +154,7 @@
                                 </td>
 
                                 <td>
-                                    <span class="text-muted">{{ optional($customer->created_at)->format('d M, Y') }}</span>
+                                    <span class="text-muted">{{ optional($customer->created_at)->translatedFormat('d F Y') }}</span>
                                 </td>
 
                                 <td class="text-center">
