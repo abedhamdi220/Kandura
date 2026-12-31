@@ -252,7 +252,7 @@ class ShowcaseCatalogSeeder extends Seeder
 
             $slugOwner = Design::withTrashed()
                 ->where('slug', $slug)
-                ->when($design, fn ($query) => $query->whereKeyNot($design->getKey()))
+                ->when($design, fn ($query) => $query->where('id', '!=', $design->getKey()))
                 ->first();
 
             if ($slugOwner) {
@@ -376,7 +376,7 @@ class ShowcaseCatalogSeeder extends Seeder
         }
 
         $columns = 8;
-        $cellSize = 180;
+        $cellSize = 160;
         $spriteWidth = $columns * $cellSize;
         $spriteHeight = 10 * $cellSize;
         $x = ($spriteIndex % $columns) * $cellSize;
@@ -387,7 +387,7 @@ class ShowcaseCatalogSeeder extends Seeder
             'UTF-8'
         );
 
-        $content = '<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="' .
+        $content = '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="' .
             $x . ' ' . $y . ' ' . $cellSize . ' ' . $cellSize . '">' .
             '<image href="' . $spriteUrl . '" x="0" y="0" width="' . $spriteWidth .
             '" height="' . $spriteHeight . '" preserveAspectRatio="none"/></svg>';
