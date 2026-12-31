@@ -34,7 +34,7 @@ class StoreDesignOptionRequest extends FormRequest
             'subtitle' => ['nullable', 'array'],
             'description' => ['nullable', 'array'],
             'value' => ['nullable', 'array'],
-            'value_json' => ['nullable', 'string', 'max:5000'],
+            'value_json' => ['nullable', 'string', 'json', 'max:5000'],
             'price_adjustment' => ['nullable', 'numeric', 'min:0', 'max:10000'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:100000'],
             'is_active' => ['sometimes', 'boolean'],
