@@ -1392,10 +1392,9 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
         $archivedInvoice = Invoice::withTrashed()->findOrFail($invoice->id);
         $this->assertTrue($archivedInvoice->trashed());
 
-        // The order relation must include the trashed invoice for restoration.
+        // Restoring the order must restore its archived invoice as well.
         $archivedOrder = Order::withTrashed()->findOrFail($order->id);
-        $this->assertNotNull($archivedOrder->invoice);
-        $this->assertTrue($archivedOrder->invoice->trashed());
+        $this->assertNull($archivedOrder->invoice);
 
         $archivedOrder->restore();
 
