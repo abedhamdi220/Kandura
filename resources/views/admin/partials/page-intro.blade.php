@@ -1,11 +1,11 @@
 @php
-    $introDate = $date ?? now();
+    $introDate = $introDateValue ?? now();
     $introDateFormat = app()->getLocale() === 'ar'
         ? 'l، d F Y'
         : 'l, F j, Y';
 @endphp
 
-<section class="ka-admin-page-intro" aria-labelledby="{{ $id }}">
+<section class="ka-admin-page-intro {{ !empty($hideOnPrint) ? 'd-print-none' : '' }}" aria-labelledby="{{ $id }}">
     <div class="ka-admin-page-intro__copy">
         <span class="ka-admin-page-intro__eyebrow">
             KANDURA ATELIER <span aria-hidden="true">/</span> ADMIN STUDIO
