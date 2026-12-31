@@ -75,6 +75,27 @@ class ShowcaseCatalogAuthoringTest extends TestCase
         ]);
     }
 
+    public function test_showcase_seeder_rejects_invalid_private_storage_before_database_writes(): void
+    {
+        config([
+            'filesystems.showcase_media_disk' => 's3_private',
+            'filesystems.showcase_media_visibility' => 'private',
+            'filesystems.disks.s3_private.visibility' => 'public',
+        ]);
+
+        try {
+            $this->seed(ShowcaseCatalogSeeder::class);
+            $this->fail('The seeder must reject a disk without private visibility.');
+        } catch (\InvalidArgumentException $exception) {
+            $this->assertStringContainsString('private visibility', $exception->getMessage());
+        }
+
+        $this->assertDatabaseCount('designs', 0);
+        $this->assertDatabaseCount('design_options', 0);
+        $this->assertDatabaseCount('customers', 0);
+        $this->assertDatabaseCount('media', 0);
+    }
+
     public function test_only_super_admin_can_open_design_and_option_authoring_pages(): void
     {
         $regularAdmin = Admin::query()->create([
