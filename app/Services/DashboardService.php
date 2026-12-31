@@ -15,20 +15,22 @@ class DashboardService
 {
     public function getAnalyticsData(): array
     {
-        $totalCustomers = Customer::count();
-        $lastWeekCustomers = Customer::where('created_at', '>=', now()->subDays(7))->count();
+        $totalCustomers = Customer::realCustomers()->count();
+        $lastWeekCustomers = Customer::realCustomers()->where('created_at', '>=', now()->subDays(7))->count();
 
-        $previousWeekCustomers = Customer::whereBetween('created_at', [now()->subDays(14), now()->subDays(7)])->count();
+        $previousWeekCustomers = Customer::realCustomers()->whereBetween('created_at', [now()->subDays(14), now()->subDays(7)])->count();
         $customerGrowth = $this->calculateGrowth($lastWeekCustomers, $previousWeekCustomers);
 
-        $totalUserBalance = Wallet::sum('balance');
-        $transactions = WalletTransaction::with(['wallet.customer.profile'])
+        $totalUserBalance = Wallet::whereHas('customer', fn ($query) => $query->where('is_system', false))->sum('balance');
+        $transactions = WalletTransaction::whereHas('wallet.customer', fn ($query) => $query->where('is_system', false))
+            ->with(['wallet.customer.profile'])
             ->latest()
             ->take(6)
             ->get();
 
-        $activeDesignsCount = Design::where('is_active', true)->count();
-        $totalDesigns = Design::count();
+        $customerDesigns = Design::whereHas('customer', fn ($query) => $query->where('is_system', false));
+        $activeDesignsCount = (clone $customerDesigns)->where('is_active', true)->count();
+        $totalDesigns = (clone $customerDesigns)->count();
         $activeDesignPercentage = $totalDesigns > 0 ? ($activeDesignsCount / $totalDesigns) * 100 : 0;
 
         $chartDates = [];
@@ -37,7 +39,7 @@ class DashboardService
         for ($i = 6; $i >= 0; $i--) {
             $date = now()->subDays($i)->format('Y-m-d');
             $chartDates[] = now()->subDays($i)->format('d M');
-            $chartNewUsers[] = Customer::whereDate('created_at', $date)->count();
+            $chartNewUsers[] = Customer::realCustomers()->whereDate('created_at', $date)->count();
         }
 
         return [
