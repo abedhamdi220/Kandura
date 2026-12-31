@@ -21,7 +21,9 @@ class StoreDesignOptionRequest extends FormRequest
 
     public function authorize(): bool
     {
-        return (bool) $this->user('admin')?->is_super_admin;
+        $admin = $this->user('admin');
+
+        return (bool) ($admin && ($admin->is_super_admin || $admin->can('design_options.create')));
     }
 
     public function rules(): array

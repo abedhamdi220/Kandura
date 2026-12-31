@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\AuthUser;
+use App\Http\Middleware\EnsureAdminPermissionOrSuperAdmin;
 use App\Http\Middleware\EnsureSuperAdmin;
 use App\Http\Middleware\GuestUser;
 use App\Http\Middleware\SetLocale;
@@ -28,6 +29,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'admin' => AuthUser::class,
             'super-admin' => \App\Http\Middleware\EnsureSuperAdmin::class,
+            'admin-permission' => EnsureAdminPermissionOrSuperAdmin::class,
             'guest' => GuestUser::class,
             'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
             'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,

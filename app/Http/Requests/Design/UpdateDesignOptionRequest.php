@@ -21,7 +21,9 @@ class UpdateDesignOptionRequest extends FormRequest
 
     public function authorize(): bool
     {
-        return (bool) $this->user('admin')?->is_super_admin;
+        $admin = $this->user('admin');
+
+        return (bool) ($admin && ($admin->is_super_admin || $admin->can('design_options.update')));
     }
 
     public function rules(): array
