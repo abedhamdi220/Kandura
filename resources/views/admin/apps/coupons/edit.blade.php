@@ -43,8 +43,8 @@
                                             <div class="form-group">
                                                 <label for="type" class="form-label">{{ __('menu.discount_type') }}</label>
                                                 <select class="form-select" id="type" name="type">
-                                                    <option value="fixed" {{ old('type', $coupon->type) == 'fixed' ? 'selected' : '' }}>{{ __('menu.fixed_amount') }}</option>
-                                                    <option value="percentage" {{ old('type', $coupon->type) == 'percentage' ? 'selected' : '' }}>{{ __('menu.percentage') }}</option>
+                                                    <option value="fixed" {{ old('type', $coupon->type->value) == 'fixed' ? 'selected' : '' }}>{{ __('menu.fixed_amount') }}</option>
+                                                    <option value="percentage" {{ old('type', $coupon->type->value) == 'percentage' ? 'selected' : '' }}>{{ __('menu.percentage') }}</option>
                                                 </select>
                                                 @error('type') <div class="text-danger mt-1">{{ $message }}</div> @enderror
                                             </div>
