@@ -39,6 +39,7 @@ class DesignService
         }
 
         return $query->filter($filters)
+            ->orderBy('sort_order')
             ->latest()
             ->paginate($filters['per_page'] ?? 10);
     }
@@ -56,6 +57,7 @@ class DesignService
             ])
             ->withAvg('reviews', 'rating')
             ->filter($filters)
+            ->orderBy('sort_order')
             ->latest()
             ->paginate($filters['per_page'] ?? 12);
     }

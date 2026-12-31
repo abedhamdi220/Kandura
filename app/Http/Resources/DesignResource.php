@@ -15,35 +15,32 @@ class DesignResource extends JsonResource
             $averageRating = $this->reviews->avg('rating');
         }
 
-        // total_price remains the stored base price. Active design options
-        // are included only in the displayed price; checkout adds them once.
         $optionAdjustment = $this->relationLoaded('options')
             ? $this->options->where('is_active', true)->sum('price_adjustment')
             : 0;
 
-        $displayTotalPrice = round(
-            (float) $this->total_price + (float) $optionAdjustment,
-            2
-        );
+        $displayTotalPrice = round((float) $this->total_price + (float) $optionAdjustment, 2);
 
         return [
             'id' => $this->id,
+            'slug' => $this->slug,
+            'sku' => $this->sku,
             'name' => $this->name,
+            'title' => $this->title ?? $this->name,
+            'subtitle' => $this->subtitle,
+            'eyebrow' => $this->eyebrow,
             'description' => $this->description,
+            'collection' => $this->collection,
+            'badge' => $this->badge,
             'base_price' => (float) $this->total_price,
             'total_price' => $displayTotalPrice,
             'average_rating' => round((float) ($averageRating ?? 0), 2),
             'reviews_avg_rating' => round((float) ($averageRating ?? 0), 2),
-            'price' => [
-                'amount' => $displayTotalPrice,
-                'currency' => 'AED',
-            ],
+            'price' => ['amount' => $displayTotalPrice, 'currency' => 'AED'],
             'is_active' => (bool) $this->is_active,
             'is_public' => (bool) $this->is_public,
             'measurements' => $this->measurements,
-            'size' => $this->whenLoaded('size', function () {
-                return $this->size?->type ?? $this->size?->name;
-            }),
+            'size' => $this->whenLoaded('size', fn () => $this->size?->type ?? $this->size?->name),
             'size_id' => $this->size_id,
             'size_code' => $this->whenLoaded('size', fn () => $this->size?->code),
             'customer' => new CustomerPublicResource($this->whenLoaded('customer')),

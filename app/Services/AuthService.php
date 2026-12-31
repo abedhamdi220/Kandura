@@ -51,7 +51,7 @@ class AuthService
 
     public function login($attrs)
     {
-        $customer = Customer::where('phone', $attrs['phone'])->first();
+        $customer = Customer::where('phone', $attrs['phone'])->where('is_system', false)->first();
         $passwordHash = $customer?->password ?? self::DUMMY_PASSWORD_HASH;
         $passwordMatches = Hash::check($attrs['password'], $passwordHash);
 

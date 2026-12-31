@@ -20,7 +20,7 @@ class CustomerManagementController extends Controller
     }
 
     $perPage = $request->integer('perPage', 10);
-    $customers = Customer::with(['roles', 'permissions'])
+    $customers = Customer::realCustomers()->with(['roles', 'permissions'])
         ->filter($filters)
         ->paginate($perPage)
         ->withQueryString();
@@ -42,6 +42,8 @@ class CustomerManagementController extends Controller
 
    public function editPermissions(Customer $customer)
     {
+        abort_if($customer->is_system, 404);
+
         $permissions = Permission::where('guard_name', 'customer')->orderBy('name')->get();
         $roles = Role::where('guard_name', 'customer')->with('permissions')->get();
 
@@ -61,6 +63,8 @@ class CustomerManagementController extends Controller
 
     public function updatePermissions(UpdatePermissionsRequest $request, Customer $customer)
     {
+        abort_if($customer->is_system, 404);
+
         $validated = $request->validated();
 
         $customer->syncRoles($validated['roles'] ?? []);

@@ -21,10 +21,11 @@ class Customer extends Authenticatable
 
     protected $fillable = ['phone', 'password'];
 
-    protected $hidden = ['password', 'remember_token'];
+    protected $hidden = ['password', 'remember_token', 'is_system'];
 
     protected $casts = [
         'password' => 'hashed',
+        'is_system' => 'boolean',
     ];
 
     public function profile(): MorphOne
@@ -47,9 +48,14 @@ class Customer extends Authenticatable
         return $this->hasMany(Review::class);
     }
 
+    public function scopeRealCustomers(Builder $query): Builder
+    {
+        return $query->where('is_system', false);
+    }
+
     public function scopeFilterCustomers(Builder $query, ?string $q = null): Builder
     {
-        $query->with(['profile.media', 'permissions']);
+        $query->realCustomers()->with(['profile.media', 'permissions']);
 
         if ($q) {
             $query->search($q);
@@ -58,37 +64,25 @@ class Customer extends Authenticatable
         return $query->latest();
     }
 
-
-    public function scopeFilter(Builder $query, array $filters)
+    public function scopeFilter(Builder $query, array $filters): Builder
     {
-
-
-        $query->when($filters['search'] ?? null, function ($q, $search) {
-            $q->where(function ($sub) use ($search) {
-                $sub->where('phone', 'like', "%{$search}%")
-                    ->orWhereHas('profile', function ($q) use ($search) {
-                        $locale = app()->getLocale();
-                        $q->where("name->{$locale}", 'like', "%{$search}%")
-                            ->orWhere('name', 'like', "%{$search}%");
-                    });
-            });
-        });
-        $query->when($filters['role'] ?? null, function ($q, $role) {
-            $q->role($role);
-        });
-
-        $query->when($filters['permission'] ?? null, function ($q, $permission) {
-            $q->permission($permission);
-        });
-
-        $query->when(
-            isset($filters['min_balance']) || isset($filters['max_balance']),
-            function ($q) use ($filters) {
-                $q->whereHas('wallet', function ($w) use ($filters) {
-                    $w->filter($filters);
+        $query->realCustomers()
+            ->when($filters['search'] ?? null, function ($q, $search) {
+                $q->where(function ($sub) use ($search) {
+                    $sub->where('phone', 'like', "%{$search}%")
+                        ->orWhereHas('profile', function ($q) use ($search) {
+                            $locale = app()->getLocale();
+                            $q->where("name->{$locale}", 'like', "%{$search}%")
+                                ->orWhere('name', 'like', "%{$search}%");
+                        });
                 });
-            }
-        );
+            })
+            ->when($filters['role'] ?? null, fn ($q, $role) => $q->role($role))
+            ->when($filters['permission'] ?? null, fn ($q, $permission) => $q->permission($permission))
+            ->when(
+                isset($filters['min_balance']) || isset($filters['max_balance']),
+                fn ($q) => $q->whereHas('wallet', fn ($w) => $w->filter($filters))
+            );
 
         return $query;
     }
