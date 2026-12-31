@@ -1,9 +1,8 @@
 <?php
+namespace App\Http\Requests\Design;
 
-namespace App\\Http\\Requests\\Design;
-
-use Illuminate\\Foundation\\Http\\FormRequest;
-use Illuminate\\Validation\\Rule;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreShowcaseDesignRequest extends FormRequest
 {
@@ -36,7 +35,6 @@ class StoreShowcaseDesignRequest extends FormRequest
             'images' => ['nullable', 'array', 'max:8'],
             'images.*' => ['image', 'mimes:jpeg,png,jpg,webp', 'max:5000'],
         ];
-
         foreach (config('app.supported_locales', ['ar', 'en']) as $locale) {
             $rules["name.{$locale}"] = ['required', 'string', 'max:255'];
             $rules["title.{$locale}"] = ['required', 'string', 'max:255'];
@@ -45,7 +43,6 @@ class StoreShowcaseDesignRequest extends FormRequest
                 $rules["{$field}.{$locale}"] = ['nullable', 'string', 'max:1500'];
             }
         }
-
         return $rules;
     }
 }

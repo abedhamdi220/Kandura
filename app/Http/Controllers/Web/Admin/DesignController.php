@@ -1,34 +1,31 @@
 <?php
+namespace App\Http\Controllers\Web\Admin;
 
-namespace App\\Http\\Controllers\\Web\\Admin;
-
-use App\\Enums\\DesignOptionType;
-use App\\Http\\Controllers\\Controller;
-use App\\Http\\Requests\\Design\\FilterDesignRequest;
-use App\\Http\\Requests\\Design\\StoreShowcaseDesignRequest;
-use App\\Http\\Requests\\Design\\UpdateShowcaseDesignRequest;
-use App\\Models\\Design;
-use App\\Models\\DesignOption;
-use App\\Models\\Size;
-use App\\Services\\DesignService;
-use App\\Services\\ShowcaseDesignService;
-use Illuminate\\Http\\RedirectResponse;
-use Illuminate\\Support\\Facades\\Auth;
-use Illuminate\\View\\View;
+use App\Enums\DesignOptionType;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Design\FilterDesignRequest;
+use App\Http\Requests\Design\StoreShowcaseDesignRequest;
+use App\Http\Requests\Design\UpdateShowcaseDesignRequest;
+use App\Models\Design;
+use App\Models\DesignOption;
+use App\Models\Size;
+use App\Services\DesignService;
+use App\Services\ShowcaseDesignService;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
+use Illuminate\Http\RedirectResponse;
 
 class DesignController extends Controller
 {
     public function __construct(
         protected DesignService $designService,
         protected ShowcaseDesignService $showcaseDesignService,
-    ) {
-    }
+    ) {}
 
     public function index(FilterDesignRequest $request): View
     {
-        $filters = $request->validated();
         $designs = $this->designService->getDesigns(
-            filters: $filters,
+            filters: $request->validated(),
             includeInactive: true,
         );
 
@@ -37,7 +34,7 @@ class DesignController extends Controller
             'submenu' => 'designs',
             'designs' => $designs,
             'sizes' => Size::all(),
-            'designOptions' => DesignOption::where('is_active', true)->orderBy('sort_order')->get(),
+            'designOptions' => DesignOption::active()->get(),
             'title' => 'Design List',
             'breadcrumbs' => ['Apps', 'Design', 'List'],
             'scrollspy' => 0,
@@ -62,8 +59,7 @@ class DesignController extends Controller
             (int) Auth::guard('admin')->id(),
         );
 
-        return redirect()
-            ->route('admin.designs.show', $design)
+        return redirect()->route('admin.designs.show', $design)
             ->with('success', __('messages.design_created'));
     }
 
@@ -100,7 +96,6 @@ class DesignController extends Controller
         $data = $request->validated();
         $data['is_active'] = $request->boolean('is_active');
         $data['is_public'] = $request->boolean('is_public');
-
         if ($request->hasFile('images')) {
             $data['images'] = $request->file('images');
         }
@@ -111,8 +106,7 @@ class DesignController extends Controller
             (int) Auth::guard('admin')->id(),
         );
 
-        return redirect()
-            ->route('admin.designs.show', $design)
+        return redirect()->route('admin.designs.show', $design)
             ->with('success', __('messages.design_updated'));
     }
 
@@ -120,8 +114,7 @@ class DesignController extends Controller
     {
         $design->delete();
 
-        return redirect()
-            ->route('admin.designs.index')
+        return redirect()->route('admin.designs.index')
             ->with('success', __('messages.design_deleted'));
     }
 
