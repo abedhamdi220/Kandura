@@ -1,5 +1,6 @@
 @php
-    $editing = isset($designOption);
+    $designOption = $designOption ?? null;
+    $editing = $designOption !== null;
     $value = old('value_json', json_encode($designOption?->value ?? [], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
 @endphp
 
