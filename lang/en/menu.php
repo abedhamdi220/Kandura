@@ -305,6 +305,7 @@ return [
     'sold' => 'Sold',
     'no_recent_orders' => 'No recent orders found.',
     'no_sales_data' => 'No sales data yet.',
+    'no_customer_data' => 'No customer data yet.',
     'guest' => 'Guest',
 
     // Extra
