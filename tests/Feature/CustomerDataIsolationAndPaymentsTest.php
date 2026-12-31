@@ -1296,7 +1296,9 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
         $this->assertNotContains('permission:orders.track_own', $orderIndex->gatherMiddleware());
         $this->assertContains('permission:orders.track_own', $orderShow->gatherMiddleware());
 
-        $this->assertNull(Route::getRoutes()->getByName('admin.designs.create'));
+        $designCreate = Route::getRoutes()->getByName('admin.designs.create');
+        $this->assertNotNull($designCreate);
+        $this->assertContains('admin-permission:designs.create', $designCreate->gatherMiddleware());
         $this->assertNull(Route::getRoutes()->getByName('admin.coupons.show'));
         $this->assertNull(Route::getRoutes()->getByName('admin.admins.show'));
     }
