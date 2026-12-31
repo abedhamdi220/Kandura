@@ -4299,3 +4299,17 @@ body.dark.kandura-admin-shell .kandura-order-detail-page .bg-primary-subtle {
         color: #222 !important;
     }
 }
+
+
+/* Keep informational size badges within the order-detail palette. */
+body.kandura-admin-shell .kandura-order-detail-page .badge-light-info {
+    border: 1px solid rgba(212, 175, 55, .24);
+    background: rgba(212, 175, 55, .13) !important;
+    color: var(--ka-espresso) !important;
+}
+
+body.dark.kandura-admin-shell .kandura-order-detail-page .badge-light-info {
+    border-color: rgba(212, 175, 55, .34);
+    background: rgba(212, 175, 55, .18) !important;
+    color: #f1e7da !important;
+}
