@@ -54,6 +54,9 @@ return [
     'user_management' => 'User Management',
     'users' => 'Users',
     'profile' => 'Profile',
+    'profile_overview' => 'View your profile details and administrator contact information.',
+    'settings_overview' => 'Manage your profile information and account security settings.',
+    'reviews' => 'Reviews',
     'account_settings' => 'Account Settings',
     'documentation' => 'Documentation',
 

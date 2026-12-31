@@ -9,24 +9,23 @@
 @endsection
 
 @section('content')
+
+@include('admin.partials.page-intro', [
+    'id' => 'ka-profile-title',
+    'title' => __('menu.profile'),
+    'description' => __('menu.profile_overview'),
+    'action' => [
+        'url' => route('user.accountSetting'),
+        'label' => __('menu.edit_account'),
+    ],
+])
+
 <div class="row layout-spacing ">
 
     <!-- Content -->
     <div class="col-xl-5 col-lg-12 col-md-12 col-sm-12 layout-top-spacing mx-auto">
         <div class="user-profile">
             <div class="widget-content widget-content-area">
-                <div class="d-flex justify-content-between">
-                    <h3 class="">{{ __('menu.profile') }}</h3>
-
-
-                    <a href="{{ route('user.accountSetting') }}" class="mt-2 edit-profile">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-edit-3">
-                            <path d="M12 20h9"></path>
-                            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-                        </svg>
-                    </a>
-
-                </div>
                 <div class="text-center user-info">
 
                     <img src="{{ $profile->avatar_url ?? asset('assets/kandura-mark.svg') }}" alt="{{ $profile->name ?? __('menu.profile') }}" style="width: 90px; height: 90px; object-fit: cover; border-radius: 50%;">
