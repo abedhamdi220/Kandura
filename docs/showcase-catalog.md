@@ -37,7 +37,7 @@ New designs and options created in the Blade Admin require the matching design c
 
 ## Media
 
-- The 40 primary and 40 detail images are packed into `public/assets/showcase/catalog-sprite.webp` (8 columns × 10 rows; 180 px per cell).
+- The 40 primary and 40 detail images are packed into `public/assets/showcase/catalog-sprite.webp` (8 columns × 10 rows; 128 px per cell).
 - Each design receives two small SVG media wrappers that crop its primary and detail sprite cells through the existing polymorphic `media` relation.
 - The seeder upgrades only its exact legacy placeholder paths. If a design contains any media outside those known seeder-owned paths, the seeder preserves that media and does not replace or supplement it.
 - Non-color design-option previews remain generated SVGs. Replace conceptual assets with approved product photography before public promotion.
