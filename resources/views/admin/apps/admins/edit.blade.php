@@ -2,10 +2,20 @@
 
 @section('content')
 <div class="layout-px-spacing">
+@include('admin.partials.page-intro', [
+    'id' => 'ka-admin-edit-title',
+    'title' => __('menu.Edit Admin'),
+    'description' => __('menu.Editing') . ': ' . $admin->profile->name,
+    'action' => [
+        'url' => route('admin.admins.index'),
+        'label' => __('menu.Back'),
+    ],
+])
+
+
     <div class="row layout-top-spacing">
         <div class="col-xl-12 col-lg-12 col-sm-12 layout-spacing">
             <div class="widget-content widget-content-area br-6">
-                <h3>{{ __('menu.Edit Admin') }} {{ $admin->profile->name }}</h3>
 
                 <form action="{{ route('admin.admins.update', $admin->id) }}" method="POST">
                     @csrf
