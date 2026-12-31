@@ -167,4 +167,34 @@ class ShowcaseCatalogAuthoringTest extends TestCase
         $this->assertTrue($option->is_featured);
         $this->assertSame('Test Color Title', $option->getTranslation('title', 'en'));
     }
+
+    public function test_showcase_catalog_seeder_can_store_all_catalog_assets_on_a_private_s3_disk(): void
+    {
+        Storage::fake('s3_private');
+        config([
+            'filesystems.media_disk' => 'public',
+            'filesystems.showcase_media_disk' => 's3_private',
+            'filesystems.showcase_media_visibility' => 'private',
+            'filesystems.disks.s3_private.visibility' => 'private',
+        ]);
+
+        $this->seed(ShowcaseCatalogSeeder::class);
+
+        $this->assertSame(100, Media::query()->count());
+        $this->assertSame(
+            100,
+            Media::query()->where('disk', 's3_private')->where('visibility', 'private')->count()
+        );
+
+        foreach (Media::query()->get() as $media) {
+            Storage::disk('s3_private')->assertExists($media->file_path);
+            $this->assertStringContainsString('/api/v1/public/media/', $media->file_url);
+        }
+
+        $this->assertSame(
+            40,
+            Design::query()->where('is_active', false)->where('is_public', false)->whereNull('size_id')->count()
+        );
+    }
+
 }
