@@ -41,6 +41,58 @@ if (! function_exists('assert_private_media_disk')) {
     }
 }
 
+if (! function_exists('resolve_showcase_media_storage')) {
+    /**
+     * Resolve the disk and visibility used for Super Admin showcase designs
+     * and design-option artwork. Private mode must never fall back to a
+     * public/local disk in production.
+     *
+     * @return array{0: string, 1: string}
+     */
+    function resolve_showcase_media_storage(): array
+    {
+        $disk = resolve_media_disk((string) config(
+            'filesystems.showcase_media_disk',
+            config('filesystems.media_disk', 'public')
+        ));
+        $visibility = resolve_media_visibility(
+            (string) config('filesystems.showcase_media_visibility', 'public')
+        );
+
+        if ($visibility !== 'private') {
+            return [$disk, $visibility];
+        }
+
+        assert_private_media_disk($disk);
+
+        if (app()->environment('production')) {
+            $diskConfig = config("filesystems.disks.{$disk}", []);
+            $publicMediaDisk = (string) config('filesystems.media_disk', 'public');
+            $publicDiskConfig = config("filesystems.disks.{$publicMediaDisk}", []);
+            $privateBucket = $diskConfig['bucket'] ?? null;
+            $publicBuckets = array_values(array_unique(array_filter([
+                $publicDiskConfig['bucket'] ?? null,
+                config('filesystems.disks.s3.bucket'),
+            ], fn ($bucket): bool => is_string($bucket) && trim($bucket) !== '')));
+
+            $isDedicatedPrivateS3Disk = ($diskConfig['driver'] ?? null) === 's3'
+                && ($diskConfig['visibility'] ?? null) === 'private'
+                && is_string($privateBucket)
+                && trim($privateBucket) !== ''
+                && $disk !== $publicMediaDisk
+                && ! in_array($privateBucket, $publicBuckets, true);
+
+            if (! $isDedicatedPrivateS3Disk) {
+                throw new RuntimeException(
+                    'Private showcase media requires a dedicated S3 disk with private visibility and a separate bucket.'
+                );
+            }
+        }
+
+        return [$disk, $visibility];
+    }
+}
+
 if (! function_exists('remove_media_object')) {
     /**
      * Best-effort object cleanup that must not mask a database exception.

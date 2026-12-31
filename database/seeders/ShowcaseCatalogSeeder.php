@@ -460,7 +460,7 @@ class ShowcaseCatalogSeeder extends Seeder
 
     private function writeMedia(Model $model, string $path, string $content, string $mime): void
     {
-        $disk = resolve_media_disk();
+        [$disk, $visibility] = resolve_showcase_media_storage();
         if (! Storage::disk($disk)->put($path, $content)) {
             throw new RuntimeException("Unable to write showcase media [{$path}] to disk [{$disk}].");
         }
@@ -472,7 +472,7 @@ class ShowcaseCatalogSeeder extends Seeder
             'file_type' => 'image',
             'file_size' => strlen($content),
             'disk' => $disk,
-            'visibility' => Media::VISIBILITY_PUBLIC,
+            'visibility' => $visibility,
         ]);
     }
 

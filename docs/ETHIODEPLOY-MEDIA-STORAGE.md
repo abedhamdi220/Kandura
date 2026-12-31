@@ -23,6 +23,44 @@ Use a read-only public bucket policy limited to public media objects, or a read-
 
 Keep FILESYSTEM_DISK independent; it may remain local for unrelated Laravel files.
 
+## Private Showcase Catalog media
+
+The Super Admin Showcase Catalog Studio uses its own disk and visibility settings.
+This allows design previews and design-option artwork to remain in a private
+S3-compatible bucket while public showcase APIs return short-lived signed
+Laravel media URLs.
+
+For a private Filebase bucket, configure:
+
+~~~dotenv
+SHOWCASE_MEDIA_DISK=s3_private
+SHOWCASE_MEDIA_VISIBILITY=private
+PRIVATE_MEDIA_DISK=s3_private
+AWS_PRIVATE_BUCKET=kandura
+AWS_DEFAULT_REGION=auto
+AWS_ENDPOINT=https://s3.filebase.io
+AWS_PRIVATE_ENDPOINT=https://s3.filebase.io
+AWS_USE_PATH_STYLE_ENDPOINT=true
+PRIVATE_MEDIA_URL_TTL=10
+~~~
+
+Set `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` as secret environment
+variables in EthioDeploy. Never put these credentials in source control or
+expose them to the browser. The S3 private disk must retain
+`visibility=private`; in production, the application rejects local/non-S3
+disks and a bucket shared with the configured public media disk.
+
+These settings apply to seeded showcase previews, generated design-option
+artwork, and images uploaded by Super Admins in the Showcase Design Studio and
+Design Options Studio. The Filebase bucket needs no anonymous/public-read
+policy: Laravel streams private objects only through the existing signed
+download endpoint.
+
+The default remains `SHOWCASE_MEDIA_VISIBILITY=public` for backward
+compatibility. Do not change `MEDIA_DISK` or `FILESYSTEM_DISK` just to enable
+private showcase media. Customer avatars and unrelated uploads continue using
+their existing media disk.
+
 ## Private customer design media
 
 Private design media is deliberately disabled by default to preserve current production behavior until the private bucket is configured and tested. Do not enable it with a local or public bucket.
@@ -50,7 +88,7 @@ Private media URLs retain the existing API url field, but point to a short-lived
 
 Public showcase designs may return these short-lived image URLs because the showcase API only returns active public designs. Private customer designs are returned through the authenticated customer API and the existing DesignPolicy; another customer must not receive the private design resource or its signed media URL. A signed media URL is a bearer capability until it expires, so do not log or share it.
 
-Customer avatars and design-option catalogue images remain public media and continue to use MEDIA_DISK.
+Customer avatars and unrelated uploads continue using MEDIA_DISK. Design-option catalogue artwork follows SHOWCASE_MEDIA_DISK and SHOWCASE_MEDIA_VISIBILITY.
 
 ## Existing media and safe rollout
 
