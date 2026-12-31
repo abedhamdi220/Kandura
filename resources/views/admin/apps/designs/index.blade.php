@@ -123,11 +123,11 @@
                                 <div class="bg-light rounded p-2 mb-3 small">
                                     <div class="d-flex justify-content-between mb-1">
                                         <span class="text-muted"><i class="bi bi-person me-1"></i> {{ __('menu.Customer') }}</span>
-                                        <span class="fw-semibold">{{ optional($design->customer->profile)->name ??  __('menu.Unknown')  }}</span>
+                                        <span class="fw-semibold">{{ $design->customer?->profile?->name ?? __('menu.Unknown') }}</span>
                                     </div>
                                     <div class="d-flex justify-content-between">
                                         <span class="text-muted"><i class="bi bi-aspect-ratio me-1"></i> {{ __('menu.Size') }}</span>
-                                        <span class="fw-semibold">{{ optional($design->size)->name ?? '-' }}</span>
+                                        <span class="fw-semibold">{{ $design->size?->name ?? '-' }}</span>
                                     </div>
                                 </div>
 

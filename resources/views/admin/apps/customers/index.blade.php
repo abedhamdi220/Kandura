@@ -104,7 +104,7 @@
                                     <div class="d-flex align-items-center">
                                         <div class="usr-img-frame me-2 rounded-circle">
                                             @php
-                                            $avatarUrl = $customer->profile->avatarUrl ?? Vite::asset('resources/images/profile-12.jpeg');
+                                            $avatarUrl = $customer->profile?->avatar_url ?? Vite::asset('resources/images/profile-12.jpeg');
                                             @endphp
                                             <img alt="avatar" class="img-fluid rounded-circle" src="{{ $avatarUrl }}">
                                         </div>

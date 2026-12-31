@@ -5,7 +5,7 @@
 @include('admin.partials.page-intro', [
     'id' => 'ka-admin-edit-title',
     'title' => __('menu.Edit Admin'),
-    'description' => __('menu.Editing') . ': ' . $admin->profile->name,
+    'description' => __('menu.Editing') . ': ' . ($admin->profile?->name ?? $admin->email),
     'action' => [
         'url' => route('admin.admins.index'),
         'label' => __('menu.Back'),
@@ -24,7 +24,7 @@
                     <div class="row mb-4">
                         <div class="col-md-6">
                             <label>{{ __('menu.Name') }}</label>
-                            <input type="text" name="name" class="form-control" value="{{ old('name', $admin->profile->name) }}" required>
+                            <input type="text" name="name" class="form-control" value="{{ old('name', $admin->profile?->name ?? '') }}" required>
                             @error('name')
                                 <div class="text-danger">{{ $message }}</div>
                             @enderror

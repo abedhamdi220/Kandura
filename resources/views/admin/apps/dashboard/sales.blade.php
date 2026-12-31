@@ -184,8 +184,8 @@
                                     <tr>
                                         <td>
                                             <div class="td-content customer-name">
-                                                <img src="{{ $order->customer->profile->avatar_url ?? Vite::asset('resources/images/profile-1.jpeg') }}" alt="avatar">
-                                                <span>{{ $order->customer->profile->name ?? ($order->customer->name ?? __('menu.guest')) }}</span>
+                                                <img src="{{ $order->customer?->profile?->avatar_url ?? Vite::asset('resources/images/profile-1.jpeg') }}" alt="avatar">
+                                                <span>{{ $order->customer?->profile?->name ?? ($order->customer?->name ?? __('menu.guest')) }}</span>
                                             </div>
                                         </td>
                                         <td><div class="td-content product-invoice">{{ $order->formatted_order_number ?? '#' . $order->id }}</div></td>
@@ -230,7 +230,7 @@
                                     <tr>
                                         <td>
                                             <div class="td-content product-name">
-                                                <img src="{{ $item->design?->media->first()?->file_url ?? Vite::asset('resources/images/product-camera.jpg') }}" alt="product">
+                                                <img src="{{ $item->design?->media?->first()?->file_url ?? Vite::asset('resources/images/product-camera.jpg') }}" alt="product">
                                                 <div class="align-self-center">
                                                     <p class="prd-name">{{ $item->design?->name ?? 'Deleted Design' }}</p>
                                                 </div>

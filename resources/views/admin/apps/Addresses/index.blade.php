@@ -94,7 +94,7 @@
                                     </div>
                                 </td>
                                 <td>
-                                    <span class="badge badge-light-info">{{ $address->city->name ?? 'N/A' }}</span>
+                                    <span class="badge badge-light-info">{{ $address->city?->name ?? __('menu.na') }}</span>
                                 </td>
                                 <td>
                                     <div class="text-truncate ka-truncate-250" title="{{ $address->street }}">

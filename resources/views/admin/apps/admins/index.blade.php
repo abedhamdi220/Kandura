@@ -110,12 +110,12 @@
                                 <td class="d-flex align-items-center gap-2">
                                     <div class="usr-img-frame me-2 rounded-circle">
                                         @php
-                                            $avatarUrl = $admin->profile->avatarUrl ?? Vite::asset('resources/images/profile-12.jpeg');
+                                            $avatarUrl = $admin->profile?->avatar_url ?? Vite::asset('resources/images/profile-12.jpeg');
                                         @endphp
                                         <img alt="avatar" class="img-fluid rounded-circle ka-admin-avatar" src="{{ $avatarUrl }}">
                                     </div>
                                     <div class="d-flex flex-column">
-                                        <span class="fw-bold">{{ optional($admin->profile)->name ?? $admin->email ?? 'N/A' }}</span>
+                                        <span class="fw-bold">{{ $admin->profile?->name ?? $admin->email ?? __('menu.na') }}</span>
                                         <small class="text-muted">ID: {{ $admin->id }}</small>
                                     </div>
                                 </td>
