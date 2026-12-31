@@ -26,11 +26,11 @@ class ShowcaseCatalogOwner
             }
 
             if (! $customer) {
-                $customer = Customer::query()->create([
+                $customer = new Customer([
                     'phone' => self::PHONE,
                     'password' => Str::random(80),
-                    'is_system' => true,
                 ]);
+                $customer->forceFill(['is_system' => true])->save();
             }
 
             $customer->profile()->firstOrCreate([], [

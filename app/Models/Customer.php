@@ -19,9 +19,9 @@ class Customer extends Authenticatable
 
     protected $guard_name = 'customer';
 
-    protected $fillable = ['phone', 'password', 'is_system'];
+    protected $fillable = ['phone', 'password'];
 
-    protected $hidden = ['password', 'remember_token'];
+    protected $hidden = ['password', 'remember_token', 'is_system'];
 
     protected $casts = [
         'password' => 'hashed',

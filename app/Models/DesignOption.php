@@ -41,7 +41,7 @@ class DesignOption extends Model
 
     public function getImageUrlAttribute(): ?string
     {
-        return $this->media?->file_url ?? asset('assets/img/no-image.png');
+        return $this->media?->file_url ?? asset('assets/kandura-mark.svg');
     }
 
     public function scopeActive(Builder $query): Builder

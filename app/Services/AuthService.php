@@ -23,7 +23,6 @@ class AuthService
 
         return DB::transaction(function () use ($attrs) {
             $customerData = Arr::only($attrs, ['phone', 'password']);
-            $customerData['is_system'] = false;
             $customer = Customer::create($customerData);
             $profile = $customer->profile()->create([
                 'name' => $attrs['name'] ?? [],
