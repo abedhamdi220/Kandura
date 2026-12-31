@@ -41,7 +41,6 @@
                                 <option value="">{{ __('menu.All Status') }}</option>
                                 <option value="paid" {{ request('status') == 'paid' ? 'selected' : '' }}>{{ __('menu.paid') }}</option>
                                 <option value="unpaid" {{ request('status') == 'unpaid' ? 'selected' : '' }}>{{ __('menu.unpaid') }}</option>
-                                <option value="pending" {{ request('status') == 'pending' ? 'selected' : '' }}>{{ __('menu.pending') }}</option>
                             </select>
                         </div>
 
@@ -112,7 +111,7 @@
                                         </div>
                                     </td>
                                     <td>
-                                        <span class="fw-bold">{{ __('menu.AED') }} {{ number_format($invoice->total_amount, 2) }}</span>
+                                        <span class="fw-bold">{{ number_format($invoice->total_amount, 2) }} {{ __('menu.currency_code') }}</span>
                                     </td>
 
                                     <td>
@@ -139,20 +138,21 @@
                                                     {{ __('menu.View Invoice') }}
                                                 </a>
 
-                                                <form action="{{ route('admin.invoice.send', $invoice->order_id) }}" method="POST" class="d-inline">
-                                                    @csrf
-                                                    {{-- زر الإرسال كان ناقصاً في الكود الأصلي --}}
-                                                    <button type="submit" class="dropdown-item">
-                                                        {{ __('menu.Send Invoice') }}
-                                                    </button>
-                                                </form>
+                                                @if($invoice->order && !$invoice->order->trashed())
+                                                    <form action="{{ route('admin.invoice.send', $invoice->order_id) }}" method="POST" class="d-inline">
+                                                        @csrf
+                                                        <button type="submit" class="dropdown-item">
+                                                            {{ __('menu.Send Invoice') }}
+                                                        </button>
+                                                    </form>
 
-                                                @php
-                                                    $hash = md5($invoice->order->created_at . $invoice->order_id);
-                                                @endphp
-                                                <a class="dropdown-item" href="{{ route('admin.invoice.download.public', ['order' => $invoice->order_id, 'hash' => $hash]) }}" target="_blank">
-                                                    {{ __('menu.Download PDF') }}
-                                                </a>
+                                                    @php
+                                                        $hash = md5($invoice->order->created_at . $invoice->order_id);
+                                                    @endphp
+                                                    <a class="dropdown-item" href="{{ route('admin.invoice.download.public', ['order' => $invoice->order_id, 'hash' => $hash]) }}" target="_blank">
+                                                        {{ __('menu.Download PDF') }}
+                                                    </a>
+                                                @endif
                                             </div>
                                         </div>
                                     </td>

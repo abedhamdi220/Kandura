@@ -28,7 +28,8 @@ class Invoice extends Model
 
     public function order()
     {
-        return $this->belongsTo(Order::class);
+        // Keep historical invoices connected to orders that were soft-deleted.
+        return $this->belongsTo(Order::class)->withTrashed();
     }
 
     public function customer()

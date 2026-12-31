@@ -140,7 +140,7 @@
                                                         @foreach($invoice->order->items as $index => $item)
                                                         <tr>
                                                             <td>{{ $index + 1 }}</td>
-                                                            <td>{{ $item->design->title ?? __('invoice.item') . ' #' . ($item->design_id ?? '-') }}</td>
+                                                            <td>{{ $item->design?->name ?? __('invoice.item') . ' #' . ($item->design_id ?? '-') }}</td>
                                                             <td class="{{ app()->getLocale() == 'ar' ? 'text-start' : 'text-end' }}">{{ $item->quantity }}</td>
                                                             <td class="{{ app()->getLocale() == 'ar' ? 'text-start' : 'text-end' }}">{{ number_format($item->unit_price, 2) }} {{ __('menu.currency_code') }}</td>
                                                             <td class="{{ app()->getLocale() == 'ar' ? 'text-start' : 'text-end' }}">{{ number_format($item->subtotal, 2) }} {{ __('menu.currency_code') }}</td>
@@ -232,14 +232,20 @@
                                 <div class="col-xl-12 col-md-3 col-sm-6 mt-2">
                                     <button class="btn btn-secondary btn-print action-print w-100" onclick="window.print()">{{ __('invoice.print') }}</button>
                                 </div>
-                                <div class="col-xl-12 col-md-3 col-sm-6 mt-2">
-                                     @php
-                                        $hash = md5($invoice->order->created_at . $invoice->order->id);
-                                    @endphp
-                                    <a href="{{ route('admin.invoice.download.public', ['order' => $invoice->order->id, 'hash' => $hash]) }}" class="btn btn-success w-100" target="_blank">
-                                        {{ __('menu.Download PDF') }}
-                                    </a>
-                                </div>
+                                @if($invoice->order && !$invoice->order->trashed())
+                                    <div class="col-xl-12 col-md-3 col-sm-6 mt-2">
+                                        @php
+                                            $hash = md5($invoice->order->created_at . $invoice->order->id);
+                                        @endphp
+                                        <a href="{{ route('admin.invoice.download.public', ['order' => $invoice->order->id, 'hash' => $hash]) }}" class="btn btn-success w-100" target="_blank">
+                                            {{ __('menu.Download PDF') }}
+                                        </a>
+                                    </div>
+                                @else
+                                    <div class="col-12 mt-2">
+                                        <p class="small text-muted mb-0">{{ __('invoice.archived_order_notice') }}</p>
+                                    </div>
+                                @endif
                             </div>
                         </div>
                     </div>

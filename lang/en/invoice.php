@@ -25,4 +25,5 @@ return [
     'guest_customer' => 'Guest Customer',
     'bill_to' => 'Bill To',
     'total_due' => 'Total Due',
+    'archived_order_notice' => 'The original order is archived. You can view and print this invoice, but sending or downloading its PDF is unavailable.',
 ];
