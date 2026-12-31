@@ -17,6 +17,9 @@ return [
 
     // Keep uploaded customer/store media independently configurable from other local files.
     'media_disk' => env('MEDIA_DISK', 'public'),
+    // Showcase catalog assets can use a dedicated private object-store disk.
+    'showcase_media_disk' => env('SHOWCASE_MEDIA_DISK', env('MEDIA_DISK', 'public')),
+    'showcase_media_visibility' => env('SHOWCASE_MEDIA_VISIBILITY', 'public'),
 
     // Private customer design uploads stay disabled until the persistent,
     // non-public object store has been configured in the deployment environment.
