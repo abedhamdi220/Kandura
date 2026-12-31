@@ -63,7 +63,7 @@
                                 <ul class="splide__list">
                                     @forelse ($design->media as $mediaItem)
                                     <li class="splide__slide">
-                                        <img src="{{ $mediaItem->getUrl('thumb') }}" class="thumbnail-img cursor-pointer" alt="Thumbnail">
+                                        <img src="{{ $mediaItem->getUrl('thumb') }}" class="thumbnail-img cursor-pointer" alt="{{ __('menu.Design Image') }}">
                                     </li>
                                     @empty
                                     {{-- No thumbnails if empty --}}
