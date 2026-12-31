@@ -40,7 +40,7 @@ class DesignResource extends JsonResource
             'is_active' => (bool) $this->is_active,
             'is_public' => (bool) $this->is_public,
             'measurements' => $this->measurements,
-            'size' => $this->whenLoaded('size', fn () => $this->size?->name),
+            'size' => $this->whenLoaded('size', fn () => $this->size?->type ?? $this->size?->name),
             'size_id' => $this->size_id,
             'size_code' => $this->whenLoaded('size', fn () => $this->size?->code),
             'customer' => new CustomerPublicResource($this->whenLoaded('customer')),
