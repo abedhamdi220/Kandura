@@ -89,7 +89,14 @@ class ShowcaseCatalogSeeder extends Seeder
                 $option = new DesignOption();
             } elseif ($option->slug) {
                 $ids[$slug] = $option->id;
-                continue; // Never overwrite a Super Admin's edits on a repeat seed.
+                if ($type !== 'color') {
+                    $this->attachGeneratedMedia(
+                        $option,
+                        "showcase/options/{$slug}.svg",
+                        $this->optionSvg($type, $en, $value),
+                    );
+                }
+                continue; // Preserve edits but repair missing default media on a repeat seed.
             }
 
             $sortByType[$type] = ($sortByType[$type] ?? 0) + 1;
@@ -146,7 +153,13 @@ class ShowcaseCatalogSeeder extends Seeder
         foreach ($records as $index => $row) {
             [$sku,$slug,$nameAr,$nameEn,$subtitleAr,$subtitleEn,$descriptionAr,$descriptionEn,$collection,$badgeAr,$badgeEn,$price,$color,$selected] = $row;
 
-            $design = Design::query()->where('sku', $sku)->first();
+            $design = Design::withTrashed()->where('sku', $sku)->first();
+            if ($design?->trashed()) {
+                continue; // Do not resurrect a catalog design intentionally removed by an administrator.
+            }
+            if ($design && (int) $design->customer_id !== (int) $owner->id) {
+                throw new RuntimeException("Showcase SKU [{$sku}] is already owned by a non-system customer.");
+            }
             $isNew = ! $design;
 
             if ($isNew) {
