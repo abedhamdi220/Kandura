@@ -17,6 +17,9 @@ class ShowcaseCatalogSeeder extends Seeder
 {
     public function run(): void
     {
+        // Validate the configured disk and private-bucket separation before any database writes.
+        resolve_showcase_media_storage();
+
         $spritePath = public_path('assets/showcase/catalog-sprite.webp');
 
         if (
