@@ -46,6 +46,8 @@ return [
     'designs' => 'Designs',
     'design_options' => 'Design Options',
     'admins' => 'Admins',
+    'wallet' => 'Wallet',
+    'wallets' => 'Wallets',
     "users_management" => "Users Management",
     'addresses' => 'Addresses',
     'orders' => 'Orders',

@@ -39,7 +39,7 @@
                                 <option value="">{{ __('menu.All Status') }}</option>
                                 @foreach($statuses as $status)
                                 <option value="{{ $status }}" {{ request('status') == $status ? 'selected' : '' }}>
-                                    {{ ucfirst($status) }}
+                                    {{ __('menu.' . $status) }}
                                 </option>
                                 @endforeach
                             </select>
@@ -87,26 +87,28 @@
                                 <td>
                                     <div class="d-flex align-items-center">
                                         <div class="d-flex flex-column">
-                                            <span class="fw-bold">{{ $order->customer->profile->name ?? __('menu.Unknown') }}</span>
-                                            <span class="text-muted small">{{ $order->customer->phone }}</span>
+                                            <span class="fw-bold">{{ $order->customer?->profile?->name ?? __('menu.Unknown') }}</span>
+                                            <span class="text-muted small">{{ $order->customer?->phone ?? __('menu.na') }}</span>
                                         </div>
                                     </div>
                                 </td>
                                 <td><span class="badge badge-light-secondary">{{ $order->items_count }}</span></td>
-                                <td><span class="fw-bold">{{ number_format($order->grand_total, 2) }}</span></td>
+                                <td><span class="fw-bold">{{ number_format($order->grand_total, 2) }} {{ __('menu.currency_code') }}</span></td>
                                 <td>
                                     @php
-                                    $badgeClass = match($order->status->value ?? $order->status) {
+                                    $orderStatus = $order->status instanceof \\BackedEnum
+                                        ? $order->status->value
+                                        : (string) $order->status;
+                                    $badgeClass = match($orderStatus) {
                                         'pending' => 'badge-light-warning',
                                         'processing' => 'badge-light-info',
-                                        'shipped' => 'badge-light-primary',
+                                        'confirmed' => 'badge-light-info',
                                         'completed' => 'badge-light-success',
                                         'cancelled' => 'badge-light-danger',
-                                        'refunded' => 'badge-light-purple',
                                         default => 'badge-light-secondary'
                                     };
                                     @endphp
-                                    <span class="badge {{ $badgeClass }}">{{ ucfirst($order->status->value ?? $order->status) }}</span>
+                                    <span class="badge {{ $badgeClass }}">{{ __('menu.' . $orderStatus) }}</span>
                                 </td>
                                 <td>{{ $order->created_at->translatedFormat('Y/m/d H:i') }}</td>
                                 <td class="text-center">

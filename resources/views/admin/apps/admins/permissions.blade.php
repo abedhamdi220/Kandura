@@ -91,12 +91,17 @@
 
         <div class="row" id="permissionsGrid">
             @foreach($grouped as $groupName => $perms)
+                @php
+                    $groupLabel = \\Illuminate\\Support\\Facades\\Lang::has('menu.' . $groupName)
+                        ? __('menu.' . $groupName)
+                        : \\Illuminate\\Support\\Str::headline($groupName);
+                @endphp
                 <div class="col-xl-4 col-lg-6 mb-4 permission-group-wrapper">
                     <div class="permission-group-card">
                         <div class="group-header d-flex justify-content-between align-items-center">
-                            <h6 class="mb-0 fw-bold">{{ ucfirst($groupName) }}</h6>
+                            <h6 class="mb-0 fw-bold">{{ $groupLabel }}</h6>
                             <div class="form-check form-switch m-0">
-                                <input class="form-check-input select-all-group" type="checkbox" data-group="{{ $groupName }}" aria-label="{{ __('menu.Select All') }} {{ ucfirst($groupName) }}">
+                                <input class="form-check-input select-all-group" type="checkbox" data-group="{{ $groupName }}" aria-label="{{ __('menu.Select All') }} {{ $groupLabel }}">
                             </div>
                         </div>
                         <div class="p-3">

@@ -92,10 +92,10 @@
                                     <span class="fw-bold text-primary">#{{ $coupon->code }}</span>
                                 </td>
                                 <td>
-                                    <span class="badge badge-light-secondary">{{ $coupon->type }}</span>
+                                    <span class="badge badge-light-secondary">{{ $coupon->type->label() }}</span>
                                 </td>
                                 <td>
-                                    {{ $coupon->value }} {{ $coupon->type == 'percentage' ? '%' : __('menu.AED') }}
+                                    {{ $coupon->value }} {{ $coupon->type->value === 'percentage' ? '%' : __('menu.currency_code') }}
                                 </td>
                                 <td>
                                     <span class="text-info">{{ $coupon->quantity }}</span> / {{ $coupon->limit > 0 ? $coupon->limit : __('menu.unlimited') }}

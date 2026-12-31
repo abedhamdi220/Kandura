@@ -55,6 +55,8 @@ return [
     'designs' => 'التصاميم',
     'design_options' => 'خيارات التصميم',
     'admins' => 'المشرفين',
+    'wallet' => 'المحفظة',
+    'wallets' => 'المحافظ',
     "Admin Permissions" => "صلاحيات المسؤول",
     "Editing" => "تعديل",
     "Back" => "رجوع",
