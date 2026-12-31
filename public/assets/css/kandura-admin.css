@@ -4192,3 +4192,70 @@ body.dark.kandura-admin-shell .btn-dark {
     background: #30221d !important;
     color: #f1e7da !important;
 }
+
+
+
+/* Blade refinement — keep page actions separate from the date meta card. */
+body.kandura-admin-shell .ka-admin-page-intro__actions {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+body.kandura-admin-shell .ka-admin-page-intro__actions > .btn {
+    min-height: 38px;
+    margin: 0;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+body.kandura-admin-shell .ka-admin-page-intro__meta {
+    align-items: flex-end;
+    text-align: end;
+}
+
+body.kandura-admin-shell .ka-chart-empty-state--compact {
+    min-height: 145px;
+    padding: 18px 14px;
+    gap: 10px;
+}
+
+body.kandura-admin-shell .ka-chart-empty-state--compact .ka-chart-empty-state__mark {
+    width: 38px;
+    height: 38px;
+    font-size: 18px;
+}
+
+body.kandura-admin-shell .ka-chart-empty-state__compact-message {
+    display: flex;
+    min-height: 96px;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    color: var(--ka-muted);
+    font: 600 .82rem/1.5 'Tajawal', sans-serif;
+    text-align: center;
+}
+
+body.dark.kandura-admin-shell .ka-chart-empty-state__compact-message {
+    color: #b9aa9b;
+}
+
+@media (max-width: 767px) {
+    body.kandura-admin-shell .ka-admin-page-intro__actions {
+        width: 100%;
+        align-self: stretch;
+        justify-content: space-between;
+        flex-wrap: wrap;
+    }
+
+    body.kandura-admin-shell .ka-admin-page-intro__meta {
+        align-items: flex-start;
+        text-align: start;
+    }
+}
