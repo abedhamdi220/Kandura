@@ -99,7 +99,7 @@
 
                                                 @php
                                                     $avatarUrl = $invoice->customer?->profile?->avatar_url ?? Vite::asset('resources/images/profile-12.jpeg');
-                                                    $customerName = $invoice->customer?->profile?->name ?? __('menu.Guest');
+                                                    $customerName = $invoice->customer?->profile?->name ?? __('menu.guest');
                                                     $customerPhone = $invoice->customer?->phone ?? '-';
                                                 @endphp
                                                 <img alt="avatar" class="img-fluid rounded-circle" src="{{ $avatarUrl }}" style="width: 35px; height: 35px; object-fit: cover;">
@@ -142,7 +142,7 @@
                                                     <form action="{{ route('admin.invoice.send', $invoice->order_id) }}" method="POST" class="d-inline">
                                                         @csrf
                                                         <button type="submit" class="dropdown-item">
-                                                            {{ __('menu.Send Invoice') }}
+                                                            {{ __('menu.send_invoice') }}
                                                         </button>
                                                     </form>
 

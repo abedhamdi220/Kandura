@@ -316,6 +316,7 @@ return [
     'no_sales_data' => 'لا توجد بيانات مبيعات بعد.',
     'no_customer_data' => 'لا توجد بيانات عملاء بعد.',
     'guest' => 'زائر',
+    'send_invoice' => 'إرسال الفاتورة',
     "AED" => "درهم إماراتي",
     'currency_code' => 'AED',
     'wallet_deposit_success' => 'تم إيداع :amount :currency بنجاح.',

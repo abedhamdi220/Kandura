@@ -312,6 +312,7 @@ return [
     'no_sales_data' => 'No sales data yet.',
     'no_customer_data' => 'No customer data yet.',
     'guest' => 'Guest',
+    'send_invoice' => 'Send Invoice',
 
     // Extra
     'coupons' => 'Coupons',
