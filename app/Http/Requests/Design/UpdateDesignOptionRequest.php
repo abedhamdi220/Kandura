@@ -1,10 +1,10 @@
 <?php
 
-namespace App\\Http\\Requests\\Design;
+namespace App\Http\Requests\Design;
 
-use App\\Enums\\DesignOptionType;
-use Illuminate\\Foundation\\Http\\FormRequest;
-use Illuminate\\Validation\\Rule;
+use App\Enums\DesignOptionType;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateDesignOptionRequest extends FormRequest
 {
@@ -42,7 +42,7 @@ class UpdateDesignOptionRequest extends FormRequest
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:100000'],
             'is_active' => ['sometimes', 'boolean'],
             'is_featured' => ['sometimes', 'boolean'],
-            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:4000'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif', 'max:4000'],
         ];
 
         foreach (config('app.supported_locales', ['ar', 'en']) as $locale) {
