@@ -12,6 +12,15 @@
 @section('content')
 <div class="layout-px-spacing kandura-admin-wallet-action-form">
     <div class="middle-content container-xxl p-0">
+@include('admin.partials.page-intro', [
+    'id' => 'ka-wallet-withdraw-title',
+    'title' => __('menu.Withdraw from'),
+    'description' => __('menu.customer') . ': ' . ($customer->profile?->name ?? $customer->phone),
+    'action' => [
+        'url' => route('admin.wallet.index'),
+        'label' => __('menu.Back'),
+    ],
+])
         <div class="row layout-top-spacing">
             <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
                 <div class="doc-container">
@@ -31,10 +40,6 @@
                             <div class="col-xl-9">
                                 <div class="invoice-content">
                                     <div class="invoice-detail-body p-4">
-                                        <div class="invoice-detail-title mb-4">
-                                            <h4 class="fw-bold text-danger">{{ __('menu.Withdraw from') }}</h4>
-                                        </div>
-
                                         <div class="withdraw-card mb-4">
                                             <div class="d-flex align-items-center">
                                                 <div class="avatar avatar-xl me-3">
