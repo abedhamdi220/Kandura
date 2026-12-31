@@ -19,7 +19,7 @@ php artisan db:seed --class=ShowcaseCatalogSeeder --force
 
 The seeder is idempotent. It creates the `Kandura Studio` system customer, enriches or creates 33 bilingual design options, provisions 40 preview-only designs (the original 10 plus 30 manifest records), and attaches 80 design-image media records. It also stores 20 generated media records for non-color option previews, for an expected total of 100 media records in a clean database.
 
-The 30 additional bilingual records are read from the compressed manifest at `database/seeders/data/showcase-designs-30.json.gz`. Their 80 source images (40 primary, 40 detail) are read as individual WebP files from `database/seeders/data/showcase-media.zip`. Both archives are validated before use. The design manifest deliberately contains no customer IDs, size IDs, ratings, or review counts. Option references are resolved by option slug at seed time and fail closed if an option is missing.
+The 30 additional bilingual records are read from the compressed manifest at `database/seeders/data/showcase-designs-30.json.gz`. The 80 source images (40 primary, 40 detail) are packed into `public/assets/showcase/catalog-sprite.webp`; the seeder validates the 1024 × 1280 WebP source and crops individual cells into separate files using GD. The design manifest deliberately contains no customer IDs, size IDs, ratings, or review counts. Option references are resolved by option slug at seed time and fail closed if an option is missing.
 
 Do not add `ShowcaseCatalogSeeder` to `DatabaseSeeder`; the default seeder has unrelated provisioning behavior.
 
@@ -37,7 +37,7 @@ New designs and options created in the Blade Admin require the matching design c
 
 ## Media
 
-- Each design receives two independently stored WebP media files (`showcase/designs/{slug}-primary.webp` and `showcase/designs/{slug}-detail.webp`) through the existing polymorphic `media` relation. The archive stores 240 × 240 optimized WebP images.
+- Each design receives two independently stored WebP media files (`showcase/designs/{slug}-primary.webp` and `showcase/designs/{slug}-detail.webp`) through the existing polymorphic `media` relation. The seeder crops 128 × 128 cells from the 8-column, 10-row source image.
 - Media records use the real `image/webp` MIME type; no SVG wrapper or external image reference is used.
 - The seeder upgrades only its exact legacy placeholder paths. If a design contains any media outside those known seeder-owned paths, the seeder preserves that media and does not replace or supplement it.
 - Non-color design-option previews remain generated SVGs. Replace conceptual assets with approved product photography before public promotion.
