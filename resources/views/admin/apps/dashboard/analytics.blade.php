@@ -140,7 +140,7 @@
                 @else
                     <div class="ka-chart-empty-state" role="status">
                         <span class="ka-chart-empty-state__mark" aria-hidden="true">K</span>
-                        <p>{{ __('menu.no_sales_data') }}</p>
+                        <p>{{ __('menu.no_customer_data') }}</p>
                     </div>
                 @endif
             </div>
