@@ -1,0 +1,151 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\DesignOptionType;
+use App\Models\Admin;
+use App\Models\Customer;
+use App\Models\Design;
+use App\Models\DesignOption;
+use App\Models\Media;
+use App\Services\AuthService;
+use App\Services\ShowcaseCatalogOwner;
+use Database\Seeders\ShowcaseCatalogSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
+use Tests\TestCase;
+
+class ShowcaseCatalogAuthoringTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->withoutVite();
+        config(['filesystems.media_disk' => 'public']);
+        Storage::fake('public');
+    }
+
+    public function test_showcase_seeder_is_idempotent_and_creates_a_locked_system_owner(): void
+    {
+        $this->seed(ShowcaseCatalogSeeder::class);
+
+        $designCount = Design::query()->count();
+        $optionCount = DesignOption::query()->count();
+        $mediaCount = Media::query()->count();
+
+        $this->seed(ShowcaseCatalogSeeder::class);
+
+        $this->assertSame(10, $designCount);
+        $this->assertSame(33, $optionCount);
+        $this->assertSame($designCount, Design::query()->count());
+        $this->assertSame($optionCount, DesignOption::query()->count());
+        $this->assertSame($mediaCount, Media::query()->count());
+
+        $owner = Customer::query()->where('phone', ShowcaseCatalogOwner::PHONE)->firstOrFail();
+        $this->assertTrue($owner->is_system);
+        $this->assertSame('Kandura Studio', $owner->profile->getTranslation('name', 'en'));
+        $this->assertCount(0, $owner->roles);
+
+        $this->expectException(ValidationException::class);
+        app(AuthService::class)->login([
+            'phone' => ShowcaseCatalogOwner::PHONE,
+            'password' => 'not-a-real-password',
+        ]);
+    }
+
+    public function test_only_super_admin_can_open_design_and_option_authoring_pages(): void
+    {
+        $regularAdmin = Admin::query()->create([
+            'email' => 'catalog-manager@example.test',
+            'password' => 'Strong-Admin-Password-123!',
+            'is_super_admin' => false,
+        ]);
+
+        $this->actingAs($regularAdmin, 'admin');
+        $this->get(route('admin.designs.create'))->assertForbidden();
+        $this->get(route('admin.design-options.create'))->assertForbidden();
+
+        auth('admin')->logout();
+
+        $superAdmin = Admin::query()->create([
+            'email' => 'catalog-super-admin@example.test',
+            'password' => 'Strong-Super-Admin-Password-123!',
+            'is_super_admin' => true,
+        ]);
+
+        $this->actingAs($superAdmin, 'admin');
+        $this->get(route('admin.designs.create'))->assertOk();
+        $this->get(route('admin.design-options.create'))->assertOk();
+    }
+
+    public function test_super_admin_can_create_a_draft_design_owned_by_the_system_customer(): void
+    {
+        $superAdmin = Admin::query()->create([
+            'email' => 'authoring-super-admin@example.test',
+            'password' => 'Strong-Super-Admin-Password-123!',
+            'is_super_admin' => true,
+        ]);
+
+        $this->actingAs($superAdmin, 'admin');
+
+        $response = $this->post(route('admin.designs.store'), [
+            'slug' => 'test-showcase-design',
+            'sku' => 'TEST-SHOW-001',
+            'name' => ['ar' => 'تصميم اختبار', 'en' => 'Test Showcase Design'],
+            'title' => ['ar' => 'عنوان تصميم الاختبار', 'en' => 'Test Showcase Title'],
+            'subtitle' => ['ar' => 'عنوان فرعي', 'en' => 'A clear subtitle'],
+            'description' => ['ar' => 'وصف عربي لاختبار إنشاء التصميم.', 'en' => 'An English description for the showcase design.'],
+            'total_price' => 350,
+            'collection' => 'testing',
+            'sort_order' => 1,
+            'options' => [],
+            'images' => [UploadedFile::fake()->image('test-showcase.jpg', 240, 320)],
+        ]);
+
+        $design = Design::query()->where('sku', 'TEST-SHOW-001')->firstOrFail();
+        $owner = Customer::query()->findOrFail($design->customer_id);
+
+        $response->assertRedirect(route('admin.designs.show', $design));
+        $this->assertSame($superAdmin->id, $design->created_by_admin_id);
+        $this->assertTrue($owner->is_system);
+        $this->assertFalse($design->is_active);
+        $this->assertFalse($design->is_public);
+        $this->assertCount(1, $design->media);
+    }
+
+    public function test_super_admin_can_create_fully_described_design_options(): void
+    {
+        $superAdmin = Admin::query()->create([
+            'email' => 'option-author@example.test',
+            'password' => 'Strong-Super-Admin-Password-123!',
+            'is_super_admin' => true,
+        ]);
+
+        $this->actingAs($superAdmin, 'admin');
+
+        $response = $this->post(route('admin.design-options.store'), [
+            'slug' => 'test-custom-color',
+            'type' => DesignOptionType::COLOR->value,
+            'name' => ['ar' => 'لون تجريبي', 'en' => 'Test Color'],
+            'title' => ['ar' => 'لون الاختبار', 'en' => 'Test Color Title'],
+            'subtitle' => ['ar' => 'درجة للاختبار', 'en' => 'A test colorway'],
+            'description' => ['ar' => 'وصف لون تجريبي.', 'en' => 'A test color description.'],
+            'value_json' => json_encode(['hex' => '#123456']),
+            'price_adjustment' => 0,
+            'sort_order' => 90,
+            'is_active' => '1',
+            'is_featured' => '1',
+        ]);
+
+        $option = DesignOption::query()->where('slug', 'test-custom-color')->firstOrFail();
+        $response->assertRedirect(route('admin.design-options.index'));
+        $this->assertSame('#123456', $option->value['hex']);
+        $this->assertTrue($option->is_active);
+        $this->assertTrue($option->is_featured);
+        $this->assertSame('Test Color Title', $option->getTranslation('title', 'en'));
+    }
+}
