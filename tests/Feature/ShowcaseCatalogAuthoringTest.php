@@ -48,7 +48,9 @@ class ShowcaseCatalogAuthoringTest extends TestCase
 
         $owner = Customer::query()->where('phone', ShowcaseCatalogOwner::PHONE)->firstOrFail();
         $this->assertSame(40, Design::query()->where('customer_id', $owner->id)->where('is_active', false)->where('is_public', false)->whereNull('size_id')->count());
-        $this->assertSame(80, Design::query()->withCount('media')->get()->sum('media_count'));
+        $this->assertSame(80, (int) Design::query()->withCount('media')->get()->sum('media_count'));
+        $this->assertSame(200, (int) Design::query()->withCount('options')->get()->sum('options_count'));
+        $this->assertSame(0, Design::query()->withCount('reviews')->where('reviews_count', '>', 0)->count());
         $this->assertSame(2, Design::query()->where('sku', 'NOOR-011')->firstOrFail()->media()->count());
         $this->assertTrue($owner->is_system);
         $this->assertSame('Kandura Studio', $owner->profile->getTranslation('name', 'en'));
