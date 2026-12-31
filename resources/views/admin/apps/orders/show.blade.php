@@ -60,15 +60,15 @@
                                 <div class="d-flex align-items-center">
                                     <div class="flex-shrink-0">
                                         {{-- Placeholder if image fails --}}
-                                        <img src="{{ $item->design->media->first()?->getUrl() ?? asset('assets/kandura-mark.svg') }}"
-                                             alt="Design image unavailable"
+                                        <img src="{{ $item->design?->media?->first()?->getUrl() ?? asset('assets/kandura-mark.svg') }}"
+                                             alt="{{ $item->design?->name ?? __('menu.Design Image') }}"
                                              width="60" height="60"
                                              class="rounded shadow-sm"
                                              style="object-fit: cover;"
                                              onerror="this.onerror=null; this.src='{{ asset('assets/kandura-mark.svg') }}'">
                                     </div>
                                     <div class="flex-grow-1 ms-3">
-                                        <h6 class="mb-1 fw-bold">{{ $item->design->name['ar'] ?? $item->design->name['en'] ?? $item->design->name }}</h6>
+                                        <h6 class="mb-1 fw-bold">{{ $item->design?->name ?? __('menu.Unknown') }}</h6>
                                         @if($item->selectedOptions->count() > 0)
                                         <div class="d-flex flex-wrap gap-1">
                                             @foreach($item->selectedOptions as $option)
@@ -79,7 +79,7 @@
                                     </div>
                                 </div>
                             </td>
-                            <td class="text-center"><span class="badge badge-light-info">{{ $item->size->name ?? '-' }}</span></td>
+                            <td class="text-center"><span class="badge badge-light-info">{{ $item->size?->name ?? '-' }}</span></td>
                             <td class="text-center">{{ number_format($item->unit_price, 2) }} {{ __('menu.currency_code') }}</td>
                             <td class="text-center fw-bold">{{ $item->quantity }}</td>
                             <td class="text-end fw-bold">{{ number_format($item->subtotal, 2) }} {{ __('menu.currency_code') }}</td>
@@ -131,7 +131,7 @@
                     <div class="p-3 border rounded">
                         <div class="d-flex justify-content-between align-items-start">
                             <div>
-                                <h6 class="fw-bold">{{ $review->customer->name ?? $review->customer->profile->name ?? __('menu.Unknown') }}</h6>
+                                <h6 class="fw-bold">{{ $review->customer?->name ?? $review->customer?->profile?->name ?? __('menu.Unknown') }}</h6>
                                 <p class="mb-1 text-muted">{{ $review->comment }}</p>
                             </div>
                             <div class="text-warning text-nowrap">
@@ -204,7 +204,7 @@
             @if(session('success'))
             <div class="alert alert-light-success alert-dismissible fade show border-0 mb-4" role="alert">
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                <strong>Success!</strong> {{ session('success') }}
+                {{ session('success') }}
             </div>
             @endif
 
@@ -215,7 +215,7 @@
                     <select name="status" class="form-select form-select-lg">
                         @foreach($statuses as $status)
                         <option value="{{ $status }}" {{ $order->status == $status ? 'selected' : '' }}>
-                            {{ ucfirst($status) }}
+                            {{ __('messages.' . ucfirst($status)) }}
                         </option>
                         @endforeach
                     </select>
