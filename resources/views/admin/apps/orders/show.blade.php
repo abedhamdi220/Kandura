@@ -214,7 +214,7 @@
                     <label class="form-label text-muted small fw-bold">{{ __('menu.Order Status') }}</label>
                     <select name="status" class="form-select form-select-lg">
                         @foreach($statuses as $status)
-                        <option value="{{ $status }}" {{ $order->status == $status ? 'selected' : '' }}>
+                        <option value="{{ $status }}" {{ $order->status?->value === $status ? 'selected' : '' }}>
                             {{ __('messages.' . ucfirst($status)) }}
                         </option>
                         @endforeach
