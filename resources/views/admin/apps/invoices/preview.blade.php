@@ -23,10 +23,14 @@
                                                 <div class="col-sm-6 col-12 {{ app()->getLocale() == 'ar' ? 'ml-auto' : 'mr-auto' }}">
                                                     <div class="d-flex">
                                                         <img class="company-logo" src="{{ asset('assets/kandura-mark.svg') }}" alt="{{ __('menu.brand_name') }}">
-                                                        <h3 class="in-heading align-self-center">{{ __('invoice.company_name') }}</h3>
+                                                        <h3 class="in-heading align-self-center">{{ __('menu.brand_name') }}</h3>
                                                     </div>
-                                                    <p class="inv-street-addr mt-3">{{ __('invoice.company_address') }}</p>
-                                                    <p class="inv-email-address">Kandura@company.com</p>
+                                                    @php
+                                                        $companyEmail = config('mail.from.address');
+                                                    @endphp
+                                                    @if (filled($companyEmail) && !str_contains(strtolower($companyEmail), 'example.com'))
+                                                        <p class="inv-email-address">{{ $companyEmail }}</p>
+                                                    @endif
                                                 </div>
 
                                                 <div class="col-sm-6 {{ app()->getLocale() == 'ar' ? 'text-sm-start' : 'text-sm-end' }}">
