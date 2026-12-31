@@ -43,7 +43,7 @@ class NotificationController extends Controller
             return response()->json(['success' => $status]);
         }
 
-        return back()->with('success', 'Notification marked as read');
+        return back()->with('success', __('menu.notification_marked_read'));
     }
 
     public function markAllRead(Request $request)
@@ -57,7 +57,7 @@ class NotificationController extends Controller
             ]);
         }
 
-        return back()->with('success', 'All notifications marked as read');
+        return back()->with('success', __('menu.notifications_marked_read'));
     }
 
     public function destroy(Request $request)
@@ -70,6 +70,6 @@ class NotificationController extends Controller
             return response()->json(['success' => true]);
         }
 
-        return back()->with('success', 'Notification deleted');
+        return back()->with('success', __('menu.notification_deleted_message'));
     }
 }
