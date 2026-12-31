@@ -36,14 +36,14 @@
                     </div>
                     <div class="col-md-6 mb-4">
                         <label for="name_ar">{{ __('menu.Name (Arabic)') }}</label>
-                        <input type="text" class="form-control @error('name.ar') is-invalid @enderror" id="name_ar" name="name[ar]" value="{{ old('name.ar') }}" placeholder="اسم الخيار">
+                        <input type="text" class="form-control @error('name.ar') is-invalid @enderror" id="name_ar" name="name[ar]" value="{{ old('name.ar') }}" placeholder="{{ __('menu.enter_name_arabic') }}">
                         @error('name.ar')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
                     <div class="col-md-6 mb-4">
                         <label for="name_en">{{ __('menu.Name (English)') }}</label>
-                        <input type="text" class="form-control @error('name.en') is-invalid @enderror" id="name_en" name="name[en]" value="{{ old('name.en') }}" placeholder="Option Name">
+                        <input type="text" class="form-control @error('name.en') is-invalid @enderror" id="name_en" name="name[en]" value="{{ old('name.en') }}" placeholder="{{ __('menu.enter_name_english') }}">
                         @error('name.en')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
