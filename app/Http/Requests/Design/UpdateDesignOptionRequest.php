@@ -29,7 +29,7 @@ class UpdateDesignOptionRequest extends FormRequest
         $option = $this->route('design_option');
         $rules = [
             'slug' => ['required', 'string', 'alpha_dash', 'max:120', Rule::unique('design_options', 'slug')->ignore($option?->id)],
-            'type' => ['required', Rule::enum(DesignOptionType::class)],
+            'type' => ['required', Rule::in([$option?->type?->value ?? 'color'])],
             'name' => ['required', 'array'],
             'title' => ['required', 'array'],
             'subtitle' => ['nullable', 'array'],

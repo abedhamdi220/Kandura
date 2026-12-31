@@ -18,11 +18,12 @@
             </div>
             <div class="col-md-6 mb-3">
                 <label for="type">{{ __('menu.Type') }}</label>
-                <select id="type" name="type" class="form-select @error('type') is-invalid @enderror" required>
+                <select id="type" name="type" class="form-select @error('type') is-invalid @enderror" required @disabled($editing)>
                     @foreach($types as $type)
                         <option value="{{ $type->value }}" @selected(old('type', $designOption?->type?->value) === $type->value)>{{ $type->label() }} ({{ $type->value }})</option>
                     @endforeach
                 </select>
+                @if($editing)<input type="hidden" name="type" value="{{ $designOption->type->value }}">@endif
                 @error('type') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
             @foreach(['ar' => 'Arabic', 'en' => 'English'] as $locale => $label)
