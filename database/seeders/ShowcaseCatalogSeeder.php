@@ -11,7 +11,6 @@ use App\Services\ShowcaseCatalogOwner;
 use Illuminate\Database\Seeder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use RuntimeException;
 
 class ShowcaseCatalogSeeder extends Seeder
@@ -345,8 +344,6 @@ class ShowcaseCatalogSeeder extends Seeder
         if ($hasUnmanagedMedia) {
             return; // Preserve any administrator-uploaded or otherwise unmanaged media.
         }
-
-        $disk = resolve_media_disk();
 
         foreach ($existing as $media) {
             if (in_array($media->file_path, [$primaryPath, $detailPath], true)) {
