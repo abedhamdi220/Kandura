@@ -16,7 +16,7 @@
     'id' => 'ka-design-options-title',
     'title' => $title ?? __('menu.Design Options'),
     'description' => __('menu.design_options_overview'),
-    'action' => auth('admin')->user()?->is_super_admin
+    'action' => (auth('admin')->user()?->is_super_admin || auth('admin')->user()?->can('design_options.create'))
         ? ['url' => route('admin.design-options.create'), 'label' => __('menu.Create New')]
         : null,
 ])
@@ -68,7 +68,7 @@
         <div class="row">
             @forelse($Options as $option)
             <div class="col-xxl-2 col-xl-3 col-lg-3 col-md-4 col-sm-6 mb-4" data-aos="fade-up" data-aos-delay="{{ $loop->index * 20 }}">
-                @if(auth('admin')->user()?->is_super_admin)
+                @if(auth('admin')->user()?->is_super_admin || auth('admin')->user()?->can('design_options.update'))
                 <a class="card design-option-card h-100" href="{{ route('admin.design-options.edit', $option->id) }}">
                 @else
                 <div class="card design-option-card h-100">
@@ -115,7 +115,7 @@
                             </div>
                         </div>
                     </div>
-                @if(auth('admin')->user()?->is_super_admin)
+                @if(auth('admin')->user()?->is_super_admin || auth('admin')->user()?->can('design_options.update'))
                 </a>
                 @else
                 </div>

@@ -12,7 +12,7 @@
     'id' => 'ka-designs-title',
     'title' => __('menu.designs_management'),
     'description' => __('menu.designs_overview'),
-    'action' => auth('admin')->user()?->is_super_admin
+    'action' => (auth('admin')->user()?->is_super_admin || auth('admin')->user()?->can('designs.create'))
         ? ['url' => route('admin.designs.create'), 'label' => __('menu.Create New')]
         : null,
 ])

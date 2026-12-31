@@ -25,7 +25,7 @@ Do not add `ShowcaseCatalogSeeder` to `DatabaseSeeder`; the default seeder has u
 
 All imported designs start with `is_active=false` and `is_public=false`. A Super Admin should review each title, bilingual description, price, selected options, and image before enabling both flags in Admin → Designs. Only active and public designs are returned from the public showcase API.
 
-New designs and options created in the Blade Admin are also restricted to Super Admins. The system owner is assigned by the server; it is never selected from a form.
+New designs and options created in the Blade Admin require the matching design create/update/delete permission; Super Admins have an explicit bypass. The system owner is assigned by the server; it is never selected from a form.
 
 ## Media and prices
 

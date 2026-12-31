@@ -27,7 +27,7 @@
     'id' => 'ka-design-detail-title',
     'title' => __('menu.design_details'),
     'description' => __('menu.designs_overview') . ' · #' . $design->id,
-    'action' => auth('admin')->user()?->is_super_admin
+    'action' => (auth('admin')->user()?->is_super_admin || auth('admin')->user()?->can('designs.update'))
         ? ['url' => route('admin.designs.edit', $design), 'label' => 'Edit design']
         : ['url' => route('admin.designs.index'), 'label' => __('menu.Back')],
 ])
