@@ -18,6 +18,8 @@ return [
     'designs_overview' => 'مراجعة التصاميم المقدمة وتفاصيل طلباتها.',
     'designs_management' => 'إدارة التصاميم',
     'design_details' => 'تفاصيل التصميم',
+    'enter_name_arabic' => 'أدخل الاسم بالعربية',
+    'enter_name_english' => 'أدخل الاسم بالإنجليزية',
     'coupons_overview' => 'إنشاء وإدارة أكواد الخصم المخصصة للعملاء.',
     'customers_overview' => 'مراجعة سجلات العملاء وتعيينات الصلاحيات.',
     'wallets_overview' => 'مراجعة أرصدة المحافظ وسجل المعاملات.',
