@@ -26,10 +26,6 @@
 
                         <div class="invoice-content">
                             <div class="invoice-detail-body p-4">
-                                <div class="invoice-detail-title mb-4">
-                                    <h4>{{ __('menu.create_new_coupon') }}</h4>
-                                </div>
-
                                 <div class="invoice-detail-header">
                                     <div class="row g-4">
                                         <!-- Coupon Code -->
