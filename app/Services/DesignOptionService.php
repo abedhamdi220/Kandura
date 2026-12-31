@@ -15,6 +15,7 @@ class DesignOptionService
 
         return DesignOption::filter($filters)
             ->with('media')
+            ->orderBy('sort_order')
             ->latest()
             ->paginate($perPage);
     }
