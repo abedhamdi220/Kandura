@@ -141,8 +141,9 @@ class ShowcaseCatalogAuthoringTest extends TestCase
             'is_featured' => '1',
         ]);
 
-        $option = DesignOption::query()->where('slug', 'test-custom-color')->firstOrFail();
+        $response->assertSessionHasNoErrors();
         $response->assertRedirect(route('admin.design-options.index'));
+        $option = DesignOption::query()->where('slug', 'test-custom-color')->firstOrFail();
         $this->assertSame('#123456', $option->value['hex']);
         $this->assertTrue($option->is_active);
         $this->assertTrue($option->is_featured);
