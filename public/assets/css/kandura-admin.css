@@ -4259,3 +4259,43 @@ body.dark.kandura-admin-shell .ka-chart-empty-state__compact-message {
         text-align: start;
     }
 }
+
+
+/* Final detail-page palette alignment. */
+body.kandura-admin-shell .kandura-design-detail-page .text-primary,
+body.kandura-admin-shell .kandura-design-detail-page .text-info,
+body.kandura-admin-shell .kandura-order-detail-page .text-primary {
+    color: var(--ka-gold-muted) !important;
+}
+
+body.kandura-admin-shell .kandura-design-detail-page .bg-primary-subtle,
+body.kandura-admin-shell .kandura-order-detail-page .bg-primary-subtle {
+    background: rgba(212, 175, 55, .14) !important;
+}
+
+body.kandura-admin-shell .kandura-design-detail-page .text-primary.fw-bold,
+body.kandura-admin-shell .kandura-order-detail-page .text-primary.fw-bold {
+    color: var(--ka-espresso) !important;
+}
+
+body.dark.kandura-admin-shell .kandura-design-detail-page .text-primary,
+body.dark.kandura-admin-shell .kandura-design-detail-page .text-info,
+body.dark.kandura-admin-shell .kandura-order-detail-page .text-primary {
+    color: #e4c568 !important;
+}
+
+body.dark.kandura-admin-shell .kandura-design-detail-page .text-primary.fw-bold,
+body.dark.kandura-admin-shell .kandura-order-detail-page .text-primary.fw-bold {
+    color: #f1e7da !important;
+}
+
+body.dark.kandura-admin-shell .kandura-design-detail-page .bg-primary-subtle,
+body.dark.kandura-admin-shell .kandura-order-detail-page .bg-primary-subtle {
+    background: rgba(212, 175, 55, .18) !important;
+}
+
+@media print {
+    body.kandura-admin-shell .kandura-order-detail-page {
+        color: #222 !important;
+    }
+}
