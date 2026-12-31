@@ -2,10 +2,20 @@
 
 @section('content')
 <div class="layout-px-spacing">
+@include('admin.partials.page-intro', [
+    'id' => 'ka-admin-create-title',
+    'title' => __('menu.add_new_admin'),
+    'description' => __('menu.admins_overview'),
+    'action' => [
+        'url' => route('admin.admins.index'),
+        'label' => __('menu.Back'),
+    ],
+])
+
+
     <div class="row layout-top-spacing">
         <div class="col-xl-12 col-lg-12 col-sm-12 layout-spacing">
             <div class="widget-content widget-content-area br-6">
-                <h3>{{ __('menu.add_new_admin') }}</h3>
                 <form action="{{ route('admin.admins.store') }}" method="POST">
                     @csrf
                     <div class="row mb-4">
