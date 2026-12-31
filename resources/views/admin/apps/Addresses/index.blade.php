@@ -10,17 +10,11 @@
 
 @section('content')
 <div class="layout-px-spacing">
-<section class="ka-admin-page-intro" aria-labelledby="ka-addresses-title">
-        <div class="ka-admin-page-intro__copy">
-            <span class="ka-admin-page-intro__eyebrow">KANDURA ATELIER <span aria-hidden="true">/</span> ADMIN STUDIO</span>
-            <h1 id="ka-addresses-title">{{ __('menu.addresses') }}</h1>
-            <p>{{ __('menu.addresses_overview') }}</p>
-        </div>
-        <div class="ka-admin-page-intro__meta">
-            <span class="ka-admin-page-intro__meta-label">{{ app()->getLocale() === 'ar' ? 'التاريخ' : 'Date' }}</span>
-            <time datetime="{{ now()->toDateString() }}">{{ now()->translatedFormat('l، d F Y') }}</time>
-        </div>
-    </section>
+@include('admin.partials.page-intro', [
+    'id' => 'ka-addresses-title',
+    'title' => __('menu.addresses'),
+    'description' => __('menu.addresses_overview'),
+])
 
     <div class="row layout-top-spacing">
         <div class="col-12">
