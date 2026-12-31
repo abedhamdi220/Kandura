@@ -34,9 +34,14 @@ class DesignOption extends Model
         return $this->morphOne(Media::class, 'mediable');
     }
 
+    public function designs()
+    {
+        return $this->belongsToMany(Design::class, 'design_design_option');
+    }
+
     public function getImageUrlAttribute(): ?string
     {
-        return $this->media?->file_url;
+        return $this->media?->file_url ?? asset('assets/img/no-image.png');
     }
 
     public function scopeActive(Builder $query): Builder
