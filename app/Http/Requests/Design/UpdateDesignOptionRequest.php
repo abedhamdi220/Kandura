@@ -1,31 +1,57 @@
 <?php
 
-namespace App\Http\Requests\Design;
+namespace App\\Http\\Requests\\Design;
 
-use Illuminate\Foundation\Http\FormRequest;
-use App\Enums\DesignOptionType;
-use Illuminate\Validation\Rules\Enum;
+use App\\Enums\\DesignOptionType;
+use Illuminate\\Foundation\\Http\\FormRequest;
+use Illuminate\\Validation\\Rule;
 
 class UpdateDesignOptionRequest extends FormRequest
 {
+    protected function prepareForValidation(): void
+    {
+        $raw = $this->input('value_json');
+        if (is_string($raw) && trim($raw) !== '') {
+            $decoded = json_decode($raw, true);
+            if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
+                $this->merge(['value' => $decoded]);
+            }
+        }
+    }
+
     public function authorize(): bool
     {
-        return true;
+        return (bool) $this->user('admin')?->is_super_admin;
     }
 
     public function rules(): array
     {
-        return [
-            'name.ar' => ['required', 'string', 'max:255'],
-            'name.en' => ['required', 'string', 'max:255'],
-            'type'    => ['required', new Enum(DesignOptionType::class)],
-            'image'   => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif', 'max:4000'],
-            'is_active' => ['nullable', 'boolean'],
+        $option = $this->route('design_option');
+        $rules = [
+            'slug' => ['required', 'string', 'alpha_dash', 'max:120', Rule::unique('design_options', 'slug')->ignore($option?->id)],
+            'type' => ['required', Rule::enum(DesignOptionType::class)],
+            'name' => ['required', 'array'],
+            'title' => ['required', 'array'],
+            'subtitle' => ['nullable', 'array'],
+            'description' => ['nullable', 'array'],
+            'value' => ['nullable', 'array'],
+            'value_json' => ['nullable', 'string', 'max:5000'],
+            'price_adjustment' => ['nullable', 'numeric', 'min:0', 'max:10000'],
+            'sort_order' => ['nullable', 'integer', 'min:0', 'max:100000'],
+            'is_active' => ['sometimes', 'boolean'],
+            'is_featured' => ['sometimes', 'boolean'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:4000'],
         ];
-    }
 
-    public function attributes(): array
-    {
-        return [];
+        foreach (config('app.supported_locales', ['ar', 'en']) as $locale) {
+            foreach (['name', 'title'] as $field) {
+                $rules["{$field}.{$locale}"] = ['required', 'string', 'max:255'];
+            }
+            foreach (['subtitle', 'description'] as $field) {
+                $rules["{$field}.{$locale}"] = ['nullable', 'string', 'max:1500'];
+            }
+        }
+
+        return $rules;
     }
 }
