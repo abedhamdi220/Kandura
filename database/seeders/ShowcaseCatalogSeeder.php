@@ -376,7 +376,7 @@ class ShowcaseCatalogSeeder extends Seeder
         }
 
         $columns = 8;
-        $cellSize = 160;
+        $cellSize = 128;
         $spriteWidth = $columns * $cellSize;
         $spriteHeight = 10 * $cellSize;
         $x = ($spriteIndex % $columns) * $cellSize;
@@ -387,7 +387,7 @@ class ShowcaseCatalogSeeder extends Seeder
             'UTF-8'
         );
 
-        $content = '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="' .
+        $content = '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="' .
             $x . ' ' . $y . ' ' . $cellSize . ' ' . $cellSize . '">' .
             '<image href="' . $spriteUrl . '" x="0" y="0" width="' . $spriteWidth .
             '" height="' . $spriteHeight . '" preserveAspectRatio="none"/></svg>';
