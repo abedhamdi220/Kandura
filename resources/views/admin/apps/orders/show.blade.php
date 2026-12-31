@@ -10,7 +10,8 @@
     'id' => 'ka-order-detail-title',
     'title' => __('menu.order') . ' ' . $order->formatted_order_number,
     'description' => __('messages.' . ucfirst($order->status?->value ?? 'pending')),
-    'date' => $order->created_at,
+    'introDateValue' => $order->created_at,
+    'hideOnPrint' => true,
     'action' => [
         'url' => route('admin.orders.index'),
         'label' => __('menu.Back'),
