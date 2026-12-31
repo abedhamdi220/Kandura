@@ -25,7 +25,7 @@
 
     @include('admin.partials.page-intro', [
     'id' => 'ka-design-detail-title',
-    'title' => $design->name,
+    'title' => __('menu.design_details'),
     'description' => __('menu.designs_overview') . ' · #' . $design->id,
     'action' => [
         'url' => route('admin.designs.index'),
