@@ -1386,15 +1386,11 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
         // The order observer archives its invoice with the order.
         $order->delete();
 
-        $this->assertDatabaseHas('orders', [
-            'id' => $order->id,
-            'deleted_at' => $order->fresh()->deleted_at,
-        ]);
-        $this->assertDatabaseHas('invoices', [
-            'id' => $invoice->id,
-            'deleted_at' => $invoice->fresh()->deleted_at,
-        ]);
-        $this->assertTrue($invoice->fresh()->trashed());
+        $this->assertSoftDeleted('orders', ['id' => $order->id]);
+        $this->assertSoftDeleted('invoices', ['id' => $invoice->id]);
+
+        $archivedInvoice = Invoice::withTrashed()->findOrFail($invoice->id);
+        $this->assertTrue($archivedInvoice->trashed());
 
         // The order relation must include the trashed invoice for restoration.
         $archivedOrder = Order::withTrashed()->findOrFail($order->id);
@@ -1411,7 +1407,7 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
             'id' => $invoice->id,
             'deleted_at' => null,
         ]);
-        $this->assertFalse($invoice->fresh()->trashed());
+        $this->assertFalse(Invoice::findOrFail($invoice->id)->trashed());
     }
 
     public function test_customer_invoice_download_uses_invoice_id_and_its_related_order(): void
