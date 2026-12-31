@@ -12,18 +12,15 @@
 <div class="layout-px-spacing kandura-design-options-catalogue">
     <div class="middle-content container-xxl p-0">
 
-<section class="ka-admin-page-intro" aria-labelledby="ka-design-options-title">
-        <div class="ka-admin-page-intro__copy">
-            <span class="ka-admin-page-intro__eyebrow">KANDURA ATELIER <span aria-hidden="true">/</span> ADMIN STUDIO</span>
-            <h1 id="ka-design-options-title">{{ $title ?? __('menu.Design Options') }}</h1>
-            <p>{{ __('menu.design_options_overview') }}</p>
-        </div>
-        <div class="ka-admin-page-intro__meta">
-            <span class="ka-admin-page-intro__meta-label">{{ app()->getLocale() === 'ar' ? 'التاريخ' : 'Date' }}</span>
-            <time datetime="{{ now()->toDateString() }}">{{ now()->translatedFormat('l، d F Y') }}</time>
-            <a href="{{ route('admin.design-options.create') }}" class="btn btn-primary btn-sm">{{ __('menu.Create New') }}</a>
-        </div>
-    </section>
+@include('admin.partials.page-intro', [
+    'id' => 'ka-design-options-title',
+    'title' => $title ?? __('menu.Design Options'),
+    'description' => __('menu.design_options_overview'),
+    'action' => [
+        'url' => route('admin.design-options.create'),
+        'label' => __('menu.Create New'),
+    ],
+])
 
         <!-- Filter Section (Unified Style) -->
         <div class="widget-content widget-content-area br-8 mb-4">
