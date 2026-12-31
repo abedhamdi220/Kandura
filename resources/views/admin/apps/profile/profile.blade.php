@@ -29,7 +29,7 @@
                 </div>
                 <div class="text-center user-info">
 
-                    <img src="{{ $profile->avatar_url }}" alt="avatar" style="width: 90px; height: 90px; object-fit: cover; border-radius: 50%;">
+                    <img src="{{ $profile->avatar_url ?? asset('assets/kandura-mark.svg') }}" alt="{{ $profile->name ?? __('menu.profile') }}" style="width: 90px; height: 90px; object-fit: cover; border-radius: 50%;">
 
                     <p class="">{{ $profile->name }}</p>
 
