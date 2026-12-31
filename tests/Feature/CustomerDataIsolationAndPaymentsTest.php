@@ -1369,7 +1369,7 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
         $this->assertSame('99B', $ownedAddress->fresh()->house_number);
     }
 
-    public function test_admin_invoice_list_retains_soft_deleted_order_relation(): void
+    public function test_archiving_and_restoring_an_order_archives_and_restores_its_invoice(): void
     {
         $customer = $this->makeCustomer('archived-invoice-order');
         $order = $this->makeOrder($customer);
@@ -1383,18 +1383,35 @@ class CustomerDataIsolationAndPaymentsTest extends TestCase
             'issued_at' => now(),
         ]);
 
-        // Soft deletion must preserve historical invoice access to its order.
+        // The order observer archives its invoice with the order.
         $order->delete();
 
-        $listedInvoice = app(InvoiceService::class)
-            ->list()
-            ->getCollection()
-            ->firstWhere('id', $invoice->id);
+        $this->assertDatabaseHas('orders', [
+            'id' => $order->id,
+            'deleted_at' => $order->fresh()->deleted_at,
+        ]);
+        $this->assertDatabaseHas('invoices', [
+            'id' => $invoice->id,
+            'deleted_at' => $invoice->fresh()->deleted_at,
+        ]);
+        $this->assertTrue($invoice->fresh()->trashed());
 
-        $this->assertNotNull($listedInvoice);
-        $this->assertNotNull($listedInvoice->order);
-        $this->assertSame($order->id, $listedInvoice->order->id);
-        $this->assertTrue($listedInvoice->order->trashed());
+        // The order relation must include the trashed invoice for restoration.
+        $archivedOrder = Order::withTrashed()->findOrFail($order->id);
+        $this->assertNotNull($archivedOrder->invoice);
+        $this->assertTrue($archivedOrder->invoice->trashed());
+
+        $archivedOrder->restore();
+
+        $this->assertDatabaseHas('orders', [
+            'id' => $order->id,
+            'deleted_at' => null,
+        ]);
+        $this->assertDatabaseHas('invoices', [
+            'id' => $invoice->id,
+            'deleted_at' => null,
+        ]);
+        $this->assertFalse($invoice->fresh()->trashed());
     }
 
     public function test_customer_invoice_download_uses_invoice_id_and_its_related_order(): void

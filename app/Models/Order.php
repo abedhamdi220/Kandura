@@ -57,7 +57,8 @@ class Order extends Model
     }
     public function invoice()
     {
-        return $this->hasOne(Invoice::class);
+        // Include archived invoices so restoring an order can restore its invoice too.
+        return $this->hasOne(Invoice::class)->withTrashed();
     }
     public function address()
     {
