@@ -11,6 +11,16 @@
 @endsection
 
 @section('content')
+@include('admin.partials.page-intro', [
+    'id' => 'ka-design-option-create-title',
+    'title' => __('menu.Create Design Option'),
+    'description' => __('menu.design_options_overview'),
+    'action' => [
+        'url' => route('admin.design-options.index'),
+        'label' => __('menu.Back'),
+    ],
+])
+
 <div class="row mb-4 layout-spacing layout-top-spacing kandura-design-option-form">
 
     <div class="col-xxl-9 col-xl-12 col-lg-12 col-md-12 col-sm-12">
