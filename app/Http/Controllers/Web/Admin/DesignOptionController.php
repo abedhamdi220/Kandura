@@ -1,16 +1,16 @@
 <?php
 
-namespace App\\Http\\Controllers\\Web\\Admin;
+namespace App\Http\Controllers\Web\Admin;
 
-use App\\Enums\\DesignOptionType;
-use App\\Http\\Controllers\\Controller;
-use App\\Http\\Requests\\Design\\FilterDesignOptionRequest;
-use App\\Http\\Requests\\Design\\StoreDesignOptionRequest;
-use App\\Http\\Requests\\Design\\UpdateDesignOptionRequest;
-use App\\Models\\DesignOption;
-use App\\Services\\DesignOptionService;
-use Illuminate\\Http\\RedirectResponse;
-use Illuminate\\View\\View;
+use App\Enums\DesignOptionType;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Design\FilterDesignOptionRequest;
+use App\Http\Requests\Design\StoreDesignOptionRequest;
+use App\Http\Requests\Design\UpdateDesignOptionRequest;
+use App\Models\DesignOption;
+use App\Services\DesignOptionService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class DesignOptionController extends Controller
 {
