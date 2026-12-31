@@ -51,7 +51,19 @@ class ShowcaseCatalogAuthoringTest extends TestCase
         $this->assertSame(80, (int) Design::query()->withCount('media')->get()->sum('media_count'));
         $this->assertSame(200, (int) Design::query()->withCount('options')->get()->sum('options_count'));
         $this->assertSame(0, Design::query()->withCount('reviews')->where('reviews_count', '>', 0)->count());
-        $this->assertSame(2, Design::query()->where('sku', 'NOOR-011')->firstOrFail()->media()->count());
+        $noor = Design::query()->where('sku', 'NOOR-011')->firstOrFail();
+        $this->assertSame(2, $noor->media()->count());
+
+        $primaryMedia = $noor->media()->where('file_path', 'showcase/designs/noor-classic-primary.webp')->firstOrFail();
+        $detailMedia = $noor->media()->where('file_path', 'showcase/designs/noor-classic-detail.webp')->firstOrFail();
+        $this->assertSame('image/webp', $primaryMedia->mime_type);
+        $this->assertSame('image/webp', $detailMedia->mime_type);
+
+        foreach ([$primaryMedia, $detailMedia] as $media) {
+            $bytes = Storage::disk($media->storageDisk())->get($media->file_path);
+            $this->assertSame('RIFF', substr($bytes, 0, 4));
+            $this->assertSame('WEBP', substr($bytes, 8, 4));
+        }
         $this->assertTrue($owner->is_system);
         $this->assertSame('Kandura Studio', $owner->profile->getTranslation('name', 'en'));
         $this->assertCount(0, $owner->roles);
