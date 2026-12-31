@@ -342,6 +342,7 @@ return [
     'expires_at' => 'ينتهي في',
     'enable_coupon' => 'تفعيل الكوبون',
     'never' => 'أبداً',
+    'editable' => 'قابل للتعديل',
     'save_notify' => 'حفظ وإرسال تنبيه للعملاء',
     'update_coupon' => 'تحديث الكوبون',
     'placeholder_code' => 'مثال: SUMMER2024',

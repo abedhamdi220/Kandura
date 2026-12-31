@@ -335,6 +335,7 @@ return [
     'expires_at' => 'Expires At',
     'enable_coupon' => 'Enable Coupon',
     'never' => 'Never',
+    'editable' => 'Editable',
     'save_notify' => 'Save & Notify Customers',
     'update_coupon' => 'Update Coupon',
     'placeholder_code' => 'e.g. SUMMER2024',
