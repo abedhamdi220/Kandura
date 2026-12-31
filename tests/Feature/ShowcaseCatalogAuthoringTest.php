@@ -86,7 +86,7 @@ class ShowcaseCatalogAuthoringTest extends TestCase
         try {
             $this->seed(ShowcaseCatalogSeeder::class);
             $this->fail('The seeder must reject a disk without private visibility.');
-        } catch (\\InvalidArgumentException $exception) {
+        } catch (\InvalidArgumentException $exception) {
             $this->assertStringContainsString('private visibility', $exception->getMessage());
         }
 
