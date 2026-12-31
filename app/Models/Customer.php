@@ -1,17 +1,17 @@
 <?php
 
-namespace App\Models;
+namespace App\\Models;
 
-use App\Traits\HasDeviceTokens;
-use App\Traits\HasProfileSearch;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Database\Eloquent\Relations\MorphOne;
-use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
-use Laravel\Passport\HasApiTokens;
-use Spatie\Permission\Traits\HasRoles;
+use App\\Traits\\HasDeviceTokens;
+use App\\Traits\\HasProfileSearch;
+use Illuminate\\Database\\Eloquent\\Builder;
+use Illuminate\\Database\\Eloquent\\Relations\\HasMany;
+use Illuminate\\Database\\Eloquent\\Relations\\HasOne;
+use Illuminate\\Database\\Eloquent\\Relations\\MorphOne;
+use Illuminate\\Foundation\\Auth\\User as Authenticatable;
+use Illuminate\\Notifications\\Notifiable;
+use Laravel\\Passport\\HasApiTokens;
+use Spatie\\Permission\\Traits\\HasRoles;
 
 class Customer extends Authenticatable
 {
@@ -19,12 +19,13 @@ class Customer extends Authenticatable
 
     protected $guard_name = 'customer';
 
-    protected $fillable = ['phone', 'password'];
+    protected $fillable = ['phone', 'password', 'is_system'];
 
     protected $hidden = ['password', 'remember_token'];
 
     protected $casts = [
         'password' => 'hashed',
+        'is_system' => 'boolean',
     ];
 
     public function profile(): MorphOne
@@ -47,9 +48,14 @@ class Customer extends Authenticatable
         return $this->hasMany(Review::class);
     }
 
+    public function scopeRealCustomers(Builder $query): Builder
+    {
+        return $query->where('is_system', false);
+    }
+
     public function scopeFilterCustomers(Builder $query, ?string $q = null): Builder
     {
-        $query->with(['profile.media', 'permissions']);
+        $query->realCustomers()->with(['profile.media', 'permissions']);
 
         if ($q) {
             $query->search($q);
@@ -58,37 +64,25 @@ class Customer extends Authenticatable
         return $query->latest();
     }
 
-
-    public function scopeFilter(Builder $query, array $filters)
+    public function scopeFilter(Builder $query, array $filters): Builder
     {
-
-
-        $query->when($filters['search'] ?? null, function ($q, $search) {
-            $q->where(function ($sub) use ($search) {
-                $sub->where('phone', 'like', "%{$search}%")
-                    ->orWhereHas('profile', function ($q) use ($search) {
-                        $locale = app()->getLocale();
-                        $q->where("name->{$locale}", 'like', "%{$search}%")
-                            ->orWhere('name', 'like', "%{$search}%");
-                    });
-            });
-        });
-        $query->when($filters['role'] ?? null, function ($q, $role) {
-            $q->role($role);
-        });
-
-        $query->when($filters['permission'] ?? null, function ($q, $permission) {
-            $q->permission($permission);
-        });
-
-        $query->when(
-            isset($filters['min_balance']) || isset($filters['max_balance']),
-            function ($q) use ($filters) {
-                $q->whereHas('wallet', function ($w) use ($filters) {
-                    $w->filter($filters);
+        $query->realCustomers()
+            ->when($filters['search'] ?? null, function ($q, $search) {
+                $q->where(function ($sub) use ($search) {
+                    $sub->where('phone', 'like', "%{$search}%")
+                        ->orWhereHas('profile', function ($q) use ($search) {
+                            $locale = app()->getLocale();
+                            $q->where("name->{$locale}", 'like', "%{$search}%")
+                                ->orWhere('name', 'like', "%{$search}%");
+                        });
                 });
-            }
-        );
+            })
+            ->when($filters['role'] ?? null, fn ($q, $role) => $q->role($role))
+            ->when($filters['permission'] ?? null, fn ($q, $permission) => $q->permission($permission))
+            ->when(
+                isset($filters['min_balance']) || isset($filters['max_balance']),
+                fn ($q) => $q->whereHas('wallet', fn ($w) => $w->filter($filters))
+            );
 
         return $query;
     }

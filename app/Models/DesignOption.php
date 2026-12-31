@@ -1,56 +1,60 @@
 <?php
 
-namespace App\Models;
-use Illuminate\Database\Eloquent\Builder;
-use App\Enums\DesignOptionType;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\MorphOne;
-use Spatie\Translatable\HasTranslations;
+namespace App\\Models;
+
+use App\\Enums\\DesignOptionType;
+use Illuminate\\Database\\Eloquent\\Builder;
+use Illuminate\\Database\\Eloquent\\Factories\\HasFactory;
+use Illuminate\\Database\\Eloquent\\Model;
+use Illuminate\\Database\\Eloquent\\Relations\\MorphOne;
+use Spatie\\Translatable\\HasTranslations;
 
 class DesignOption extends Model
 {
     use HasFactory, HasTranslations;
 
     protected $fillable = [
-        'type',
-        'name',
-        'price_adjustment',
-        'is_active',
+        'type', 'name', 'price_adjustment', 'is_active', 'slug', 'title',
+        'subtitle', 'description', 'value', 'is_featured', 'sort_order',
     ];
 
-    public $translatable = ['name'];
+    public $translatable = ['name', 'title', 'subtitle', 'description'];
 
     protected $casts = [
         'type' => DesignOptionType::class,
         'is_active' => 'boolean',
+        'is_featured' => 'boolean',
         'price_adjustment' => 'decimal:2',
+        'value' => 'array',
+        'sort_order' => 'integer',
     ];
-
 
     public function media(): MorphOne
     {
         return $this->morphOne(Media::class, 'mediable');
     }
 
-    public function getImageUrlAttribute()
+    public function getImageUrlAttribute(): ?string
     {
-        if ($this->media) {
-            return $this->media->file_url;
-        }
-        return asset('assets/img/no-image.png');
+        return $this->media?->file_url;
     }
 
-  public function scopeFilter(Builder $query, array $filters)
+    public function scopeActive(Builder $query): Builder
     {
-        return $query->when($filters['type'] ?? null, function ($q, $type) {
-            $q->where('type', $type);
-        })
-        ->when($filters['search'] ?? null, function ($q, $search) {
-            $q->where(function ($subQ) use ($search) {
-                $subQ->where('name->ar', 'like', "%{$search}%")
-                     ->orWhere('name->en', 'like', "%{$search}%");
+        return $query->where('is_active', true)->orderBy('sort_order');
+    }
+
+    public function scopeFilter(Builder $query, array $filters): Builder
+    {
+        return $query
+            ->when($filters['type'] ?? null, fn ($q, $type) => $q->where('type', $type))
+            ->when($filters['search'] ?? null, function ($q, $search) {
+                $q->where(function ($sub) use ($search) {
+                    foreach (['ar', 'en'] as $locale) {
+                        $sub->orWhere("name->{$locale}", 'like', "%{$search}%")
+                            ->orWhere("title->{$locale}", 'like', "%{$search}%");
+                    }
+                });
             });
-        });
     }
 }

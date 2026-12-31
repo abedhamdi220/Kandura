@@ -1,28 +1,27 @@
 <?php
 
-namespace App\Models;
+namespace App\\Models;
 
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
-use Spatie\Translatable\HasTranslations;
+use Illuminate\\Database\\Eloquent\\Builder;
+use Illuminate\\Database\\Eloquent\\Factories\\HasFactory;
+use Illuminate\\Database\\Eloquent\\Model;
+use Illuminate\\Database\\Eloquent\\SoftDeletes;
+use Spatie\\Translatable\\HasTranslations;
 
 class Design extends Model
 {
     use HasFactory, HasTranslations, SoftDeletes;
 
-    public $translatable = ['name', 'description'];
+    public $translatable = [
+        'name', 'description', 'title', 'subtitle', 'eyebrow', 'badge',
+        'meta_title', 'meta_description',
+    ];
 
     protected $fillable = [
-        'customer_id',
-        'size_id',
-        'name',
-        'description',
-        'total_price',
-        'is_active',
-        'is_public',
-        'measurements',
+        'customer_id', 'size_id', 'name', 'description', 'total_price',
+        'is_active', 'is_public', 'measurements', 'slug', 'sku', 'title',
+        'subtitle', 'eyebrow', 'collection', 'badge', 'meta_title',
+        'meta_description', 'sort_order', 'created_by_admin_id',
     ];
 
     protected $casts = [
@@ -30,6 +29,7 @@ class Design extends Model
         'is_public' => 'boolean',
         'total_price' => 'decimal:2',
         'measurements' => 'array',
+        'sort_order' => 'integer',
     ];
 
     public function customer()
@@ -55,6 +55,11 @@ class Design extends Model
     public function reviews()
     {
         return $this->morphMany(Review::class, 'reviewable');
+    }
+
+    public function creator()
+    {
+        return $this->belongsTo(Admin::class, 'created_by_admin_id');
     }
 
     public function scopeActive(Builder $query): Builder
@@ -91,25 +96,24 @@ class Design extends Model
             $query->where('size_id', $filters['size_id']);
         }
 
-        if (!empty($filters['option_id'])) {
-            $query->whereHas('options', function ($optionsQuery) use ($filters) {
-                $optionsQuery->where('design_options.id', $filters['option_id']);
+        if (! empty($filters['option_id'])) {
+            $query->whereHas('options', fn ($q) => $q->where('design_options.id', $filters['option_id']));
+        }
+
+        if (! empty($filters['search'])) {
+            $search = $filters['search'];
+            $locale = app()->getLocale();
+
+            $query->where(function ($q) use ($search, $locale) {
+                $q->where("name->{$locale}", 'like', "%{$search}%")
+                    ->orWhere("description->{$locale}", 'like', "%{$search}%")
+                    ->orWhere('sku', 'like', "%{$search}%")
+                    ->orWhere('slug', 'like', "%{$search}%");
             });
         }
 
-        if (!empty($filters['search'])) {
-            $query->where(function ($searchQuery) use ($filters) {
-                $locale = app()->getLocale();
-
-                $searchQuery
-                    ->where("name->{$locale}", 'like', '%' . $filters['search'] . '%')
-                    ->orWhere("description->{$locale}", 'like', '%' . $filters['search'] . '%')
-                    ->orWhereHas('customer.profile', function ($profileQuery) use ($filters, $locale) {
-                        $profileQuery
-                            ->where("name->{$locale}", 'like', '%' . $filters['search'] . '%')
-                            ->orWhere('name', 'like', '%' . $filters['search'] . '%');
-                    });
-            });
+        if (! empty($filters['collection'])) {
+            $query->where('collection', $filters['collection']);
         }
 
         return $query;
