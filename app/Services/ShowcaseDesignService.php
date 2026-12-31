@@ -35,7 +35,8 @@ class ShowcaseDesignService
 
             $design->options()->sync($data['options'] ?? []);
             if (! empty($data['images'])) {
-                store_media($design, $data['images'], 'showcase/designs');
+                [$disk, $visibility] = resolve_showcase_media_storage();
+                store_media($design, $data['images'], 'showcase/designs', $disk, $visibility);
             }
 
             return $design->load(['customer.profile', 'size', 'options.media', 'media']);
@@ -53,7 +54,8 @@ class ShowcaseDesignService
                 $design->options()->sync($data['options'] ?? []);
             }
             if (! empty($data['images'])) {
-                update_media($design, $data['images'], 'showcase/designs', true);
+                [$disk, $visibility] = resolve_showcase_media_storage();
+                update_media($design, $data['images'], 'showcase/designs', true, $disk, $visibility);
             }
 
             return $design->refresh()->load(['customer.profile', 'size', 'options.media', 'media']);
