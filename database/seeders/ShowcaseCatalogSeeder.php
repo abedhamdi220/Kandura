@@ -23,6 +23,7 @@ class ShowcaseCatalogSeeder extends Seeder
         $owner = app(ShowcaseCatalogOwner::class)->getOrCreate();
         $options = $this->seedOptions();
         $this->seedDesigns($owner, $options);
+        $this->seedAdditionalDesigns($owner, $options);
 
         $this->command?->info('Kandura showcase catalog is ready. Designs remain drafts until a Super Admin publishes them.');
     }
@@ -193,7 +194,7 @@ class ShowcaseCatalogSeeder extends Seeder
                 $design->options()->sync($selectedIds);
             }
 
-            $this->attachDesignMedia($design, $slug, $color);
+            $this->attachDesignMedia($design, $slug, $index);
         }
     }
 
@@ -210,36 +211,188 @@ class ShowcaseCatalogSeeder extends Seeder
         return $copy;
     }
 
-    private function attachDesignMedia(Design $design, string $slug, string $color): void
+    private function seedAdditionalDesigns(Customer $owner, array $optionIds): void
     {
-        if ($design->media()->exists()) {
-            return;
+        $manifestPath = database_path('seeders/data/showcase-designs-30.json.gz');
+
+        if (! is_file($manifestPath)) {
+            throw new RuntimeException('The additional showcase design manifest is missing.');
+        }
+
+        $compressed = file_get_contents($manifestPath);
+        $json = is_string($compressed) ? gzdecode($compressed) : false;
+
+        if (! is_string($json)) {
+            throw new RuntimeException('The additional showcase design manifest could not be decompressed.');
+        }
+
+        $records = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+
+        if (! is_array($records) || count($records) !== 30) {
+            throw new RuntimeException('The additional showcase design manifest must contain exactly 30 records.');
+        }
+
+        foreach ($records as $offset => $record) {
+            $sku = (string) ($record['sku'] ?? '');
+            $slug = (string) ($record['slug'] ?? '');
+
+            if ($sku === '' || $slug === '' || ! isset($record['sprite_index'])) {
+                throw new RuntimeException('An additional showcase design is missing its SKU, slug, or media index.');
+            }
+
+            $design = Design::withTrashed()->where('sku', $sku)->first();
+
+            if ($design?->trashed()) {
+                continue; // Never resurrect a record intentionally removed by an administrator.
+            }
+
+            if ($design && (int) $design->customer_id !== (int) $owner->id) {
+                throw new RuntimeException("Showcase SKU [{$sku}] is already owned by a non-system customer.");
+            }
+
+            $slugOwner = Design::withTrashed()
+                ->where('slug', $slug)
+                ->when($design, fn ($query) => $query->whereKeyNot($design->getKey()))
+                ->first();
+
+            if ($slugOwner) {
+                throw new RuntimeException("Showcase slug [{$slug}] is already used by another design.");
+            }
+
+            $isNew = ! $design;
+            $spriteIndex = (int) $record['sprite_index'];
+
+            if ($spriteIndex < 10 || $spriteIndex > 39) {
+                throw new RuntimeException("Showcase design [{$sku}] has an invalid sprite index.");
+            }
+
+            if ($isNew) {
+                $selectedIds = [];
+
+                foreach (($record['selected_options'] ?? []) as $optionSlug) {
+                    if (! isset($optionIds[$optionSlug])) {
+                        throw new RuntimeException("Showcase design [{$sku}] references unknown option [{$optionSlug}].");
+                    }
+
+                    $selectedIds[] = $optionIds[$optionSlug];
+                }
+
+                if (count($selectedIds) !== 5) {
+                    throw new RuntimeException("Showcase design [{$sku}] must select exactly five design options.");
+                }
+
+                $name = $record['name'] ?? [];
+                $description = $record['description'] ?? [];
+                $title = $record['title'] ?? $name;
+                $subtitle = $record['subtitle'] ?? null;
+                $eyebrow = $record['eyebrow'] ?? [
+                    'en' => 'Preview concept · not product photography',
+                    'ar' => 'معاينة مفاهيمية — ليست تصويراً لمنتج فعلي',
+                ];
+                $badge = $record['badge'] ?? null;
+                $metaTitle = $record['meta_title'] ?? null;
+                $metaDescription = $record['meta_description'] ?? null;
+
+                $design = Design::query()->create([
+                    'customer_id' => $owner->id,
+                    'size_id' => null,
+                    'slug' => $slug,
+                    'sku' => $sku,
+                    'name' => $name,
+                    'title' => $title,
+                    'subtitle' => $subtitle,
+                    'eyebrow' => $eyebrow,
+                    'description' => $description,
+                    'badge' => $badge,
+                    'collection' => $record['collection'] ?? null,
+                    'total_price' => $record['total_price'] ?? 0,
+                    'meta_title' => is_array($metaTitle) ? $metaTitle : [
+                        'en' => (string) ($metaTitle ?? ($title['en'] ?? $sku)) . ' | Kandura',
+                        'ar' => (string) ($title['ar'] ?? $name['ar'] ?? $sku) . ' | Kandura',
+                    ],
+                    'meta_description' => is_array($metaDescription) ? $metaDescription : [
+                        'en' => (string) ($metaDescription ?? ($description['en'] ?? '')),
+                        'ar' => (string) ($description['ar'] ?? ''),
+                    ],
+                    'sort_order' => 11 + $offset,
+                    'is_active' => false,
+                    'is_public' => false,
+                ]);
+
+                $design->options()->sync($selectedIds);
+            }
+
+            $this->attachDesignMedia($design, $slug, $spriteIndex);
+        }
+    }
+
+    private function attachDesignMedia(Design $design, string $slug, int $spriteIndex): void
+    {
+        $primaryPath = "showcase/designs/{$slug}-primary.svg";
+        $detailPath = "showcase/designs/{$slug}-detail.svg";
+        $allowedPaths = [
+            "showcase/designs/{$slug}.svg",
+            "showcase/designs/{$slug}.webp",
+            $primaryPath,
+            $detailPath,
+        ];
+
+        $existing = $design->media()->get();
+        $hasUnmanagedMedia = $existing->contains(
+            fn (Media $media) => ! in_array($media->file_path, $allowedPaths, true)
+        );
+
+        if ($hasUnmanagedMedia) {
+            return; // Preserve any administrator-uploaded or otherwise unmanaged media.
         }
 
         $disk = resolve_media_disk();
-        $extension = 'svg';
-        $mime = 'image/svg+xml';
-        $content = $this->designSvg($color, $design->name);
 
-        if ($slug === 'samt-classic') {
-            $source = public_path('assets/showcase/designs/samt-classic.webp');
-            if (is_file($source)) {
-                $content = file_get_contents($source);
-                $extension = 'webp';
-                $mime = 'image/webp';
+        foreach ($existing as $media) {
+            if (in_array($media->file_path, [$primaryPath, $detailPath], true)) {
+                continue;
             }
+
+            // Replace only the exact legacy files written by this seeder.
+            Storage::disk($media->storageDisk())->delete($media->file_path);
+            $media->delete();
         }
 
-        if ($slug === 'layl-formal') {
-            $source = public_path('assets/showcase/designs/layl-formal.webp');
-            if (is_file($source)) {
-                $content = file_get_contents($source);
-                $extension = 'webp';
-                $mime = 'image/webp';
-            }
+        $remainingPaths = $design->media()->pluck('file_path')->all();
+
+        if (! in_array($primaryPath, $remainingPaths, true)) {
+            $this->writeSpriteMedia($design, $primaryPath, $spriteIndex);
         }
 
-        $this->writeMedia($design, "showcase/designs/{$slug}.{$extension}", $content, $mime);
+        if (! in_array($detailPath, $remainingPaths, true)) {
+            $this->writeSpriteMedia($design, $detailPath, $spriteIndex + 40);
+        }
+    }
+
+    private function writeSpriteMedia(Design $design, string $path, int $spriteIndex): void
+    {
+        if ($spriteIndex < 0 || $spriteIndex > 79) {
+            throw new RuntimeException("Invalid showcase sprite index [{$spriteIndex}].");
+        }
+
+        $columns = 8;
+        $cellSize = 180;
+        $spriteWidth = $columns * $cellSize;
+        $spriteHeight = 10 * $cellSize;
+        $x = ($spriteIndex % $columns) * $cellSize;
+        $y = intdiv($spriteIndex, $columns) * $cellSize;
+        $spriteUrl = htmlspecialchars(
+            asset('assets/showcase/catalog-sprite.webp'),
+            ENT_QUOTES | ENT_XML1,
+            'UTF-8'
+        );
+
+        $content = '<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="' .
+            $x . ' ' . $y . ' ' . $cellSize . ' ' . $cellSize . '">' .
+            '<image href="' . $spriteUrl . '" x="0" y="0" width="' . $spriteWidth .
+            '" height="' . $spriteHeight . '" preserveAspectRatio="none"/></svg>';
+
+        $this->writeMedia($design, $path, $content, 'image/svg+xml');
     }
 
     private function attachGeneratedMedia(DesignOption $option, string $path, string $svg): void
