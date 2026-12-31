@@ -21,8 +21,20 @@ class ShowcaseCatalogSeeder extends Seeder
 
         $owner = app(ShowcaseCatalogOwner::class)->getOrCreate();
         $options = $this->seedOptions();
-        $this->seedDesigns($owner, $options);
-        $this->seedAdditionalDesigns($owner, $options);
+
+        $archivePath = database_path('seeders/data/showcase-media.zip');
+        $mediaArchive = new \\ZipArchive();
+
+        if ($mediaArchive->open($archivePath) !== true || $mediaArchive->numFiles !== 80) {
+            throw new RuntimeException('The showcase media archive is missing, invalid, or incomplete.');
+        }
+
+        try {
+            $this->seedDesigns($owner, $options, $mediaArchive);
+            $this->seedAdditionalDesigns($owner, $options, $mediaArchive);
+        } finally {
+            $mediaArchive->close();
+        }
 
         $this->command?->info('Kandura showcase catalog is ready. Designs remain drafts until a Super Admin publishes them.');
     }
@@ -135,7 +147,7 @@ class ShowcaseCatalogSeeder extends Seeder
         return $ids;
     }
 
-    private function seedDesigns(Customer $owner, array $optionIds): void
+    private function seedDesigns(Customer $owner, array $optionIds, \\ZipArchive $mediaArchive): void
     {
         $records = [
             ['SAMT-001','samt-classic','كندورة السمت الكلاسيكية','Samt Classic Kandura','قطعة بيضاء أساسية لا تزول أناقتها','A timeless white essential','تصميم أبيض بقصة مستقيمة متوازنة وياقة إماراتية دائرية، مناسب للمناسبات والارتداء اليومي.','A clean white silhouette with an Emirati round collar for formal and everyday wear.','classic','مميز','Signature',369,'#F7F7F5',['white','japanese-spun-premium','round-emirati','standard-loose','hidden']],
@@ -193,7 +205,7 @@ class ShowcaseCatalogSeeder extends Seeder
                 $design->options()->sync($selectedIds);
             }
 
-            $this->attachDesignMedia($design, $slug, $index);
+            $this->attachDesignMedia($design, $slug, $index, $mediaArchive);
         }
     }
 
@@ -210,7 +222,7 @@ class ShowcaseCatalogSeeder extends Seeder
         return $copy;
     }
 
-    private function seedAdditionalDesigns(Customer $owner, array $optionIds): void
+    private function seedAdditionalDesigns(Customer $owner, array $optionIds, \\ZipArchive $mediaArchive): void
     {
         $manifestPath = database_path('seeders/data/showcase-designs-30.json.gz');
 
@@ -321,28 +333,34 @@ class ShowcaseCatalogSeeder extends Seeder
                 $design->options()->sync($selectedIds);
             }
 
-            $this->attachDesignMedia($design, $slug, $spriteIndex);
+            $this->attachDesignMedia($design, $slug, $spriteIndex, $mediaArchive);
         }
     }
 
-    private function attachDesignMedia(Design $design, string $slug, int $spriteIndex): void
+    private function attachDesignMedia(Design $design, string $slug, int $spriteIndex, \\ZipArchive $mediaArchive): void
     {
-        $primaryPath = "showcase/designs/{$slug}-primary.svg";
-        $detailPath = "showcase/designs/{$slug}-detail.svg";
-        $allowedPaths = [
+        if (! preg_match('/^[a-z0-9-]+$/', $slug) || $spriteIndex < 0 || $spriteIndex > 39) {
+            throw new RuntimeException("Invalid showcase media identity for [{$slug}].");
+        }
+
+        $primaryPath = "showcase/designs/{$slug}-primary.webp";
+        $detailPath = "showcase/designs/{$slug}-detail.webp";
+        $managedPaths = [
             "showcase/designs/{$slug}.svg",
             "showcase/designs/{$slug}.webp",
+            "showcase/designs/{$slug}-primary.svg",
+            "showcase/designs/{$slug}-detail.svg",
             $primaryPath,
             $detailPath,
         ];
 
         $existing = $design->media()->get();
         $hasUnmanagedMedia = $existing->contains(
-            fn (Media $media) => ! in_array($media->file_path, $allowedPaths, true)
+            fn (Media $media) => ! in_array($media->file_path, $managedPaths, true)
         );
 
         if ($hasUnmanagedMedia) {
-            return; // Preserve any administrator-uploaded or otherwise unmanaged media.
+            return; // Never replace, mix with, or override administrator-managed media.
         }
 
         foreach ($existing as $media) {
@@ -350,46 +368,35 @@ class ShowcaseCatalogSeeder extends Seeder
                 continue;
             }
 
-            // Replace only the exact legacy files written by this seeder.
+            // Remove only media paths historically created by this showcase seeder.
             Storage::disk($media->storageDisk())->delete($media->file_path);
             $media->delete();
         }
 
-        $remainingPaths = $design->media()->pluck('file_path')->all();
+        $existingPaths = $design->media()->pluck('file_path')->all();
+        $images = [
+            ["primary/{$slug}.webp", $primaryPath],
+            ["detail/{$slug}.webp", $detailPath],
+        ];
 
-        if (! in_array($primaryPath, $remainingPaths, true)) {
-            $this->writeSpriteMedia($design, $primaryPath, $spriteIndex);
+        foreach ($images as [$archiveEntry, $mediaPath]) {
+            if (in_array($mediaPath, $existingPaths, true)) {
+                continue;
+            }
+
+            $content = $mediaArchive->getFromName($archiveEntry);
+
+            if (
+                ! is_string($content)
+                || strlen($content) < 12
+                || substr($content, 0, 4) !== 'RIFF'
+                || substr($content, 8, 4) !== 'WEBP'
+            ) {
+                throw new RuntimeException("Showcase WebP asset [{$archiveEntry}] is missing or invalid.");
+            }
+
+            $this->writeMedia($design, $mediaPath, $content, 'image/webp');
         }
-
-        if (! in_array($detailPath, $remainingPaths, true)) {
-            $this->writeSpriteMedia($design, $detailPath, $spriteIndex + 40);
-        }
-    }
-
-    private function writeSpriteMedia(Design $design, string $path, int $spriteIndex): void
-    {
-        if ($spriteIndex < 0 || $spriteIndex > 79) {
-            throw new RuntimeException("Invalid showcase sprite index [{$spriteIndex}].");
-        }
-
-        $columns = 8;
-        $cellSize = 128;
-        $spriteWidth = $columns * $cellSize;
-        $spriteHeight = 10 * $cellSize;
-        $x = ($spriteIndex % $columns) * $cellSize;
-        $y = intdiv($spriteIndex, $columns) * $cellSize;
-        $spriteUrl = htmlspecialchars(
-            asset('assets/showcase/catalog-sprite.webp'),
-            ENT_QUOTES | ENT_XML1,
-            'UTF-8'
-        );
-
-        $content = '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="' .
-            $x . ' ' . $y . ' ' . $cellSize . ' ' . $cellSize . '">' .
-            '<image href="' . $spriteUrl . '" x="0" y="0" width="' . $spriteWidth .
-            '" height="' . $spriteHeight . '" preserveAspectRatio="none"/></svg>';
-
-        $this->writeMedia($design, $path, $content, 'image/svg+xml');
     }
 
     private function attachGeneratedMedia(DesignOption $option, string $path, string $svg): void
