@@ -17,7 +17,7 @@
 @php
     $pageIntroAction = null;
 @endphp
-@can('create', App\\Models\\Admin::class)
+@can('create', App\Models\Admin::class)
     @php
         $pageIntroAction = [
             'url' => route('admin.admins.create'),
