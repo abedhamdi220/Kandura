@@ -52,7 +52,7 @@
                                     </li>
                                     @empty
                                     <li class="splide__slide">
-                                        <img src="https://placehold.co/600x400/e0e6ed/3b3f5c?text={{ __('menu.No photo') }}" alt="No Image">
+                                        <img src="{{ asset('assets/kandura-mark.svg') }}" alt="{{ __('menu.No photo') }}">
                                     </li>
                                     @endforelse
                                 </ul>
@@ -113,7 +113,7 @@
                                     <div class="info-box-item p-3 border rounded h-100">
                                         <i class="bi bi-person text-primary mb-2 fs-4 d-block"></i>
                                         <span class="info-label text-muted d-block small">{{ __('menu.Customer Name') }}</span>
-                                        <span class="info-value fw-bold">{{ $design->customer->profile->name ?? __('menu.Unknown') }}</span>
+                                        <span class="info-value fw-bold">{{ $design->customer?->profile?->name ?? __('menu.Unknown') }}</span>
                                     </div>
                                 </div>
                                 <div class="col-6 col-md-6">
@@ -186,12 +186,12 @@
                                     <ul class="list-group list-group-flush bg-transparent">
                                         <li class="list-group-item bg-transparent px-0 d-flex justify-content-between align-items-center border-bottom">
                                             <span class="fw-bold text-muted"><i class="bi bi-person me-2"></i>{{ __('menu.Name') }}:</span>
-                                            <span class="fs-6">{{ $design->customer->profile->name ?? '-' }}</span>
+                                            <span class="fs-6">{{ $design->customer?->profile?->name ?? '-' }}</span>
                                         </li>
 
                                         <li class="list-group-item bg-transparent px-0 d-flex justify-content-between align-items-center">
                                             <span class="fw-bold text-muted"><i class="bi bi-telephone me-2"></i>{{ __('menu.phone') }}:</span>
-                                            <span class="fs-6">{{ $design->customer->phone ?? '-' }}</span>
+                                            <span class="fs-6">{{ $design->customer?->phone ?? '-' }}</span>
                                         </li>
                                     </ul>
                                 </div>
@@ -220,11 +220,11 @@
                                         <div class="d-flex justify-content-between align-items-center mb-3">
                                             <div class="d-flex align-items-center">
                                                 <div class="avatar avatar-sm me-3 bg-primary-subtle rounded-circle d-flex align-items-center justify-content-center text-primary fw-bold" style="width: 40px; height: 40px;">
-                                                    {{ strtoupper(substr($review->customer->name ?? 'U', 0, 1)) }}
+                                                    {{ strtoupper(substr($review->customer?->name ?? $review->customer?->profile?->name ?? 'U', 0, 1)) }}
                                                 </div>
                                                 <div>
                                                     <h6 class="review-author fw-bold mb-0">
-                                                        {{ $review->customer->name ?? $review->customer->profile->name ?? __('menu.Unknown') }}
+                                                        {{ $review->customer?->name ?? $review->customer?->profile?->name ?? __('menu.Unknown') }}
                                                     </h6>
                                                     <small class="text-muted">{{ $review->created_at->diffForHumans() }}</small>
                                                 </div>
