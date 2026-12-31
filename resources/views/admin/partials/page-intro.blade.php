@@ -1,5 +1,5 @@
 @php
-    $introDate = now();
+    $introDate = $date ?? now();
     $introDateFormat = app()->getLocale() === 'ar'
         ? 'l، d F Y'
         : 'l, F j, Y';
@@ -21,6 +21,11 @@
             <a href="{{ $action['url'] }}" class="btn btn-primary btn-sm">
                 {{ $action['label'] }}
             </a>
+        @endif
+        @if (!empty($printAction))
+            <button type="button" class="btn btn-primary btn-sm d-print-none" onclick="window.print()">
+                {{ __('menu.Print') }}
+            </button>
         @endif
 
         <div class="ka-admin-page-intro__meta">
